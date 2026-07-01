@@ -1,0 +1,339 @@
+using InventoryAndSalesManagementSystem.Models;
+using InventoryAndSalesManagementSystem.Presenters.Interfaces;
+using InventoryAndSalesManagementSystem.Views.Interfaces;
+
+namespace InventoryAndSalesManagementSystem
+{
+    public partial class frmAdminDashboard : Form, IAdminDashboardView
+    {
+        private readonly IAdminDashboardPresenter _presenter;
+
+        public frmAdminDashboard(IAdminDashboardPresenter presenter)
+        {
+            InitializeComponent();
+            _presenter = presenter;
+            _presenter.SetView(this);
+            InitializeForm();
+        }
+
+        #region IAdminDashboardView Implementation
+
+        public event EventHandler? DashboardLoaded;
+        public event EventHandler? RefreshRequested;
+        public event EventHandler<string>? KpiCardClicked;
+
+        public void UpdateKpiData(KpiData data)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(() => UpdateKpiData(data)));
+                return;
+            }
+
+            // Update Today's Sales
+            lblKPISalesValue.Text = $"₵{data.TodaysSales:N0}";
+            lblKPISalesTrend.Text = data.SalesTrend;
+
+            // Update Net Profit
+            lblKPIProfitValue.Text = $"₵{data.NetProfit:N0}";
+            lblKPIProfitTrend.Text = data.ProfitTrend;
+
+            // Update Transactions
+            lblKPITransactionsValue.Text = data.TransactionsToday.ToString();
+            lblKPITransactionsSubtitle.Text = data.TransactionsSubtitle;
+
+            // Update Best Seller
+            lblKPIBestSellerValue.Text = data.BestSellerProduct;
+            lblKPIBestSellerSubtitle.Text = data.BestSellerSubtitle;
+
+            // Update Active Users
+            lblKPIUsersValue.Text = data.ActiveUsers;
+            lblKPIUsersSubtitle.Text = data.ActiveUsersSubtitle;
+
+            // Update Low Stock
+            lblKPILowStockValue.Text = data.LowStockCount.ToString();
+            lblKPILowStockSubtitle.Text = data.LowStockSubtitle;
+        }
+
+        public void UpdateAlerts(List<AlertItem> alerts)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(() => UpdateAlerts(alerts)));
+                return;
+            }
+
+            lstAlerts.Items.Clear();
+
+            foreach (var alert in alerts)
+            {
+                ListViewItem item = new ListViewItem(alert.Type);
+                item.SubItems.Add(alert.Message);
+                item.SubItems.Add(alert.Time);
+
+                // Color coding
+                if (alert.Type == "CRITICAL")
+                    item.ForeColor = Color.FromArgb(244, 67, 54);
+                else if (alert.Type == "WARNING")
+                    item.ForeColor = Color.FromArgb(255, 152, 0);
+                else
+                    item.ForeColor = Color.FromArgb(33, 150, 243);
+
+                lstAlerts.Items.Add(item);
+            }
+        }
+
+        public void UpdateRecentActivity(List<ActivityItem> activities)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(() => UpdateRecentActivity(activities)));
+                return;
+            }
+
+            lstActivity.Items.Clear();
+
+            foreach (var activity in activities)
+            {
+                ListViewItem item = new ListViewItem(activity.Activity);
+                item.SubItems.Add(activity.Time);
+                lstActivity.Items.Add(item);
+            }
+        }
+
+        public void UpdateStatusBar(DateTime lastUpdate)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(() => UpdateStatusBar(lastUpdate)));
+                return;
+            }
+
+            statusLabelLive.Text = $"🟢 Live - Last Update: {lastUpdate:hh:mm:ss tt}";
+            statusLabelDateTime.Text = $"{DateTime.Now:dddd, MMMM dd, yyyy} | DB: 2.3GB / 10GB | Health: Good";
+        }
+
+        public void ShowError(string message)
+        {
+            MessageBox.Show(message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+
+        #endregion
+
+        #region Initialization
+
+        private void InitializeForm()
+        {
+            this.FormBorderStyle = FormBorderStyle.Sizable;
+            this.MaximizeBox = true;
+            this.MinimizeBox = true;
+            this.WindowState = FormWindowState.Maximized;
+
+            WireUpEventHandlers();
+            InitializeListViews();
+
+            // Trigger dashboard loaded event
+            this.Load += (s, e) => DashboardLoaded?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void WireUpEventHandlers()
+        {
+            // Menu Bar Events
+            this.menuFileNewSale.Click += MenuFileNewSale_Click;
+            this.menuFileBackup.Click += MenuFileBackup_Click;
+            this.menuFileExit.Click += MenuFileExit_Click;
+            this.menuViewRefresh.Click += (s, e) => RefreshRequested?.Invoke(this, EventArgs.Empty);
+            this.menuViewFullScreen.Click += MenuViewFullScreen_Click;
+
+            // Sidebar Events
+            this.btnSidebarDashboard.Click += BtnSidebarDashboard_Click;
+            this.btnSidebarSales.Click += BtnSidebarSales_Click;
+            this.btnSidebarInventory.Click += BtnSidebarInventory_Click;
+            this.btnSidebarExpenses.Click += BtnSidebarExpenses_Click;
+            this.btnSidebarUsers.Click += BtnSidebarUsers_Click;
+            this.btnSidebarReports.Click += BtnSidebarReports_Click;
+            this.btnSidebarSettings.Click += BtnSidebarSettings_Click;
+
+            // KPI Card Events
+            this.pnlKPISales.Click += (s, e) => KpiCardClicked?.Invoke(this, "Sales");
+            this.pnlKPIProfit.Click += (s, e) => KpiCardClicked?.Invoke(this, "Profit");
+            this.pnlKPITransactions.Click += (s, e) => KpiCardClicked?.Invoke(this, "Transactions");
+            this.pnlKPIBestSeller.Click += (s, e) => KpiCardClicked?.Invoke(this, "BestSeller");
+            this.pnlKPIUsers.Click += (s, e) => KpiCardClicked?.Invoke(this, "Users");
+            this.pnlKPILowStock.Click += (s, e) => KpiCardClicked?.Invoke(this, "LowStock");
+
+            // Alert Panel Events
+            this.btnViewAllAlerts.Click += BtnViewAllAlerts_Click;
+            this.btnDismissAllAlerts.Click += BtnDismissAllAlerts_Click;
+
+            // Activity Panel Events
+            this.btnViewAllActivity.Click += BtnViewAllActivity_Click;
+            this.btnClearActivity.Click += BtnClearActivity_Click;
+
+            // Quick Action Events
+            this.btnActionViewSales.Click += (s, e) => MessageBox.Show("Opening Sales...", "Info");
+            this.btnActionAddProduct.Click += (s, e) => MessageBox.Show("Opening Add Product...", "Info");
+            this.btnActionViewInventory.Click += (s, e) => BtnSidebarInventory_Click(s, e);
+            this.btnActionGenerateReport.Click += (s, e) => MessageBox.Show("Opening Reports...", "Info");
+            this.btnActionManageExpenses.Click += (s, e) => MessageBox.Show("Opening Expenses...", "Info");
+            this.btnActionManageUsers.Click += (s, e) => MessageBox.Show("Opening Users...", "Info");
+
+            // Logout
+            this.btnLogout.Click += BtnLogout_Click;
+        }
+
+        private void InitializeListViews()
+        {
+            // Initialize Alerts ListView
+            lstAlerts.Columns.Clear();
+            lstAlerts.Columns.Add("Type", 80);
+            lstAlerts.Columns.Add("Message", 350);
+            lstAlerts.Columns.Add("Time", 100);
+
+            // Initialize Activity ListView
+            lstActivity.Columns.Clear();
+            lstActivity.Columns.Add("Activity", 400);
+            lstActivity.Columns.Add("Time", 120);
+        }
+
+        #endregion
+
+        #region Event Handlers
+
+        private void MenuFileNewSale_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show("Opening POS...", "New Sale", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void MenuFileBackup_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show("Backup functionality coming soon!", "Backup", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void MenuFileExit_Click(object? sender, EventArgs e)
+        {
+            Application.Exit();
+        }
+
+        private void MenuViewFullScreen_Click(object? sender, EventArgs e)
+        {
+            if (this.WindowState == FormWindowState.Maximized)
+                this.WindowState = FormWindowState.Normal;
+            else
+                this.WindowState = FormWindowState.Maximized;
+        }
+
+        private void BtnSidebarDashboard_Click(object? sender, EventArgs e)
+        {
+            UpdateSidebarSelection(btnSidebarDashboard);
+        }
+
+        private void BtnSidebarSales_Click(object? sender, EventArgs e)
+        {
+            var posForm = Program.ServiceProvider?.GetService(typeof(frmPOS)) as frmPOS;
+            if (posForm != null)
+            {
+                posForm.ShowDialog();
+            }
+            UpdateSidebarSelection(btnSidebarSales);
+        }
+
+        private void BtnSidebarInventory_Click(object? sender, EventArgs e)
+        {
+            var inventoryForm = Program.ServiceProvider?.GetService(typeof(frmInventory)) as frmInventory;
+            if (inventoryForm != null)
+            {
+                inventoryForm.ShowDialog();
+            }
+            UpdateSidebarSelection(btnSidebarInventory);
+        }
+
+        private void BtnSidebarExpenses_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show("Opening Expenses...", "Expenses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            UpdateSidebarSelection(btnSidebarExpenses);
+        }
+
+        private void BtnSidebarUsers_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show("Opening Users...", "Users", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            UpdateSidebarSelection(btnSidebarUsers);
+        }
+
+        private void BtnSidebarReports_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show("Opening Reports...", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            UpdateSidebarSelection(btnSidebarReports);
+        }
+
+        private void BtnSidebarSettings_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show("Opening Settings...", "Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            UpdateSidebarSelection(btnSidebarSettings);
+        }
+
+        private void UpdateSidebarSelection(Button selectedButton)
+        {
+            // Reset all buttons
+            btnSidebarDashboard.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarDashboard.Font = new Font("Segoe UI", 10F);
+            btnSidebarSales.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarSales.Font = new Font("Segoe UI", 10F);
+            btnSidebarInventory.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarInventory.Font = new Font("Segoe UI", 10F);
+            btnSidebarExpenses.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarExpenses.Font = new Font("Segoe UI", 10F);
+            btnSidebarUsers.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarUsers.Font = new Font("Segoe UI", 10F);
+            btnSidebarReports.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarReports.Font = new Font("Segoe UI", 10F);
+            btnSidebarSettings.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarSettings.Font = new Font("Segoe UI", 10F);
+
+            // Highlight selected
+            selectedButton.BackColor = Color.FromArgb(0, 120, 212);
+            selectedButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        }
+
+        private void BtnViewAllAlerts_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show("Opening full alert management...", "Alerts", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void BtnDismissAllAlerts_Click(object? sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Mark all alerts as read?", "Dismiss All", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+            {
+                lstAlerts.Items.Clear();
+                MessageBox.Show("All alerts dismissed!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void BtnViewAllActivity_Click(object? sender, EventArgs e)
+        {
+            MessageBox.Show("Opening full activity history...", "Activity", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void BtnClearActivity_Click(object? sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Clear activity log?", "Clear", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+            {
+                lstActivity.Items.Clear();
+                MessageBox.Show("Activity log cleared!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        private void BtnLogout_Click(object? sender, EventArgs e)
+        {
+            DialogResult result = MessageBox.Show("Are you sure you want to logout?", "Logout", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            if (result == DialogResult.Yes)
+            {
+                this.Close();
+            }
+        }
+
+        #endregion
+    }
+}

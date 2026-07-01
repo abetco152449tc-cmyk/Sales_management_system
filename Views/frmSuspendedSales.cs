@@ -1,0 +1,178 @@
+using InventoryAndSalesManagementSystem.Models;
+using InventoryAndSalesManagementSystem.Services.Interfaces;
+
+namespace InventoryAndSalesManagementSystem
+{
+    public partial class frmSuspendedSales : Form
+    {
+        private readonly IPOSService _posService;
+        private List<Transaction> _suspendedTransactions = new();
+        private Transaction? _selectedTransaction;
+
+        public frmSuspendedSales(IPOSService posService)
+        {
+            InitializeComponent();
+            _posService = posService;
+            WireUpEventHandlers();
+        }
+
+        private void WireUpEventHandlers()
+        {
+            this.Load += FrmSuspendedSales_Load;
+            dgvSuspendedSales.SelectionChanged += DgvSuspendedSales_SelectionChanged;
+            btnResume.Click += BtnResume_Click;
+            btnDelete.Click += BtnDelete_Click;
+            btnCancel.Click += BtnCancel_Click;
+            chkShowOnlyMine.CheckedChanged += ChkShowOnlyMine_CheckedChanged;
+        }
+
+        private async void FrmSuspendedSales_Load(object? sender, EventArgs e)
+        {
+            await LoadSuspendedSalesAsync();
+        }
+
+        private async Task LoadSuspendedSalesAsync()
+        {
+            try
+            {
+                var cashierId = chkShowOnlyMine.Checked ? (int?)1 : null; // TODO: Get actual current user ID
+                _suspendedTransactions = await _posService.GetSuspendedTransactionsAsync(cashierId);
+                DisplaySuspendedSales();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error loading suspended sales: {ex.Message}", "Error", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void DisplaySuspendedSales()
+        {
+            dgvSuspendedSales.Rows.Clear();
+            
+            foreach (var transaction in _suspendedTransactions)
+            {
+                var row = new DataGridViewRow();
+                row.Tag = transaction;
+                row.CreateCells(dgvSuspendedSales,
+                    transaction.TransactionNumber,
+                    transaction.TransactionDate.ToString("yyyy-MM-dd HH:mm"),
+                    $"₵{transaction.TotalAmount:F2}",
+                    transaction.Items.Count.ToString(),
+                    transaction.CashierName);
+
+                dgvSuspendedSales.Rows.Add(row);
+            }
+        }
+
+        private void DgvSuspendedSales_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (dgvSuspendedSales.SelectedRows.Count > 0)
+            {
+                _selectedTransaction = dgvSuspendedSales.SelectedRows[0].Tag as Transaction;
+                DisplayTransactionPreview();
+            }
+            else
+            {
+                _selectedTransaction = null;
+                dgvSuspendedCartPreview.Rows.Clear();
+            }
+        }
+
+        private void DisplayTransactionPreview()
+        {
+            if (_selectedTransaction == null) return;
+
+            dgvSuspendedCartPreview.Rows.Clear();
+            
+            foreach (var item in _selectedTransaction.Items)
+            {
+                var row = new DataGridViewRow();
+                row.CreateCells(dgvSuspendedCartPreview,
+                    item.ProductName,
+                    item.Quantity,
+                    $"₵{item.UnitPrice:F2}",
+                    $"₵{item.Subtotal:F2}");
+
+                dgvSuspendedCartPreview.Rows.Add(row);
+            }
+        }
+
+        private async void BtnResume_Click(object? sender, EventArgs e)
+        {
+            if (_selectedTransaction == null)
+            {
+                MessageBox.Show("Please select a suspended sale to resume.", "No Selection", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            try
+            {
+                var success = await _posService.ResumeTransactionAsync(_selectedTransaction.TransactionID);
+                if (success)
+                {
+                    MessageBox.Show("Suspended sale resumed successfully!", "Success", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    await LoadSuspendedSalesAsync();
+                }
+                else
+                {
+                    MessageBox.Show("Failed to resume suspended sale.", "Error", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error resuming suspended sale: {ex.Message}", "Error", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private async void BtnDelete_Click(object? sender, EventArgs e)
+        {
+            if (_selectedTransaction == null)
+            {
+                MessageBox.Show("Please select a suspended sale to delete.", "No Selection", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (MessageBox.Show($"Are you sure you want to delete suspended sale {_selectedTransaction.TransactionNumber}?", 
+                "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                try
+                {
+                    var success = await _posService.DeleteSuspendedTransactionAsync(_selectedTransaction.TransactionID);
+                    if (success)
+                    {
+                        MessageBox.Show("Suspended sale deleted successfully!", "Success", 
+                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        await LoadSuspendedSalesAsync();
+                    }
+                    else
+                    {
+                        MessageBox.Show("Failed to delete suspended sale.", "Error", 
+                            MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Error deleting suspended sale: {ex.Message}", "Error", 
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void BtnCancel_Click(object? sender, EventArgs e)
+        {
+            DialogResult = DialogResult.Cancel;
+            Close();
+        }
+
+        private async void ChkShowOnlyMine_CheckedChanged(object? sender, EventArgs e)
+        {
+            await LoadSuspendedSalesAsync();
+        }
+    }
+}

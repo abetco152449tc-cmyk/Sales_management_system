@@ -1,0 +1,587 @@
+using InventoryAndSalesManagementSystem.Common;
+using InventoryAndSalesManagementSystem.Models;
+using InventoryAndSalesManagementSystem.Services.Interfaces;
+using InventoryAndSalesManagementSystem.Presenters.Interfaces;
+using InventoryAndSalesManagementSystem.Views.Interfaces;
+
+namespace InventoryAndSalesManagementSystem
+{
+    public partial class frmPOS : Form, IPOSView
+    {
+        private readonly IPOSPresenter _presenter;
+        private List<Product> _products = new();
+        private List<CartItem> _cart = new();
+
+        public frmPOS(IPOSPresenter presenter)
+        {
+            InitializeComponent();
+            _presenter = presenter;
+            _presenter.SetView(this);
+        }
+
+        private void frmPOS_Load(object sender, EventArgs e)
+        {
+            WireUpEventHandlers();
+            FormLoaded?.Invoke(this, EventArgs.Empty);
+            // Load recently sold via presenter already; additionally ensure focus and prompt
+            SetFocusToSearch();
+        }
+
+        protected override async void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            try
+            {
+                var inventory = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IInventoryService>(Program.ServiceProvider!);
+                var categories = await inventory.GetAllCategoriesAsync();
+                cmbCategory.DataSource = categories;
+                cmbCategory.DisplayMember = "CategoryName";
+                cmbCategory.ValueMember = "CategoryID";
+
+                var suppliers = await inventory.GetAllSuppliersAsync();
+                cmbSupplier.DataSource = suppliers;
+                cmbSupplier.DisplayMember = "SupplierName";
+                cmbSupplier.ValueMember = "SupplierID";
+            }
+            catch { }
+        }
+
+        private void WireUpEventHandlers()
+        {
+            // Search events
+            txtBarcodeSearch.TextChanged += TxtBarcodeSearch_TextChanged;
+            btnSearch.Click += BtnSearch_Click;
+            btnClearSearch.Click += BtnClearSearch_Click;
+            rbName.CheckedChanged += RbSearchMode_CheckedChanged;
+            rbBarcode.CheckedChanged += RbSearchMode_CheckedChanged;
+            rbCode.CheckedChanged += RbSearchMode_CheckedChanged;
+
+            // Filter events
+            btnApplyFilters.Click += BtnApplyFilters_Click;
+            btnResetFilters.Click += BtnResetFilters_Click;
+
+            // Product grid events
+            dgvProductTiles.CellClick += DgvProductTiles_CellClick;
+            dgvProductTiles.CellDoubleClick += DgvProductTiles_CellDoubleClick;
+
+            // Recently sold events
+            lstRecentlySold.SelectedIndexChanged += LstRecentlySold_SelectedIndexChanged;
+
+            // Pagination events
+            btnPrevPage.Click += BtnPrevPage_Click;
+            btnNextPage.Click += BtnNextPage_Click;
+
+            // Cart events
+            btnClearCart.Click += BtnClearCart_Click;
+            dgvCart.CellClick += DgvCart_CellClick;
+
+            // Payment events
+            rbCash.CheckedChanged += RbPaymentMethod_CheckedChanged;
+            rbMobileMoney.CheckedChanged += RbPaymentMethod_CheckedChanged;
+            rbCard.CheckedChanged += RbPaymentMethod_CheckedChanged;
+            numAmountReceived.ValueChanged += NumAmountReceived_ValueChanged;
+
+            // Quick amount buttons
+            btnQuick20.Click += BtnQuickAmount_Click;
+            btnQuick50.Click += BtnQuick50_Click;
+            btnQuick100.Click += BtnQuick100_Click;
+
+            // Action buttons
+            btnProcessSale.Click += BtnProcessSale_Click;
+            btnSuspendSale.Click += BtnSuspendSale_Click;
+            btnQuickAdd.Click += BtnQuickAdd_Click;
+            btnSuspendedSales.Click += BtnSuspendedSales_Click;
+            btnRefund.Click += BtnRefund_Click;
+
+            // Right nav scroll buttons
+            btnRightNavUp.Click += (s, e) => ScrollRightPanel(-120);
+            btnRightNavDown.Click += (s, e) => ScrollRightPanel(120);
+        }
+
+        private void ScrollRightPanel(int delta)
+        {
+            // Scroll the right scrollable panel vertically by delta pixels
+            var current = pnlRightScroll.AutoScrollPosition;
+            // AutoScrollPosition uses negative values for X/Y; compute new Y
+            int newY = -(current.Y) + delta;
+            if (newY < 0) newY = 0;
+            pnlRightScroll.AutoScrollPosition = new Point(0, newY);
+        }
+
+        #region Search Events
+        private void TxtBarcodeSearch_TextChanged(object? sender, EventArgs e)
+        {
+            if (txtBarcodeSearch.Text.Length >= 2)
+            {
+                var searchMode = rbName.Checked ? "Name" : rbBarcode.Checked ? "Barcode" : "Code";
+                _ = ExecuteAdvancedSearch(txtBarcodeSearch.Text, searchMode);
+            }
+        }
+
+        private void BtnSearch_Click(object? sender, EventArgs e)
+        {
+            if (!string.IsNullOrEmpty(txtBarcodeSearch.Text))
+            {
+                var searchMode = rbName.Checked ? "Name" : rbBarcode.Checked ? "Barcode" : "Code";
+                _ = ExecuteAdvancedSearch(txtBarcodeSearch.Text, searchMode);
+            }
+        }
+
+        private void BtnClearSearch_Click(object? sender, EventArgs e)
+        {
+            txtBarcodeSearch.Clear();
+            ClearSearch();
+        }
+
+        private void RbSearchMode_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (txtBarcodeSearch.Text.Length >= 2)
+            {
+                var searchMode = rbName.Checked ? "Name" : rbBarcode.Checked ? "Barcode" : "Code";
+                _ = ExecuteAdvancedSearch(txtBarcodeSearch.Text, searchMode);
+            }
+        }
+        #endregion
+
+        #region Filter Events
+        private async void BtnApplyFilters_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                var posService = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IPOSService>(Program.ServiceProvider!);
+                int? categoryId = (cmbCategory.DataSource != null && cmbCategory.SelectedValue is int cid && cid > 0) ? cid : null;
+                int? supplierId = (cmbSupplier.DataSource != null && cmbSupplier.SelectedValue is int sid && sid > 0) ? sid : null;
+                var searchMode = rbName.Checked ? "Name" : rbBarcode.Checked ? "Barcode" : "Code";
+                var searchTerm = txtBarcodeSearch.Text.Trim();
+
+                SetLoading(true);
+                var products = await posService.SearchProductsAdvancedAsync(searchTerm, searchMode, categoryId, supplierId, null);
+                DisplayProducts(products);
+                SetLoading(false);
+            }
+            catch (Exception ex)
+            {
+                SetLoading(false);
+                ShowMessage($"Error applying filters: {ex.Message}", true);
+            }
+        }
+
+        private async void BtnResetFilters_Click(object? sender, EventArgs e)
+        {
+            try
+            {
+                cmbCategory.SelectedIndex = 0;
+                cmbSupplier.SelectedIndex = 0;
+                SetLoading(true);
+                var posService = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IPOSService>(Program.ServiceProvider!);
+                var products = await posService.SearchProductsAdvancedAsync(string.Empty, "Name", null, null, null);
+                DisplayProducts(products);
+                SetLoading(false);
+            }
+            catch (Exception ex)
+            {
+                SetLoading(false);
+                ShowMessage($"Error resetting filters: {ex.Message}", true);
+            }
+        }
+
+        private async Task ExecuteAdvancedSearch(string term, string mode)
+        {
+            try
+            {
+                var posService = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IPOSService>(Program.ServiceProvider!);
+                int? categoryId = (cmbCategory.DataSource != null && cmbCategory.SelectedValue is int cid && cid > 0) ? cid : null;
+                int? supplierId = (cmbSupplier.DataSource != null && cmbSupplier.SelectedValue is int sid && sid > 0) ? sid : null;
+                SetLoading(true);
+                var products = await posService.SearchProductsAdvancedAsync(term, mode, categoryId, supplierId, null);
+                DisplayProducts(products);
+            }
+            catch (Exception ex)
+            {
+                ShowMessage($"Error searching products: {ex.Message}", true);
+            }
+            finally
+            {
+                SetLoading(false);
+            }
+        }
+        #endregion
+
+        #region Product Grid Events
+        private void DgvProductTiles_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && dgvProductTiles.Rows[e.RowIndex].Tag is Product product)
+            {
+                ProductSelected?.Invoke(this, product.ProductID);
+            }
+        }
+
+        private void DgvProductTiles_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && dgvProductTiles.Rows[e.RowIndex].Tag is Product product)
+            {
+                // TODO: Show quantity dialog
+                ProductSelected?.Invoke(this, product.ProductID);
+            }
+        }
+        #endregion
+
+        #region Recently Sold Events
+        private void LstRecentlySold_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (lstRecentlySold.SelectedItem is Product product)
+            {
+                ProductSelected?.Invoke(this, product.ProductID);
+            }
+        }
+        #endregion
+
+        #region Pagination Events
+        private void BtnPrevPage_Click(object? sender, EventArgs e)
+        {
+            // TODO: Implement pagination
+            ShowMessage("Pagination coming soon!");
+        }
+
+        private void BtnNextPage_Click(object? sender, EventArgs e)
+        {
+            // TODO: Implement pagination
+            ShowMessage("Pagination coming soon!");
+        }
+        #endregion
+
+        #region Cart Events
+        private void BtnClearCart_Click(object? sender, EventArgs e)
+        {
+            if (MessageBox.Show("Are you sure you want to clear the cart?", "Clear Cart", 
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+            {
+                ClearCartRequested?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        private void DgvCart_CellClick(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && dgvCart.Rows[e.RowIndex].Tag is CartItem item)
+            {
+                if (e.ColumnIndex == 4) // Remove button column
+                {
+                    ProductRemoved?.Invoke(this, item.ProductID);
+                }
+                else if (e.ColumnIndex == 2) // Quantity column
+                {
+                    // TODO: Show quantity edit dialog
+                    ProductQuantityChanged?.Invoke(this, item.ProductID);
+                }
+            }
+        }
+        #endregion
+
+        #region Payment Events
+        private void RbPaymentMethod_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (rbCash.Checked)
+            {
+                SetPaymentMethod("Cash");
+                pnlCashPayment.Visible = true;
+                pnlMoMoPayment.Visible = false;
+                pnlCardPayment.Visible = false;
+            }
+            else if (rbMobileMoney.Checked)
+            {
+                SetPaymentMethod("MobileMoney");
+                pnlCashPayment.Visible = false;
+                pnlMoMoPayment.Visible = true;
+                pnlCardPayment.Visible = false;
+            }
+            else if (rbCard.Checked)
+            {
+                SetPaymentMethod("Card");
+                pnlCashPayment.Visible = false;
+                pnlMoMoPayment.Visible = false;
+                pnlCardPayment.Visible = true;
+            }
+        }
+
+        private void NumAmountReceived_ValueChanged(object? sender, EventArgs e)
+        {
+            // TODO: Calculate change
+            var total = _cart.Sum(item => item.Subtotal);
+            var change = numAmountReceived.Value - (decimal)total;
+            ShowChangeAmount(change);
+        }
+        #endregion
+
+        #region Quick Amount Events
+        private void BtnQuickAmount_Click(object? sender, EventArgs e)
+        {
+            numAmountReceived.Value = 20;
+        }
+
+        private void BtnQuick50_Click(object? sender, EventArgs e)
+        {
+            numAmountReceived.Value = 50;
+        }
+
+        private void BtnQuick100_Click(object? sender, EventArgs e)
+        {
+            numAmountReceived.Value = 100;
+        }
+        #endregion
+
+        #region Action Button Events
+        private void BtnProcessSale_Click(object? sender, EventArgs e)
+        {
+            ProcessSaleRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void BtnSuspendSale_Click(object? sender, EventArgs e)
+        {
+            SuspendSaleRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void BtnQuickAdd_Click(object? sender, EventArgs e)
+        {
+            QuickAddRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void BtnSuspendedSales_Click(object? sender, EventArgs e)
+        {
+            ViewSuspendedSalesRequested?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void BtnRefund_Click(object? sender, EventArgs e)
+        {
+            RefundRequested?.Invoke(this, EventArgs.Empty);
+        }
+        #endregion
+
+        #region IPOSView Implementation
+        public void DisplayProducts(List<Product> products)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<List<Product>>(DisplayProducts), products);
+                return;
+            }
+
+            _products = products;
+            dgvProductTiles.Rows.Clear();
+
+            foreach (var product in products)
+            {
+                var row = new DataGridViewRow();
+                row.Tag = product;
+                row.CreateCells(dgvProductTiles, 
+                    product.ProductName,
+                    $"₵{product.SellingPrice:F2}",
+                    $"{product.CurrentStock} units",
+                    product.CategoryName);
+
+                // Color coding for stock levels
+                if (product.CurrentStock < 10)
+                {
+                    row.Cells[0].Style.ForeColor = Color.Red;
+                }
+                else if (product.CurrentStock < 20)
+                {
+                    row.DefaultCellStyle.BackColor = Color.Orange;
+                }
+
+                dgvProductTiles.Rows.Add(row);
+            }
+        }
+
+        public void DisplayRecentlySold(List<Product> products)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<List<Product>>(DisplayRecentlySold), products);
+                return;
+            }
+
+            lstRecentlySold.Items.Clear();
+            foreach (var product in products)
+            {
+                lstRecentlySold.Items.Add(product);
+            }
+        }
+
+        public void SetLoading(bool isLoading)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<bool>(SetLoading), isLoading);
+                return;
+            }
+
+            progressBar.Visible = isLoading;
+            dgvProductTiles.Enabled = !isLoading;
+        }
+
+        public void ShowStockAlert(string message)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<string>(ShowStockAlert), message);
+                return;
+            }
+
+            lblStockAlert.Text = message;
+            lblStockAlert.Visible = !string.IsNullOrEmpty(message);
+        }
+
+        public void ClearSearch()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(ClearSearch));
+                return;
+            }
+
+            txtBarcodeSearch.Clear();
+            dgvProductTiles.Rows.Clear();
+        }
+
+        public void DisplayCart(List<CartItem> cartItems)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<List<CartItem>>(DisplayCart), cartItems);
+                return;
+            }
+
+            _cart = cartItems;
+            dgvCart.Rows.Clear();
+
+            foreach (var item in cartItems)
+            {
+                var row = new DataGridViewRow();
+                row.Tag = item;
+                row.CreateCells(dgvCart,
+                    item.ProductName,
+                    $"₵{item.UnitPrice:F2}",
+                    item.Quantity,
+                    $"₵{item.Subtotal:F2}");
+
+                dgvCart.Rows.Add(row);
+            }
+
+            lblItemCount.Text = $"{cartItems.Count} items";
+        }
+
+        public void UpdateCartSummary(decimal subtotal, decimal discount, decimal tax, decimal total)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<decimal, decimal, decimal, decimal>(UpdateCartSummary), subtotal, discount, tax, total);
+                return;
+            }
+
+            lblSubtotal.Text = $"Subtotal: ₵{subtotal:F2}";
+            lblDiscountAmount.Text = $"Discount (-): ₵{discount:F2}";
+            lblTax.Text = $"Tax: ₵{tax:F2}";
+            lblTotal.Text = $"TOTAL: ₵{total:F2}";
+        }
+
+        public void ClearCart()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(ClearCart));
+                return;
+            }
+
+            dgvCart.Rows.Clear();
+            lblItemCount.Text = "0 items";
+            lblSubtotal.Text = "Subtotal: ₵0.00";
+            lblDiscountAmount.Text = "Discount (-): ₵0.00";
+            lblTax.Text = "Tax: ₵0.00";
+            lblTotal.Text = "TOTAL: ₵0.00";
+        }
+
+        public void ShowCartMessage(string message)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<string>(ShowCartMessage), message);
+                return;
+            }
+
+            // TODO: Show cart message in UI
+        }
+
+        public void SetPaymentMethod(string method)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<string>(SetPaymentMethod), method);
+                return;
+            }
+
+            // Payment method is set via radio button events
+        }
+
+        public void ShowChangeAmount(decimal change)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<decimal>(ShowChangeAmount), change);
+                return;
+            }
+
+            lblChange.Text = $"Change: ₵{change:F2}";
+        }
+
+        public void ClearPaymentFields()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(ClearPaymentFields));
+                return;
+            }
+
+            numAmountReceived.Value = 0;
+            txtMoMoReference.Clear();
+            txtCardReference.Clear();
+            txtCardLastFour.Clear();
+        }
+
+        public void ShowMessage(string message, bool isError = false)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action<string, bool>(ShowMessage), message, isError);
+                return;
+            }
+
+            MessageBox.Show(message, isError ? "Error" : "Information", 
+                MessageBoxButtons.OK, isError ? MessageBoxIcon.Error : MessageBoxIcon.Information);
+        }
+
+        public void SetFocusToSearch()
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(SetFocusToSearch));
+                return;
+            }
+
+            txtBarcodeSearch.Focus();
+        }
+
+        // Events
+        public event EventHandler? FormLoaded;
+        public event EventHandler<string>? SearchRequested;
+        public event EventHandler<int>? ProductSelected;
+        public event EventHandler<int>? ProductQuantityChanged;
+        public event EventHandler<int>? ProductRemoved;
+        public event EventHandler? ClearCartRequested;
+        public event EventHandler? ProcessSaleRequested;
+        public event EventHandler? SuspendSaleRequested;
+        public event EventHandler? QuickAddRequested;
+        public event EventHandler? ViewSuspendedSalesRequested;
+        public event EventHandler? RefundRequested;
+        #endregion
+    }
+}

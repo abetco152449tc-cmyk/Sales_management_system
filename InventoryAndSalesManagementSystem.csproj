@@ -1,0 +1,60 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>InventoryAndSalesManagementSystem</RootNamespace>
+    <AssemblyName>InventoryAndSalesManagementSystem</AssemblyName>
+    <AssemblyTitle>Inventory and Sales Management System</AssemblyTitle>
+    <Product>Inventory and Sales Management System</Product>
+    <Authors>Albert Owusu; Samuel Opoku Kontoh</Authors>
+    <Company>KNUST - Diploma in IT</Company>
+    <Version>1.0.0</Version>
+    <Copyright>Copyright © 2025 Albert Owusu and Samuel Opoku Kontoh. All rights reserved.</Copyright>
+  </PropertyGroup>
+
+  <!-- ✅ appsettings.json will be copied to output -->
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <!-- ✅ NuGet Packages -->
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="Dapper" Version="2.1.35" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Serilog" Version="3.1.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+    <PackageReference Include="System.Data.SqlClient" Version="4.8.6" />
+  </ItemGroup>
+
+  <!-- ✅ Auto-generated Resources (Properties) -->
+  <ItemGroup>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- 📝 NOTE:
+       No need to manually add EmbeddedResource for Views\frmLogin.resx or frmAdminDashboard.resx
+       The SDK auto-detects .resx files in the project folder.
+       This avoids NETSDK1022 duplicate resource errors.
+  -->
+
+</Project>
