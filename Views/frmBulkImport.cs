@@ -6,12 +6,14 @@ namespace InventoryAndSalesManagementSystem
     public partial class frmBulkImport : Form
     {
         private readonly IBulkOperationsService _bulkService;
+        private readonly ICurrentUserSession _session;
         private string _selectedFilePath = string.Empty;
 
-        public frmBulkImport(IBulkOperationsService bulkService)
+        public frmBulkImport(IBulkOperationsService bulkService, ICurrentUserSession session)
         {
             InitializeComponent();
             _bulkService = bulkService;
+            _session = session;
             WireUpEventHandlers();
         }
 
@@ -66,7 +68,8 @@ namespace InventoryAndSalesManagementSystem
                 progressBar.Visible = true;
                 lblStatus.Text = "Importing products...";
 
-                var result = await _bulkService.ImportProductsFromFileAsync(_selectedFilePath, "Current User"); // TODO: Get actual user
+                var importedBy = string.IsNullOrWhiteSpace(_session.FullName) ? _session.Username : _session.FullName;
+                var result = await _bulkService.ImportProductsFromFileAsync(_selectedFilePath, importedBy);
 
                 progressBar.Visible = false;
                 btnImport.Enabled = true;

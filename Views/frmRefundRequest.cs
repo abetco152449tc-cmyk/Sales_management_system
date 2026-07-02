@@ -7,12 +7,14 @@ namespace InventoryAndSalesManagementSystem
     public partial class frmRefundRequest : Form
     {
         private readonly IPOSService _posService;
+        private readonly ICurrentUserSession _session;
         private List<CartItem> _refundItems = new();
 
-        public frmRefundRequest(IPOSService posService)
+        public frmRefundRequest(IPOSService posService, ICurrentUserSession session)
         {
             InitializeComponent();
             _posService = posService;
+            _session = session;
             WireUpEventHandlers();
         }
 
@@ -128,9 +130,12 @@ namespace InventoryAndSalesManagementSystem
                     {
                         TransactionNumber = $"REF-{DateTime.Now:yyyyMMdd-HHmmss}",
                         TransactionDate = DateTime.Now,
-                        CashierID = 1, // TODO: Get from current user
-                        CashierName = "Current User", // TODO: Get from current user
+                        CashierID = _session.UserId,
+                        CashierName = _session.FullName,
                         TotalAmount = (decimal)numRefundAmount.Value,
+                        // Sales.PaymentMethod is NOT NULL with a CHECK constraint; a refund returns
+                        // cash by default, so record "Cash" rather than an empty (invalid) value.
+                        PaymentMethod = "Cash",
                         Status = "RefundRequested",
                         Items = _refundItems,
                         Notes = txtRefundReason.Text.Trim()

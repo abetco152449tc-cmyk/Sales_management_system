@@ -784,7 +784,7 @@ namespace InventoryAndSalesManagementSystem
             this.lblUserInfo.Name = "lblUserInfo";
             this.lblUserInfo.Size = new System.Drawing.Size(250, 20);
             this.lblUserInfo.TabIndex = 2;
-            this.lblUserInfo.Text = "Administrator: John Doe | Asante Pharmacy";
+            this.lblUserInfo.Text = "";
             this.lblUserInfo.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 
             // 
@@ -1800,7 +1800,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             this.statusLabelDateTime.Name = "statusLabelDateTime";
             this.statusLabelDateTime.Size = new System.Drawing.Size(320, 17);
-            this.statusLabelDateTime.Text = "Wednesday, October 15, 2025 | DB: 2.3GB / 10GB | Health: Good";
+            this.statusLabelDateTime.Text = "";
             this.statusLabelDateTime.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
 
             // 

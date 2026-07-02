@@ -1,3 +1,4 @@
+using InventoryAndSalesManagementSystem.Common;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Presenters.Interfaces;
 using InventoryAndSalesManagementSystem.Services.Interfaces;
@@ -9,16 +10,18 @@ namespace InventoryAndSalesManagementSystem.Presenters
     {
         private readonly IPOSService _posService;
         private readonly IDataAccessService _dataService;
+        private readonly ICurrentUserSession _session;
         private IPOSView? _view;
         private List<Product> _products = new();
         private List<CartItem> _cart = new();
         private decimal _discountAmount = 0;
         private decimal _taxRate = 0.15m; // 15% VAT
 
-        public POSPresenter(IPOSService posService, IDataAccessService dataService)
+        public POSPresenter(IPOSService posService, IDataAccessService dataService, ICurrentUserSession session)
         {
             _posService = posService;
             _dataService = dataService;
+            _session = session;
         }
 
         public void SetView(IPOSView view)
@@ -224,11 +227,11 @@ namespace InventoryAndSalesManagementSystem.Presenters
         private void UpdateCartDisplay()
         {
             _view?.DisplayCart(_cart);
-            
+
             var subtotal = _cart.Sum(item => item.Subtotal);
-            var tax = subtotal * _taxRate;
-            var total = subtotal - _discountAmount + tax;
-            
+            var tax = SaleCalculator.ComputeTax(subtotal, _taxRate);
+            var total = SaleCalculator.ComputeTotal(subtotal, _discountAmount, tax);
+
             _view?.UpdateCartSummary(subtotal, _discountAmount, tax, total);
         }
 
@@ -241,27 +244,56 @@ namespace InventoryAndSalesManagementSystem.Presenters
         {
             try
             {
+                var view = _view;
+                if (view == null) return;
+
                 if (!_cart.Any())
                 {
-                    _view?.ShowMessage("Cart is empty", true);
+                    view.ShowMessage("Cart is empty", true);
                     return;
                 }
 
-                // Create transaction
+                // Read what the UI actually shows, instead of hardcoding it.
+                var subtotal = _cart.Sum(item => item.Subtotal);
+                var tax = SaleCalculator.ComputeTax(subtotal, _taxRate);
+                var total = SaleCalculator.ComputeTotal(subtotal, _discountAmount, tax);
+                var paymentMethod = view.SelectedPaymentMethod;
+
+                // Cash is tendered and gets change back; electronic payments settle for the exact total.
+                decimal amountReceived;
+                decimal change;
+                if (paymentMethod == "Cash")
+                {
+                    amountReceived = view.AmountReceived;
+                    if (amountReceived < total)
+                    {
+                        view.ShowMessage(
+                            $"Amount received ({CurrencyFormatter.Format(amountReceived)}) is less than the total " +
+                            $"({CurrencyFormatter.Format(total)}).", true);
+                        return;
+                    }
+                    change = SaleCalculator.ComputeChange(amountReceived, total);
+                }
+                else
+                {
+                    amountReceived = total;
+                    change = 0m;
+                }
+
                 var transaction = new Transaction
                 {
                     TransactionNumber = $"TXN-{DateTime.Now:yyyyMMdd-HHmmss}",
                     TransactionDate = DateTime.Now,
-                    CashierID = 1, // TODO: Get from current user
-                    CashierName = "Current User", // TODO: Get from current user
-                    Subtotal = _cart.Sum(item => item.Subtotal),
+                    CashierID = _session.UserId,
+                    CashierName = _session.FullName,
+                    Subtotal = subtotal,
                     DiscountAmount = _discountAmount,
-                    TaxAmount = _cart.Sum(item => item.Subtotal) * _taxRate,
-                    TotalAmount = _cart.Sum(item => item.Subtotal) - _discountAmount + (_cart.Sum(item => item.Subtotal) * _taxRate),
-                    PaymentMethod = "Cash", // TODO: Get from UI
-                    PaymentReference = "",
-                    AmountReceived = 0, // TODO: Get from UI
-                    ChangeGiven = 0, // TODO: Calculate
+                    TaxAmount = tax,
+                    TotalAmount = total,
+                    PaymentMethod = paymentMethod,
+                    PaymentReference = view.PaymentReference,
+                    AmountReceived = amountReceived,
+                    ChangeGiven = change,
                     Status = "Completed",
                     Items = _cart.ToList(),
                     Notes = ""
@@ -270,13 +302,17 @@ namespace InventoryAndSalesManagementSystem.Presenters
                 var success = await _posService.ProcessTransactionAsync(transaction);
                 if (success)
                 {
-                    _view?.ShowMessage($"Sale processed successfully! Transaction: {transaction.TransactionNumber}");
+                    view.ShowMessage(
+                        $"Sale processed successfully! Transaction: {transaction.TransactionNumber}\n" +
+                        $"Change: {CurrencyFormatter.Format(change)}");
+                    view.ShowChangeAmount(change);
                     _cart.Clear();
                     UpdateCartDisplay();
+                    view.ClearPaymentFields();
                 }
                 else
                 {
-                    _view?.ShowMessage("Error processing sale", true);
+                    view.ShowMessage("Error processing sale", true);
                 }
             }
             catch (Exception ex)
@@ -304,12 +340,15 @@ namespace InventoryAndSalesManagementSystem.Presenters
                 {
                     TransactionNumber = $"SUSP-{DateTime.Now:yyyyMMdd-HHmmss}",
                     TransactionDate = DateTime.Now,
-                    CashierID = 1, // TODO: Get from current user
-                    CashierName = "Current User", // TODO: Get from current user
+                    CashierID = _session.UserId,
+                    CashierName = _session.FullName,
                     Subtotal = _cart.Sum(item => item.Subtotal),
                     DiscountAmount = _discountAmount,
-                    TaxAmount = _cart.Sum(item => item.Subtotal) * _taxRate,
-                    TotalAmount = _cart.Sum(item => item.Subtotal) - _discountAmount + (_cart.Sum(item => item.Subtotal) * _taxRate),
+                    TaxAmount = SaleCalculator.ComputeTax(_cart.Sum(item => item.Subtotal), _taxRate),
+                    TotalAmount = SaleCalculator.ComputeTotal(_cart.Sum(item => item.Subtotal), _discountAmount, SaleCalculator.ComputeTax(_cart.Sum(item => item.Subtotal), _taxRate)),
+                    // A suspended sale isn't paid yet, but Sales.PaymentMethod is NOT NULL with a
+                    // CHECK constraint, so record the currently-selected tender as a placeholder.
+                    PaymentMethod = _view?.SelectedPaymentMethod ?? "Cash",
                     Status = "Suspended",
                     Items = _cart.ToList(),
                     Notes = "Suspended sale"
@@ -344,7 +383,8 @@ namespace InventoryAndSalesManagementSystem.Presenters
             {
                 var quickAddForm = new frmQuickAdd(
                     Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IInventoryService>(Program.ServiceProvider!),
-                    _posService
+                    _posService,
+                    _session
                 );
                 
                 if (quickAddForm.ShowDialog() == DialogResult.OK)
@@ -368,7 +408,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
         {
             try
             {
-                var suspendedSalesForm = new frmSuspendedSales(_posService);
+                var suspendedSalesForm = new frmSuspendedSales(_posService, _session);
                 suspendedSalesForm.ShowDialog();
             }
             catch (Exception ex)
@@ -387,7 +427,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
         {
             try
             {
-                var refundForm = new frmRefundRequest(_posService);
+                var refundForm = new frmRefundRequest(_posService, _session);
                 refundForm.ShowDialog();
             }
             catch (Exception ex)

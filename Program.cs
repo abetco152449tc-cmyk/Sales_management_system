@@ -89,6 +89,8 @@ namespace InventoryAndSalesManagementSystem
 
             // Register Services
             services.AddSingleton<IDataAccessService, DataAccessService>();
+            services.AddSingleton<ICurrentUserSession, CurrentUserSession>();
+            services.AddSingleton<IAuditService, AuditService>();
             services.AddSingleton<IAuthenticationService, AuthenticationService>();
             services.AddSingleton<IFinanceRealtimeService, FinanceRealtimeService>();
             services.AddSingleton<IInventoryService, InventoryService>();

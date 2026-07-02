@@ -8,11 +8,18 @@ namespace InventoryAndSalesManagementSystem.Presenters
     {
         private IAdminDashboardView? _view;
         private readonly IFinanceRealtimeService _financeService;
+        private readonly ICurrentUserSession _session;
+        private readonly IDataAccessService _dataAccess;
         private System.Windows.Forms.Timer? _refreshTimer;
 
-        public AdminDashboardPresenter(IFinanceRealtimeService financeService)
+        public AdminDashboardPresenter(
+            IFinanceRealtimeService financeService,
+            ICurrentUserSession session,
+            IDataAccessService dataAccess)
         {
             _financeService = financeService;
+            _session = session;
+            _dataAccess = dataAccess;
         }
 
         public void SetView(IAdminDashboardView view)
@@ -47,6 +54,9 @@ namespace InventoryAndSalesManagementSystem.Presenters
 
             try
             {
+                // Show the real logged-in identity up front (no DB round-trip needed).
+                _view.UpdateUserIdentity(GetIdentityText());
+
                 // Load KPI data
                 var kpiData = await _financeService.GetKpiDataAsync();
                 _view.UpdateKpiData(kpiData);
@@ -59,13 +69,23 @@ namespace InventoryAndSalesManagementSystem.Presenters
                 var activities = await _financeService.GetRecentActivityAsync();
                 _view.UpdateRecentActivity(activities);
 
-                // Update status bar
-                _view.UpdateStatusBar(DateTime.Now);
+                // Update status bar with a real database connectivity check
+                var dbConnected = await _dataAccess.TestConnectionAsync();
+                _view.UpdateStatusBar(DateTime.Now, dbConnected);
             }
             catch (Exception ex)
             {
                 _view.ShowError($"Error loading dashboard data: {ex.Message}");
             }
+        }
+
+        private string GetIdentityText()
+        {
+            if (!_session.IsAuthenticated)
+                return "Not signed in";
+
+            // Real logged-in user's role and name, e.g. "Administrator: Kwame Mensah".
+            return $"{_session.Role}: {_session.FullName}";
         }
 
         private void StartAutoRefresh()

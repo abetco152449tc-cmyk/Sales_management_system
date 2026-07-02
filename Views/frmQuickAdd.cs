@@ -8,13 +8,15 @@ namespace InventoryAndSalesManagementSystem
     {
         private readonly IInventoryService _inventoryService;
         private readonly IPOSService _posService;
+        private readonly ICurrentUserSession _session;
         private Product? _selectedProduct;
 
-        public frmQuickAdd(IInventoryService inventoryService, IPOSService posService)
+        public frmQuickAdd(IInventoryService inventoryService, IPOSService posService, ICurrentUserSession session)
         {
             InitializeComponent();
             _inventoryService = inventoryService;
             _posService = posService;
+            _session = session;
             WireUpEventHandlers();
         }
 
@@ -93,11 +95,11 @@ namespace InventoryAndSalesManagementSystem
                         IsActive = true,
                         IsFlaggedForReview = true, // Flag for admin review
                         CreatedDate = DateTime.Now,
-                        CreatedBy = 1, // TODO: Get from current user
+                        CreatedBy = _session.UserId,
                         UnitOfMeasure = cmbUnit.Text
                     };
 
-                    var success = await _inventoryService.CreateProductAsync(product, 1); // TODO: Get actual user ID
+                    var success = await _inventoryService.CreateProductAsync(product, _session.UserId);
                     if (success)
                     {
                         MessageBox.Show("Product added successfully and flagged for review!", "Success", 

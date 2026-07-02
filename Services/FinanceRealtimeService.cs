@@ -132,23 +132,9 @@ namespace InventoryAndSalesManagementSystem.Services
                     });
                 }
 
-                // Sample alerts (replace with real queries)
-                alerts.Add(new AlertItem
-                {
-                    Type = "WARNING",
-                    Message = "Backup not performed in 48 hours",
-                    Time = "1 hour ago",
-                    Timestamp = DateTime.Now.AddHours(-1)
-                });
-
-                alerts.Add(new AlertItem
-                {
-                    Type = "INFO",
-                    Message = "ETL job completed successfully (1,245 records)",
-                    Time = "15 min ago",
-                    Timestamp = DateTime.Now.AddMinutes(-15)
-                });
-
+                // Only real, verifiable alerts belong here. The former "backup not
+                // performed" and "ETL job completed" entries were hardcoded fakes
+                // (backup and ETL are designed but not implemented) and were removed.
                 return alerts;
             }
             catch (Exception ex)
@@ -164,36 +150,34 @@ namespace InventoryAndSalesManagementSystem.Services
             {
                 using var connection = new SqlConnection(_connectionString);
 
+                // Real feed sourced from the AuditLogs the app now writes (sale
+                // completions, refunds, etc.), with the acting user's real name.
+                // LEFT JOIN so an entry still shows if its user row is missing.
                 var activities = await connection.QueryAsync<dynamic>(@"
-                    SELECT TOP 5 
-                        Action,
-                        Timestamp
-                    FROM AuditLogs
-                    ORDER BY Timestamp DESC");
+                    SELECT TOP 15
+                        a.Action,
+                        u.FullName AS UserName,
+                        a.Timestamp
+                    FROM AuditLogs a
+                    LEFT JOIN Users u ON a.UserID = u.UserID
+                    ORDER BY a.Timestamp DESC");
 
                 var result = new List<ActivityItem>();
 
                 foreach (var activity in activities)
                 {
                     var timeAgo = GetTimeAgo(activity.Timestamp);
+                    string userName = activity.UserName ?? "System";
                     result.Add(new ActivityItem
                     {
-                        Activity = activity.Action,
+                        Activity = $"{activity.Action} by {userName}",
                         Time = timeAgo,
                         Timestamp = activity.Timestamp
                     });
                 }
 
-                // Add sample activities if database is empty
-                if (!result.Any())
-                {
-                    result.AddRange(new[]
-                    {
-                        new ActivityItem { Activity = "System started", Time = "2 hours ago", Timestamp = DateTime.Now.AddHours(-2) },
-                        new ActivityItem { Activity = "Database backup completed", Time = "4 hours ago", Timestamp = DateTime.Now.AddHours(-4) }
-                    });
-                }
-
+                // No hardcoded fallback: if there is genuinely no activity yet, the
+                // feed shows nothing rather than fabricated "System started" entries.
                 return result;
             }
             catch (Exception ex)

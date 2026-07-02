@@ -102,16 +102,32 @@ namespace InventoryAndSalesManagementSystem
             }
         }
 
-        public void UpdateStatusBar(DateTime lastUpdate)
+        public void UpdateStatusBar(DateTime lastUpdate, bool databaseConnected)
         {
             if (InvokeRequired)
             {
-                Invoke(new Action(() => UpdateStatusBar(lastUpdate)));
+                Invoke(new Action(() => UpdateStatusBar(lastUpdate, databaseConnected)));
                 return;
             }
 
             statusLabelLive.Text = $"🟢 Live - Last Update: {lastUpdate:hh:mm:ss tt}";
-            statusLabelDateTime.Text = $"{DateTime.Now:dddd, MMMM dd, yyyy} | DB: 2.3GB / 10GB | Health: Good";
+
+            // Real, verifiable status only: a live date and an actual database
+            // connectivity check. The former "DB: 2.3GB / 10GB | Health: Good"
+            // capacity/health figures were hardcoded fakes and were removed.
+            string dbStatus = databaseConnected ? "Database: Connected" : "Database: Disconnected";
+            statusLabelDateTime.Text = $"{DateTime.Now:dddd, MMMM dd, yyyy} | {dbStatus}";
+        }
+
+        public void UpdateUserIdentity(string identity)
+        {
+            if (InvokeRequired)
+            {
+                Invoke(new Action(() => UpdateUserIdentity(identity)));
+                return;
+            }
+
+            lblUserInfo.Text = identity;
         }
 
         public void ShowError(string message)

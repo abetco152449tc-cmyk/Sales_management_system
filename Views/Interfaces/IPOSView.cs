@@ -22,6 +22,11 @@ namespace InventoryAndSalesManagementSystem.Views.Interfaces
         void ShowChangeAmount(decimal change);
         void ClearPaymentFields();
 
+        // Payment input (read by the presenter at checkout)
+        string SelectedPaymentMethod { get; }   // "Cash" | "MobileMoney" | "Card"
+        decimal AmountReceived { get; }
+        string PaymentReference { get; }         // MoMo / card reference for non-cash tenders
+
         // General
         void ShowMessage(string message, bool isError = false);
         void SetFocusToSearch();

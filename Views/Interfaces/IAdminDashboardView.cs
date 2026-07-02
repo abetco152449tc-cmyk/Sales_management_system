@@ -7,7 +7,8 @@ namespace InventoryAndSalesManagementSystem.Views.Interfaces
         void UpdateKpiData(KpiData data);
         void UpdateAlerts(List<AlertItem> alerts);
         void UpdateRecentActivity(List<ActivityItem> activities);
-        void UpdateStatusBar(DateTime lastUpdate);
+        void UpdateStatusBar(DateTime lastUpdate, bool databaseConnected);
+        void UpdateUserIdentity(string identity);
         void ShowError(string message);
 
         event EventHandler? DashboardLoaded;

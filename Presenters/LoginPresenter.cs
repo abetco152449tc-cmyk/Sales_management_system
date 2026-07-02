@@ -8,10 +8,12 @@ namespace InventoryAndSalesManagementSystem.Presenters
     {
         private ILoginView? _view;
         private readonly IAuthenticationService _authService;
+        private readonly ICurrentUserSession _session;
 
-        public LoginPresenter(IAuthenticationService authService)
+        public LoginPresenter(IAuthenticationService authService, ICurrentUserSession session)
         {
             _authService = authService;
+            _session = session;
         }
 
         public void SetView(ILoginView view)
@@ -46,9 +48,16 @@ namespace InventoryAndSalesManagementSystem.Presenters
 
                 if (result.Success)
                 {
+                    // Record the real logged-in user so POS/Inventory/forms stop hardcoding user #1.
+                    _session.SignIn(result.User!);
+
                     _view.ShowMessage("Login successful! Redirecting...", MessageType.Success);
                     await Task.Delay(1500);
                     _view.NavigateToDashboard(result.IsAdmin, result.Username);
+
+                    // The dashboard/POS form is shown modally; when it closes control returns here
+                    // and the login form is reused for the next user, so clear the stale session.
+                    _session.SignOut();
                 }
                 else
                 {

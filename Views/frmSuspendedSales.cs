@@ -7,13 +7,15 @@ namespace InventoryAndSalesManagementSystem
     public partial class frmSuspendedSales : Form
     {
         private readonly IPOSService _posService;
+        private readonly ICurrentUserSession _session;
         private List<Transaction> _suspendedTransactions = new();
         private Transaction? _selectedTransaction;
 
-        public frmSuspendedSales(IPOSService posService)
+        public frmSuspendedSales(IPOSService posService, ICurrentUserSession session)
         {
             InitializeComponent();
             _posService = posService;
+            _session = session;
             WireUpEventHandlers();
         }
 
@@ -36,7 +38,7 @@ namespace InventoryAndSalesManagementSystem
         {
             try
             {
-                var cashierId = chkShowOnlyMine.Checked ? (int?)1 : null; // TODO: Get actual current user ID
+                var cashierId = chkShowOnlyMine.Checked ? (int?)_session.UserId : null;
                 _suspendedTransactions = await _posService.GetSuspendedTransactionsAsync(cashierId);
                 DisplaySuspendedSales();
             }

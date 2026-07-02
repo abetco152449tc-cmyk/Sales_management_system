@@ -11,6 +11,7 @@ namespace InventoryAndSalesManagementSystem
         private readonly IPOSPresenter _presenter;
         private List<Product> _products = new();
         private List<CartItem> _cart = new();
+        private decimal _currentTotal = 0m; // latest cart total (incl. tax/discount) for live change display
 
         public frmPOS(IPOSPresenter presenter)
         {
@@ -309,9 +310,8 @@ namespace InventoryAndSalesManagementSystem
 
         private void NumAmountReceived_ValueChanged(object? sender, EventArgs e)
         {
-            // TODO: Calculate change
-            var total = _cart.Sum(item => item.Subtotal);
-            var change = numAmountReceived.Value - (decimal)total;
+            // Change is against the real total (incl. tax/discount), matching what gets recorded.
+            var change = SaleCalculator.ComputeChange(numAmountReceived.Value, _currentTotal);
             ShowChangeAmount(change);
         }
         #endregion
@@ -482,6 +482,7 @@ namespace InventoryAndSalesManagementSystem
                 return;
             }
 
+            _currentTotal = total;
             lblSubtotal.Text = $"Subtotal: {CurrencyFormatter.Format(subtotal)}";
             lblDiscountAmount.Text = $"Discount (-): {CurrencyFormatter.Format(discount)}";
             lblTax.Text = $"Tax: {CurrencyFormatter.Format(tax)}";
@@ -550,6 +551,19 @@ namespace InventoryAndSalesManagementSystem
             txtCardReference.Clear();
             txtCardLastFour.Clear();
         }
+
+        // Read the actual payment selection so the presenter records what the cashier chose,
+        // rather than the old hardcoded Cash / 0 / 0 values. Values match the Sales.PaymentMethod
+        // CHECK constraint ('Cash', 'MobileMoney', 'Card').
+        public string SelectedPaymentMethod =>
+            rbMobileMoney.Checked ? "MobileMoney" : rbCard.Checked ? "Card" : "Cash";
+
+        public decimal AmountReceived => numAmountReceived.Value;
+
+        public string PaymentReference =>
+            rbMobileMoney.Checked ? txtMoMoReference.Text.Trim()
+            : rbCard.Checked ? txtCardReference.Text.Trim()
+            : string.Empty;
 
         public void ShowMessage(string message, bool isError = false)
         {

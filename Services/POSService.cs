@@ -10,11 +10,13 @@ namespace InventoryAndSalesManagementSystem.Services
     public class POSService : IPOSService
     {
         private readonly string _connectionString;
+        private readonly IAuditService _auditService;
 
-        public POSService(IConfiguration configuration)
+        public POSService(IConfiguration configuration, IAuditService auditService)
         {
-            _connectionString = configuration.GetConnectionString("DefaultConnection") 
+            _connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("Connection string not found");
+            _auditService = auditService;
         }
 
         public async Task<List<Product>> SearchProductsAsync(string searchTerm, string searchMode = "Name")
@@ -113,8 +115,11 @@ namespace InventoryAndSalesManagementSystem.Services
         public async Task<bool> ProcessTransactionAsync(Transaction transaction)
         {
             using var connection = new SqlConnection(_connectionString);
+            // The connection MUST be opened before BeginTransaction(); otherwise ADO.NET throws
+            // "The connection is closed." Previously it was never opened, so every checkout failed.
+            await connection.OpenAsync();
             using var transaction_sql = connection.BeginTransaction();
-            
+
             try
             {
                 // Insert sale
@@ -152,6 +157,13 @@ namespace InventoryAndSalesManagementSystem.Services
                 transaction_sql.Commit();
                 Log.Information("Sale completed: {TransactionCode} - {ItemCount} item(s), total {Total} GHS, payment {PaymentMethod}",
                     transaction.TransactionNumber, transaction.Items.Count, transaction.TotalAmount, transaction.PaymentMethod);
+
+                await _auditService.LogAsync(
+                    transaction.CashierID,
+                    "Sale Completed",
+                    "Sales",
+                    saleId,
+                    $"{transaction.TransactionNumber}: {transaction.Items.Count} item(s), total {transaction.TotalAmount:0.00} GHS, {transaction.PaymentMethod}");
                 return true;
             }
             catch (Exception ex)
@@ -166,8 +178,9 @@ namespace InventoryAndSalesManagementSystem.Services
         {
             // For now, we'll store suspended transactions in the Sales table with Status = 'Suspended'
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
             using var transaction_sql = connection.BeginTransaction();
-            
+
             try
             {
                 // Insert suspended sale
@@ -240,8 +253,9 @@ namespace InventoryAndSalesManagementSystem.Services
         public async Task<bool> DeleteSuspendedTransactionAsync(int transactionId)
         {
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
             using var transaction_sql = connection.BeginTransaction();
-            
+
             try
             {
                 // Delete sale items first
@@ -266,8 +280,9 @@ namespace InventoryAndSalesManagementSystem.Services
         {
             // For now, we'll create a refund as a negative sale
             using var connection = new SqlConnection(_connectionString);
+            await connection.OpenAsync();
             using var transaction_sql = connection.BeginTransaction();
-            
+
             try
             {
                 // Insert refund sale
@@ -303,11 +318,21 @@ namespace InventoryAndSalesManagementSystem.Services
                 }
 
                 transaction_sql.Commit();
+                Log.Information("Refund recorded: {TransactionCode} - {ItemCount} item(s), amount {Total} GHS",
+                    refundRequest.TransactionNumber, refundRequest.Items.Count, refundRequest.TotalAmount);
+
+                await _auditService.LogAsync(
+                    refundRequest.CashierID,
+                    "Sale Refunded",
+                    "Sales",
+                    saleId,
+                    $"{refundRequest.TransactionNumber}: {refundRequest.Items.Count} item(s) refunded, amount {refundRequest.TotalAmount:0.00} GHS");
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
                 transaction_sql.Rollback();
+                Log.Error(ex, "Refund failed and was rolled back: {TransactionCode}", refundRequest.TransactionNumber);
                 return false;
             }
         }

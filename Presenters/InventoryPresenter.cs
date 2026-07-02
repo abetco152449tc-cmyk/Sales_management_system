@@ -8,10 +8,12 @@ namespace InventoryAndSalesManagementSystem.Presenters
     {
         private IInventoryView? _view;
         private readonly IInventoryService _inventoryService;
+        private readonly ICurrentUserSession _session;
 
-        public InventoryPresenter(IInventoryService inventoryService)
+        public InventoryPresenter(IInventoryService inventoryService, ICurrentUserSession session)
         {
             _inventoryService = inventoryService;
+            _session = session;
         }
 
         public void SetView(IInventoryView view)
@@ -75,7 +77,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
             {
                 try
                 {
-                    await _inventoryService.DeleteProductAsync(productId, 1); // TODO: Get actual user ID
+                    await _inventoryService.DeleteProductAsync(productId, _session.UserId);
                     await LoadDataAsync();
                     _view?.ShowMessage("Product deleted successfully", MessageType.Success);
                 }

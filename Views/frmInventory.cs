@@ -330,7 +330,8 @@ namespace InventoryAndSalesManagementSystem
             try
             {
                 var bulkImportForm = new frmBulkImport(
-                    Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IBulkOperationsService>(Program.ServiceProvider!)
+                    Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IBulkOperationsService>(Program.ServiceProvider!),
+                    Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<ICurrentUserSession>(Program.ServiceProvider!)
                 );
                 
                 if (bulkImportForm.ShowDialog() == DialogResult.OK)
