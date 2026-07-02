@@ -44,7 +44,7 @@ namespace InventoryAndSalesManagementSystem
                     product.ProductName,
                     product.CategoryName,
                     product.CurrentStock,
-                    product.SellingPrice.ToString("C"),
+                    CurrencyFormatter.Format(product.SellingPrice),
                     product.IsActive ? "Active" : "Inactive"
                 );
 
@@ -77,6 +77,12 @@ namespace InventoryAndSalesManagementSystem
             }
 
             cmbCategory.Items.Clear();
+            // Category has no ToString() override, so without a DisplayMember the combo would
+            // render each Category object as its fully-qualified type name
+            // ("InventoryAndSalesManagementSystem.Models.Category"). Bind to CategoryName so the
+            // real names show; the "All Categories" string falls back to its own text.
+            cmbCategory.DisplayMember = "CategoryName";
+            cmbCategory.ValueMember = "CategoryID";
             cmbCategory.Items.Add("All Categories");
             cmbCategory.SelectedIndex = 0;
 
@@ -178,7 +184,7 @@ namespace InventoryAndSalesManagementSystem
             this.MaximizeBox = true;
             this.MinimizeBox = true;
             this.WindowState = FormWindowState.Maximized;
-            this.Text = "Inventory Management System";
+            this.Text = "Inventory and Sales Management System";
 
             WireUpEventHandlers();
             InitializeDataGridView();
@@ -204,7 +210,7 @@ namespace InventoryAndSalesManagementSystem
             this.menuReportsInventory.Click += (s, e) => MessageBox.Show("Inventory report coming soon!", "Info");
             this.menuReportsStock.Click += (s, e) => MessageBox.Show("Stock report coming soon!", "Info");
             this.menuReportsExpiry.Click += (s, e) => MessageBox.Show("Expiry report coming soon!", "Info");
-            this.menuHelpAbout.Click += (s, e) => MessageBox.Show("Inventory Management System v1.0", "About");
+            this.menuHelpAbout.Click += (s, e) => MessageBox.Show("Inventory and Sales Management System v1.0", "About");
 
             // Sidebar events
             this.btnSidebarProducts.Click += BtnSidebarProducts_Click;

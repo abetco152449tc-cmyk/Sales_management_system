@@ -1,3 +1,4 @@
+using InventoryAndSalesManagementSystem.Common;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Services.Interfaces;
 
@@ -57,7 +58,7 @@ namespace InventoryAndSalesManagementSystem
                 row.CreateCells(dgvSuspendedSales,
                     transaction.TransactionNumber,
                     transaction.TransactionDate.ToString("yyyy-MM-dd HH:mm"),
-                    $"₵{transaction.TotalAmount:F2}",
+                    CurrencyFormatter.Format(transaction.TotalAmount),
                     transaction.Items.Count.ToString(),
                     transaction.CashierName);
 
@@ -91,8 +92,8 @@ namespace InventoryAndSalesManagementSystem
                 row.CreateCells(dgvSuspendedCartPreview,
                     item.ProductName,
                     item.Quantity,
-                    $"₵{item.UnitPrice:F2}",
-                    $"₵{item.Subtotal:F2}");
+                    CurrencyFormatter.Format(item.UnitPrice),
+                    CurrencyFormatter.Format(item.Subtotal));
 
                 dgvSuspendedCartPreview.Rows.Add(row);
             }

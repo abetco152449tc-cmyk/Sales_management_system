@@ -15,11 +15,15 @@ namespace InventoryAndSalesManagementSystem
         public frmPOS(IPOSPresenter presenter)
         {
             InitializeComponent();
+            // frmPOS_Load both wires up the control event handlers and fires FormLoaded (which
+            // triggers the presenter's initial product load). It was never attached to the Load
+            // event, so no products appeared and search/filter controls were dead. Wire it here.
+            this.Load += frmPOS_Load;
             _presenter = presenter;
             _presenter.SetView(this);
         }
 
-        private void frmPOS_Load(object sender, EventArgs e)
+        private void frmPOS_Load(object? sender, EventArgs e)
         {
             WireUpEventHandlers();
             FormLoaded?.Invoke(this, EventArgs.Empty);
@@ -374,7 +378,7 @@ namespace InventoryAndSalesManagementSystem
                 row.Tag = product;
                 row.CreateCells(dgvProductTiles, 
                     product.ProductName,
-                    $"₵{product.SellingPrice:F2}",
+                    CurrencyFormatter.Format(product.SellingPrice),
                     $"{product.CurrentStock} units",
                     product.CategoryName);
 
@@ -460,9 +464,9 @@ namespace InventoryAndSalesManagementSystem
                 row.Tag = item;
                 row.CreateCells(dgvCart,
                     item.ProductName,
-                    $"₵{item.UnitPrice:F2}",
+                    CurrencyFormatter.Format(item.UnitPrice),
                     item.Quantity,
-                    $"₵{item.Subtotal:F2}");
+                    CurrencyFormatter.Format(item.Subtotal));
 
                 dgvCart.Rows.Add(row);
             }
@@ -478,10 +482,10 @@ namespace InventoryAndSalesManagementSystem
                 return;
             }
 
-            lblSubtotal.Text = $"Subtotal: ₵{subtotal:F2}";
-            lblDiscountAmount.Text = $"Discount (-): ₵{discount:F2}";
-            lblTax.Text = $"Tax: ₵{tax:F2}";
-            lblTotal.Text = $"TOTAL: ₵{total:F2}";
+            lblSubtotal.Text = $"Subtotal: {CurrencyFormatter.Format(subtotal)}";
+            lblDiscountAmount.Text = $"Discount (-): {CurrencyFormatter.Format(discount)}";
+            lblTax.Text = $"Tax: {CurrencyFormatter.Format(tax)}";
+            lblTotal.Text = $"TOTAL: {CurrencyFormatter.Format(total)}";
         }
 
         public void ClearCart()
@@ -494,10 +498,10 @@ namespace InventoryAndSalesManagementSystem
 
             dgvCart.Rows.Clear();
             lblItemCount.Text = "0 items";
-            lblSubtotal.Text = "Subtotal: ₵0.00";
-            lblDiscountAmount.Text = "Discount (-): ₵0.00";
-            lblTax.Text = "Tax: ₵0.00";
-            lblTotal.Text = "TOTAL: ₵0.00";
+            lblSubtotal.Text = $"Subtotal: {CurrencyFormatter.Format(0m)}";
+            lblDiscountAmount.Text = $"Discount (-): {CurrencyFormatter.Format(0m)}";
+            lblTax.Text = $"Tax: {CurrencyFormatter.Format(0m)}";
+            lblTotal.Text = $"TOTAL: {CurrencyFormatter.Format(0m)}";
         }
 
         public void ShowCartMessage(string message)
@@ -530,7 +534,7 @@ namespace InventoryAndSalesManagementSystem
                 return;
             }
 
-            lblChange.Text = $"Change: ₵{change:F2}";
+            lblChange.Text = $"Change: {CurrencyFormatter.Format(change)}";
         }
 
         public void ClearPaymentFields()

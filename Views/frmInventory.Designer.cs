@@ -338,7 +338,7 @@ namespace InventoryAndSalesManagementSystem
             lblPageTitle.Name = "lblPageTitle";
             lblPageTitle.Size = new Size(366, 37);
             lblPageTitle.TabIndex = 0;
-            lblPageTitle.Text = "📦 Inventory Management";
+            lblPageTitle.Text = "📦 Inventory and Sales Management System";
             // 
             // lblPageSubtitle
             // 
@@ -1387,7 +1387,7 @@ namespace InventoryAndSalesManagementSystem
             Margin = new Padding(3, 4, 3, 4);
             Name = "frmInventory";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Inventory Management System";
+            Text = "Inventory and Sales Management System";
             menuStrip.ResumeLayout(false);
             menuStrip.PerformLayout();
             pnlHeader.ResumeLayout(false);

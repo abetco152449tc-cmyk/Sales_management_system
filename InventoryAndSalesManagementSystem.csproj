@@ -16,6 +16,16 @@
     <Copyright>Copyright © 2025 Albert Owusu and Samuel Opoku Kontoh. All rights reserved.</Copyright>
   </PropertyGroup>
 
+  <!-- ✅ The test project lives in a subfolder of the repo root, so it falls inside this
+       project's default source globs. Exclude it so its files compile only as part of
+       InventoryAndSalesManagementSystem.Tests, not this app. -->
+  <ItemGroup>
+    <Compile Remove="InventoryAndSalesManagementSystem.Tests\**" />
+    <EmbeddedResource Remove="InventoryAndSalesManagementSystem.Tests\**" />
+    <None Remove="InventoryAndSalesManagementSystem.Tests\**" />
+    <Content Remove="InventoryAndSalesManagementSystem.Tests\**" />
+  </ItemGroup>
+
   <!-- ✅ appsettings.json will be copied to output -->
   <ItemGroup>
     <None Update="appsettings.json">

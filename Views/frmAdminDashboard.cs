@@ -1,3 +1,4 @@
+using InventoryAndSalesManagementSystem.Common;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Presenters.Interfaces;
 using InventoryAndSalesManagementSystem.Views.Interfaces;
@@ -31,11 +32,11 @@ namespace InventoryAndSalesManagementSystem
             }
 
             // Update Today's Sales
-            lblKPISalesValue.Text = $"₵{data.TodaysSales:N0}";
+            lblKPISalesValue.Text = CurrencyFormatter.Format(data.TodaysSales);
             lblKPISalesTrend.Text = data.SalesTrend;
 
             // Update Net Profit
-            lblKPIProfitValue.Text = $"₵{data.NetProfit:N0}";
+            lblKPIProfitValue.Text = CurrencyFormatter.Format(data.NetProfit);
             lblKPIProfitTrend.Text = data.ProfitTrend;
 
             // Update Transactions

@@ -1,6 +1,8 @@
 using System.Data.SqlClient;
 using Dapper;
 using Microsoft.Extensions.Configuration;
+using Serilog;
+using InventoryAndSalesManagementSystem.Common;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Services.Interfaces;
 
@@ -68,7 +70,7 @@ namespace InventoryAndSalesManagementSystem.Services
                     SalesTrend = "↗ +15% vs Yesterday", // TODO: Calculate actual trend
                     NetProfit = profitData?.NetProfit ?? 0,
                     ProfitTrend = "↗ +8.2% vs Last Month",
-                    TransactionsToday = salesData?.TransactionCount ?? 0,
+                    TransactionsToday = KpiMapping.ToTransactionCount((object?)salesData?.TransactionCount),
                     TransactionsSubtitle = "2 pending completion",
                     BestSellerProduct = bestSeller?.ProductName ?? "No sales today",
                     BestSellerSubtitle = bestSeller != null ? $"{bestSeller.TotalSold} units sold today" : "",
@@ -84,8 +86,11 @@ namespace InventoryAndSalesManagementSystem.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error loading KPI data: {ex.Message}");
-                
+                // Keep the dashboard resilient (show zeroed cards) but never swallow the
+                // failure silently — a swallowed exception here is exactly what hid the
+                // bigint->int KPI bug. Surface it in the log.
+                Log.Error(ex, "Failed to load dashboard KPI data; returning zeroed figures.");
+
                 // Return default data on error
                 return new KpiData
                 {
@@ -148,7 +153,7 @@ namespace InventoryAndSalesManagementSystem.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error loading alerts: {ex.Message}");
+                Log.Error(ex, "Failed to load dashboard alerts; returning an empty list.");
                 return new List<AlertItem>();
             }
         }
@@ -193,7 +198,7 @@ namespace InventoryAndSalesManagementSystem.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error loading activity: {ex.Message}");
+                Log.Error(ex, "Failed to load recent activity; returning an empty list.");
                 return new List<ActivityItem>();
             }
         }

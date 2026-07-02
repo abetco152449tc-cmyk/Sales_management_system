@@ -1,3 +1,4 @@
+using InventoryAndSalesManagementSystem.Common;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Services.Interfaces;
 
@@ -129,7 +130,7 @@ namespace InventoryAndSalesManagementSystem
             if (_selectedProduct != null)
             {
                 MessageBox.Show($"Product Details:\n\nName: {_selectedProduct.ProductName}\n" +
-                    $"Code: {_selectedProduct.ProductCode}\nPrice: ₵{_selectedProduct.SellingPrice:F2}\n" +
+                    $"Code: {_selectedProduct.ProductCode}\nPrice: {CurrencyFormatter.Format(_selectedProduct.SellingPrice)}\n" +
                     $"Category: {_selectedProduct.CategoryName}", "Similar Product Found", 
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
             }

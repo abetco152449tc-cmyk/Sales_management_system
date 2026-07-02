@@ -1,3 +1,4 @@
+using InventoryAndSalesManagementSystem.Common;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Services.Interfaces;
 
@@ -208,7 +209,7 @@ namespace InventoryAndSalesManagementSystem
             // Display transaction info
             lblTransactionDate.Text = $"Date: {transaction.TransactionDate:yyyy-MM-dd HH:mm}";
             lblTransactionCashier.Text = $"Cashier: {transaction.CashierName}";
-            lblTransactionTotal.Text = $"Total: ₵{transaction.TotalAmount:F2}";
+            lblTransactionTotal.Text = $"Total: {CurrencyFormatter.Format(transaction.TotalAmount)}";
 
             // Display transaction items
             dgvTransactionItems.Rows.Clear();
@@ -219,8 +220,8 @@ namespace InventoryAndSalesManagementSystem
                 row.CreateCells(dgvTransactionItems,
                     item.ProductName,
                     item.Quantity,
-                    $"₵{item.UnitPrice:F2}",
-                    $"₵{item.Subtotal:F2}",
+                    CurrencyFormatter.Format(item.UnitPrice),
+                    CurrencyFormatter.Format(item.Subtotal),
                     false); // Refund checkbox
 
                 dgvTransactionItems.Rows.Add(row);
