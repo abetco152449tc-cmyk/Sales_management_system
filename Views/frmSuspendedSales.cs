@@ -11,6 +11,10 @@ namespace InventoryAndSalesManagementSystem
         private List<Transaction> _suspendedTransactions = new();
         private Transaction? _selectedTransaction;
 
+        // Set when the user resumes a held sale. The POS reads this after the dialog closes with OK
+        // and repopulates the cart with these items.
+        public Transaction? ResumedTransaction { get; private set; }
+
         public frmSuspendedSales(IPOSService posService, ICurrentUserSession session)
         {
             InitializeComponent();
@@ -112,22 +116,24 @@ namespace InventoryAndSalesManagementSystem
 
             try
             {
-                var success = await _posService.ResumeTransactionAsync(_selectedTransaction.TransactionID);
-                if (success)
+                // Pulls the held sale back (with its items) and consumes the draft. The POS reloads
+                // the returned items into the cart when we close with DialogResult.OK.
+                var resumed = await _posService.ResumeTransactionAsync(_selectedTransaction.TransactionID);
+                if (resumed != null)
                 {
-                    MessageBox.Show("Suspended sale resumed successfully!", "Success", 
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    await LoadSuspendedSalesAsync();
+                    ResumedTransaction = resumed;
+                    DialogResult = DialogResult.OK;
+                    Close();
                 }
                 else
                 {
-                    MessageBox.Show("Failed to resume suspended sale.", "Error", 
+                    MessageBox.Show("Failed to resume suspended sale.", "Error",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error resuming suspended sale: {ex.Message}", "Error", 
+                MessageBox.Show($"Error resuming suspended sale: {ex.Message}", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

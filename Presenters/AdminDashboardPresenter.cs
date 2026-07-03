@@ -43,9 +43,10 @@ namespace InventoryAndSalesManagementSystem.Presenters
 
         private void OnKpiCardClicked(object? sender, string cardName)
         {
-            // Handle KPI card clicks - navigate to detailed views
-            MessageBox.Show($"Navigating to {cardName} details...", "Navigation", 
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // Phase 6: the KPI cards show live figures; a drill-down detail view is planned for a later phase.
+            // Be honest rather than implying navigation that doesn't happen.
+            MessageBox.Show($"A detailed view for \"{cardName}\" isn't available yet — it's planned for a later phase.",
+                "Not Yet Available", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         public async Task LoadDashboardDataAsync()

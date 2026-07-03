@@ -9,7 +9,7 @@ namespace InventoryAndSalesManagementSystem.Models
         public decimal Amount { get; set; }
         public DateTime PaymentDate { get; set; }
         public string Status { get; set; } = string.Empty; // Completed, Pending, Failed
-        public string Provider { get; set; } = string.Empty; // MTN, Vodafone, AirtelTigo, etc.
+        public string Provider { get; set; } = string.Empty; // MTN, Telecel, AirtelTigo, etc.
         public string LastFourDigits { get; set; } = string.Empty;
     }
 }

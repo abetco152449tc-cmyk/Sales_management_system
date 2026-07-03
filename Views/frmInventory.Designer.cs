@@ -140,7 +140,9 @@ namespace InventoryAndSalesManagementSystem
             // menuStrip
             // 
             menuStrip.ImageScalingSize = new Size(20, 20);
-            menuStrip.Items.AddRange(new ToolStripItem[] { menuFile, menuEdit, menuView, menuTools, menuReports, menuHelp });
+            // Phase 6: the Tools and Reports menus were entirely inert ("coming soon"),
+            // so they are removed rather than left as a half-built menu.
+            menuStrip.Items.AddRange(new ToolStripItem[] { menuFile, menuEdit, menuView, menuHelp });
             menuStrip.Location = new Point(0, 0);
             menuStrip.Name = "menuStrip";
             menuStrip.Padding = new Padding(7, 3, 0, 3);
@@ -150,7 +152,8 @@ namespace InventoryAndSalesManagementSystem
             // 
             // menuFile
             // 
-            menuFile.DropDownItems.AddRange(new ToolStripItem[] { menuFileNewProduct, menuFileImport, menuFileExport, menuFileSep1, menuFileExit });
+            // Export was inert; dropped from the File menu.
+            menuFile.DropDownItems.AddRange(new ToolStripItem[] { menuFileNewProduct, menuFileImport, menuFileSep1, menuFileExit });
             menuFile.Name = "menuFile";
             menuFile.Size = new Size(46, 24);
             menuFile.Text = "File";
@@ -186,7 +189,8 @@ namespace InventoryAndSalesManagementSystem
             // 
             // menuEdit
             // 
-            menuEdit.DropDownItems.AddRange(new ToolStripItem[] { menuEditUndo, menuEditRedo, menuEditSep1, menuEditFind, menuEditSep2, menuEditDelete });
+            // Phase 6: Undo/Redo were inert placeholders; only Find and Delete do anything, so the rest are dropped.
+            menuEdit.DropDownItems.AddRange(new ToolStripItem[] { menuEditFind, menuEditSep2, menuEditDelete });
             menuEdit.Name = "menuEdit";
             menuEdit.Size = new Size(49, 24);
             menuEdit.Text = "Edit";
@@ -481,6 +485,9 @@ namespace InventoryAndSalesManagementSystem
             pnlMainContent.Controls.Add(pnlActions);
             pnlMainContent.Controls.Add(pnlProductList);
             pnlMainContent.Controls.Add(pnlSearch);
+            // Scroll when the stacked content is taller than the visible area (all children are
+            // Dock.Top, so the panel reports the full 857px extent and shows a vertical scrollbar).
+            pnlMainContent.AutoScroll = true;
             pnlMainContent.Dock = DockStyle.Fill;
             pnlMainContent.Location = new Point(251, 103);
             pnlMainContent.Margin = new Padding(3, 4, 3, 4);
@@ -491,7 +498,9 @@ namespace InventoryAndSalesManagementSystem
             // pnlProductDetails
             // 
             pnlProductDetails.Controls.Add(tabProductDetails);
-            pnlProductDetails.Dock = DockStyle.Fill;
+            // Top (fixed height) rather than Fill so every panel in pnlMainContent contributes to the
+            // AutoScroll extent; a Fill child would instead absorb slack and defeat scrolling.
+            pnlProductDetails.Dock = DockStyle.Top;
             pnlProductDetails.Location = new Point(0, 613);
             pnlProductDetails.Margin = new Padding(3, 4, 3, 4);
             pnlProductDetails.Name = "pnlProductDetails";
@@ -1387,6 +1396,10 @@ namespace InventoryAndSalesManagementSystem
             Margin = new Padding(3, 4, 3, 4);
             Name = "frmInventory";
             StartPosition = FormStartPosition.CenterScreen;
+            // The content is ~1040px tall; on a typical laptop screen (e.g. 1536x816) the un-maximized
+            // window ran off the bottom, putting the footer out of reach. Maximize so the whole frame
+            // sits on screen; pnlMainContent scrolls (below) if the content is taller than the viewport.
+            WindowState = FormWindowState.Maximized;
             Text = "Inventory and Sales Management System";
             menuStrip.ResumeLayout(false);
             menuStrip.PerformLayout();

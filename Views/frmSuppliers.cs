@@ -15,6 +15,15 @@ namespace InventoryAndSalesManagementSystem
             this.btnAdd.Click += BtnAdd_Click;
             this.btnEdit.Click += BtnEdit_Click;
             this.btnDelete.Click += BtnDelete_Click;
+            this.dgvSuppliers.SelectionChanged += DgvSuppliers_SelectionChanged;
+        }
+
+        // Selecting a row fills the name box so "Edit" updates the shown supplier rather than
+        // requiring the name to be retyped.
+        private void DgvSuppliers_SelectionChanged(object? sender, EventArgs e)
+        {
+            if (dgvSuppliers.SelectedRows.Count == 0) return;
+            txtSupplierName.Text = dgvSuppliers.SelectedRows[0].Cells[1].Value?.ToString() ?? string.Empty;
         }
 
         private async void FrmSuppliers_Load(object? sender, EventArgs e)
@@ -61,9 +70,9 @@ namespace InventoryAndSalesManagementSystem
         {
             if (dgvSuppliers.SelectedRows.Count == 0) return;
             if (string.IsNullOrWhiteSpace(txtSupplierName.Text)) return;
+            if (dgvSuppliers.SelectedRows[0].Tag is not int id) return;
             try
             {
-                var id = (int)dgvSuppliers.SelectedRows[0].Tag;
                 await _inventoryService.UpdateSupplierAsync(id, txtSupplierName.Text.Trim());
                 txtSupplierName.Clear();
                 await LoadSuppliersAsync();
@@ -77,7 +86,7 @@ namespace InventoryAndSalesManagementSystem
         private async void BtnDelete_Click(object? sender, EventArgs e)
         {
             if (dgvSuppliers.SelectedRows.Count == 0) return;
-            var id = (int)dgvSuppliers.SelectedRows[0].Tag;
+            if (dgvSuppliers.SelectedRows[0].Tag is not int id) return;
             if (MessageBox.Show("Delete this supplier?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 try

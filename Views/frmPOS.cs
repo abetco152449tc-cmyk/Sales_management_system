@@ -27,9 +27,34 @@ namespace InventoryAndSalesManagementSystem
         private void frmPOS_Load(object? sender, EventArgs e)
         {
             WireUpEventHandlers();
+            ShowCashierIdentity();
             FormLoaded?.Invoke(this, EventArgs.Empty);
             // Load recently sold via presenter already; additionally ensure focus and prompt
             SetFocusToSearch();
+        }
+
+        // A cashier logs straight into POS with no dashboard, so surface who is signed in.
+        // Reads the shared ICurrentUserSession populated at login (Phase 5a).
+        private void ShowCashierIdentity()
+        {
+            try
+            {
+                var session = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+                    .GetRequiredService<ICurrentUserSession>(Program.ServiceProvider!);
+                if (session.IsAuthenticated)
+                {
+                    var role = string.IsNullOrWhiteSpace(session.Role) ? "" : $" ({session.Role})";
+                    lblCashierIdentity.Text = $"👤 {session.FullName}{role}";
+                }
+                else
+                {
+                    lblCashierIdentity.Text = "";
+                }
+            }
+            catch
+            {
+                lblCashierIdentity.Text = "";
+            }
         }
 
         protected override async void OnShown(EventArgs e)
@@ -71,10 +96,7 @@ namespace InventoryAndSalesManagementSystem
 
             // Recently sold events
             lstRecentlySold.SelectedIndexChanged += LstRecentlySold_SelectedIndexChanged;
-
-            // Pagination events
-            btnPrevPage.Click += BtnPrevPage_Click;
-            btnNextPage.Click += BtnNextPage_Click;
+            lstRecentlySold.DrawItem += LstRecentlySold_DrawItem;
 
             // Cart events
             btnClearCart.Click += BtnClearCart_Click;
@@ -85,6 +107,7 @@ namespace InventoryAndSalesManagementSystem
             rbMobileMoney.CheckedChanged += RbPaymentMethod_CheckedChanged;
             rbCard.CheckedChanged += RbPaymentMethod_CheckedChanged;
             numAmountReceived.ValueChanged += NumAmountReceived_ValueChanged;
+            numAmountReceived.TextChanged += NumAmountReceived_TextChanged;
 
             // Quick amount buttons
             btnQuick20.Click += BtnQuickAmount_Click;
@@ -97,20 +120,6 @@ namespace InventoryAndSalesManagementSystem
             btnQuickAdd.Click += BtnQuickAdd_Click;
             btnSuspendedSales.Click += BtnSuspendedSales_Click;
             btnRefund.Click += BtnRefund_Click;
-
-            // Right nav scroll buttons
-            btnRightNavUp.Click += (s, e) => ScrollRightPanel(-120);
-            btnRightNavDown.Click += (s, e) => ScrollRightPanel(120);
-        }
-
-        private void ScrollRightPanel(int delta)
-        {
-            // Scroll the right scrollable panel vertically by delta pixels
-            var current = pnlRightScroll.AutoScrollPosition;
-            // AutoScrollPosition uses negative values for X/Y; compute new Y
-            int newY = -(current.Y) + delta;
-            if (newY < 0) newY = 0;
-            pnlRightScroll.AutoScrollPosition = new Point(0, newY);
         }
 
         #region Search Events
@@ -234,24 +243,34 @@ namespace InventoryAndSalesManagementSystem
         #region Recently Sold Events
         private void LstRecentlySold_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (lstRecentlySold.SelectedItem is Product product)
+            if (lstRecentlySold.SelectedItem is RecentlySoldEntry entry)
             {
-                ProductSelected?.Invoke(this, product.ProductID);
+                ProductSelected?.Invoke(this, entry.Product.ProductID);
             }
         }
-        #endregion
 
-        #region Pagination Events
-        private void BtnPrevPage_Click(object? sender, EventArgs e)
+        // Owner-draw each entry so it spans the full width of the (wide) panel: product name on the
+        // left, price aligned to the right edge. A plain ListBox left-aligned every short line,
+        // leaving the rest of the row blank so the panel looked like a narrow column of text.
+        private void LstRecentlySold_DrawItem(object? sender, DrawItemEventArgs e)
         {
-            // TODO: Implement pagination
-            ShowMessage("Pagination coming soon!");
-        }
+            e.DrawBackground();
+            if (e.Index < 0 || e.Index >= lstRecentlySold.Items.Count) return;
 
-        private void BtnNextPage_Click(object? sender, EventArgs e)
-        {
-            // TODO: Implement pagination
-            ShowMessage("Pagination coming soon!");
+            if (lstRecentlySold.Items[e.Index] is RecentlySoldEntry entry)
+            {
+                const int priceWidth = 120;
+                var nameRect = new Rectangle(e.Bounds.Left + 6, e.Bounds.Top,
+                    e.Bounds.Width - priceWidth - 12, e.Bounds.Height);
+                var priceRect = new Rectangle(e.Bounds.Right - priceWidth - 6, e.Bounds.Top,
+                    priceWidth, e.Bounds.Height);
+
+                TextRenderer.DrawText(e.Graphics, entry.Product.ProductName, e.Font, nameRect, e.ForeColor,
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                TextRenderer.DrawText(e.Graphics, CurrencyFormatter.Format(entry.Product.SellingPrice), e.Font, priceRect, e.ForeColor,
+                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter);
+            }
+            e.DrawFocusRectangle();
         }
         #endregion
 
@@ -313,6 +332,18 @@ namespace InventoryAndSalesManagementSystem
             // Change is against the real total (incl. tax/discount), matching what gets recorded.
             var change = SaleCalculator.ComputeChange(numAmountReceived.Value, _currentTotal);
             ShowChangeAmount(change);
+        }
+
+        private void NumAmountReceived_TextChanged(object? sender, EventArgs e)
+        {
+            // NumericUpDown.ValueChanged does NOT fire on raw keystrokes — Value is only committed
+            // when the control validates (focus leaves / spinner / programmatic set), so the live
+            // "Change:" label was stale while the cashier typed. Parse the in-progress text so the
+            // change updates in real time as digits are entered.
+            if (decimal.TryParse(numAmountReceived.Text, out var received))
+            {
+                ShowChangeAmount(SaleCalculator.ComputeChange(received, _currentTotal));
+            }
         }
         #endregion
 
@@ -407,8 +438,22 @@ namespace InventoryAndSalesManagementSystem
             lstRecentlySold.Items.Clear();
             foreach (var product in products)
             {
-                lstRecentlySold.Items.Add(product);
+                // Wrap each product so the ListBox renders a readable line instead of the
+                // fully-qualified type name (the previous binding added raw Product objects,
+                // which have no ToString override, so it showed
+                // "InventoryAndSalesManagementSystem.Models.Product").
+                lstRecentlySold.Items.Add(new RecentlySoldEntry(product));
             }
+        }
+
+        // Display projection for the Recently Sold list. Keeps the underlying Product so a
+        // click can still re-add it to the cart, while ToString() controls what the user sees.
+        private sealed class RecentlySoldEntry
+        {
+            public Product Product { get; }
+            public RecentlySoldEntry(Product product) => Product = product;
+            public override string ToString() =>
+                $"{Product.ProductName}  —  {CurrencyFormatter.Format(Product.SellingPrice)}";
         }
 
         public void SetLoading(bool isLoading)
@@ -487,6 +532,14 @@ namespace InventoryAndSalesManagementSystem
             lblDiscountAmount.Text = $"Discount (-): {CurrencyFormatter.Format(discount)}";
             lblTax.Text = $"Tax: {CurrencyFormatter.Format(tax)}";
             lblTotal.Text = $"TOTAL: {CurrencyFormatter.Format(total)}";
+
+            // Keep the live "Change:" display in sync when the cart (and thus the total) changes
+            // after an amount has already been entered — otherwise the change stays stale until the
+            // cashier re-touches the amount field.
+            if (decimal.TryParse(numAmountReceived.Text, out var received))
+            {
+                ShowChangeAmount(SaleCalculator.ComputeChange(received, _currentTotal));
+            }
         }
 
         public void ClearCart()

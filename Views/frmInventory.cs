@@ -66,6 +66,10 @@ namespace InventoryAndSalesManagementSystem
                 // Store ProductID in Tag for later reference
                 rowObj.Tag = product.ProductID;
             }
+
+            // Reflect the real row count. Pagination isn't implemented yet (single page),
+            // so this stays "Page 1 of 1" but no longer hardcodes "(0 items)".
+            lblPageInfo.Text = $"Page 1 of 1 ({products.Count} items)";
         }
 
         public void DisplayCategories(List<Category> categories)
@@ -188,28 +192,46 @@ namespace InventoryAndSalesManagementSystem
 
             WireUpEventHandlers();
             InitializeDataGridView();
+            DisableUnimplementedControls();
 
             // Trigger form loaded event
             this.Load += (s, e) => FormLoaded?.Invoke(this, EventArgs.Empty);
         }
 
+        // Phase 6 (honesty pass): gracefully disable the buttons that have no working
+        // implementation yet so they don't read as broken when clicked. These are wired to
+        // real features in later phases (product editor = Phase 7; export/print/pagination
+        // later). Left enabled: Search, Import, Refresh, Delete-selected, Cancel — all functional.
+        private void DisableUnimplementedControls()
+        {
+            // Toolbar actions with no implementation
+            btnAdvancedSearch.Enabled = false;
+            btnExport.Enabled = false;
+            btnPrintBarcodes.Enabled = false;
+
+            // Pagination is not implemented (the list shows a single page)
+            btnPrevPage.Enabled = false;
+            btnNextPage.Enabled = false;
+            numPageSize.Enabled = false;
+
+            // Product-editor footer buttons belong to the Phase 7 editor
+            btnSave.Enabled = false;
+            btnSaveAndNew.Enabled = false;
+            btnReset.Enabled = false;
+            btnDelete.Enabled = false;
+            btnDuplicate.Enabled = false;
+        }
+
         private void WireUpEventHandlers()
         {
-            // Menu events
+            // Menu events (Phase 6: Tools/Reports menus and File>Export were removed as inert; no wiring remains for them)
             this.menuFileNewProduct.Click += (s, e) => BtnAddProduct_Click(s, e);
             this.menuFileImport.Click += (s, e) => BtnBulkImport_Click(s, e);
-            this.menuFileExport.Click += (s, e) => BtnExport_Click(s, e);
             this.menuFileExit.Click += (s, e) => this.Close();
             this.menuEditFind.Click += (s, e) => txtSearch.Focus();
             this.menuEditDelete.Click += (s, e) => BtnDeleteProduct_Click(s, e);
             this.menuViewRefresh.Click += (s, e) => BtnRefresh_Click(s, e);
             this.menuViewFullScreen.Click += MenuViewFullScreen_Click;
-            this.menuToolsBarcode.Click += (s, e) => BtnPrintBarcodes_Click(s, e);
-            this.menuToolsBatch.Click += (s, e) => MessageBox.Show("Batch management coming soon!", "Info");
-            this.menuToolsSettings.Click += (s, e) => MessageBox.Show("Settings coming soon!", "Info");
-            this.menuReportsInventory.Click += (s, e) => MessageBox.Show("Inventory report coming soon!", "Info");
-            this.menuReportsStock.Click += (s, e) => MessageBox.Show("Stock report coming soon!", "Info");
-            this.menuReportsExpiry.Click += (s, e) => MessageBox.Show("Expiry report coming soon!", "Info");
             this.menuHelpAbout.Click += (s, e) => MessageBox.Show("Inventory and Sales Management System v1.0", "About");
 
             // Sidebar events
@@ -447,22 +469,29 @@ namespace InventoryAndSalesManagementSystem
             UpdateSidebarSelection(btnSidebarSuppliers);
         }
 
+        // Phase 6: these sidebar items open modules that aren't built yet. Report that honestly and do NOT
+        // highlight the sidebar button, which would imply you had navigated to a screen you can't actually see.
         private void BtnSidebarBatches_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Batch management coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            UpdateSidebarSelection(btnSidebarBatches);
+            ShowComingSoon("Batch Management");
         }
 
         private void BtnSidebarReports_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Reports coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            UpdateSidebarSelection(btnSidebarReports);
+            ShowComingSoon("Reports");
         }
 
         private void BtnSidebarSettings_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Settings coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            UpdateSidebarSelection(btnSidebarSettings);
+            ShowComingSoon("Settings");
+        }
+
+        // Phase 6: honest, consistent message for actions whose backing module isn't built yet.
+        private void ShowComingSoon(string moduleName)
+        {
+            MessageBox.Show(
+                $"The {moduleName} module isn't available in this version yet — it's planned for a later phase.",
+                "Not Yet Available", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void UpdateSidebarSelection(Button selectedButton)

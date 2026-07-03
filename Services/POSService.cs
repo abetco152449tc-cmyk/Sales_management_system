@@ -1,6 +1,7 @@
 using System.Data.SqlClient;
 using Dapper;
 using Microsoft.Extensions.Configuration;
+using InventoryAndSalesManagementSystem.Common;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Services.Interfaces;
 using Serilog;
@@ -224,30 +225,89 @@ namespace InventoryAndSalesManagementSystem.Services
         public async Task<List<Transaction>> GetSuspendedTransactionsAsync(int? cashierId = null)
         {
             using var connection = new SqlConnection(_connectionString);
-            var query = @"
-                SELECT s.SaleID as TransactionID, s.TransactionCode as TransactionNumber, s.SaleDate as TransactionDate, 
-                       s.CashierID, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount, 
-                       s.PaymentMethod, s.MoMoReference as PaymentReference, s.AmountReceived, s.ChangeAmount as ChangeGiven, 
-                       s.Status, si.ProductID, si.Quantity, si.UnitPrice, si.LineTotal as Subtotal
+
+            // Header rows only (one per held sale), with the cashier's real name joined from Users.
+            // The previous single flat LEFT JOIN produced one Transaction per line item — so a 7-line
+            // hold showed up as seven "0 items" rows with a blank cashier. Items are attached below.
+            var headerQuery = @"
+                SELECT s.SaleID as TransactionID, s.TransactionCode as TransactionNumber, s.SaleDate as TransactionDate,
+                       s.CashierID, u.FullName as CashierName, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount,
+                       s.PaymentMethod, s.MoMoReference as PaymentReference, s.AmountReceived, s.ChangeAmount as ChangeGiven,
+                       s.Status
                 FROM Sales s
-                LEFT JOIN SaleItems si ON s.SaleID = si.SaleID
+                LEFT JOIN Users u ON s.CashierID = u.UserID
                 WHERE s.Status = 'Suspended'";
 
             if (cashierId.HasValue)
-                query += " AND s.CashierID = @CashierId";
+                headerQuery += " AND s.CashierID = @CashierId";
 
-            query += " ORDER BY s.SaleDate DESC";
+            headerQuery += " ORDER BY s.SaleDate DESC";
 
-            var transactions = await connection.QueryAsync<Transaction>(query, new { CashierId = cashierId });
-            return transactions.ToList();
+            var transactions = (await connection.QueryAsync<Transaction>(headerQuery, new { CashierId = cashierId })).ToList();
+            if (transactions.Count == 0) return transactions;
+
+            var saleIds = transactions.Select(t => t.TransactionID).ToArray();
+            var itemRows = await connection.QueryAsync<SuspendedSaleItemRow>(@"
+                SELECT si.SaleID, si.ProductID, p.ProductName, si.UnitPrice, si.Quantity
+                FROM SaleItems si
+                LEFT JOIN Products p ON si.ProductID = p.ProductID
+                WHERE si.SaleID IN @SaleIds", new { SaleIds = saleIds });
+
+            SuspendedSaleMapper.AttachItems(transactions, itemRows);
+            return transactions;
         }
 
-        public async Task<bool> ResumeTransactionAsync(int transactionId)
+        public async Task<Transaction?> ResumeTransactionAsync(int transactionId)
         {
             using var connection = new SqlConnection(_connectionString);
-            var query = "UPDATE Sales SET Status = 'Completed' WHERE SaleID = @TransactionId AND Status = 'Suspended'";
-            var rows = await connection.ExecuteAsync(query, new { TransactionId = transactionId });
-            return rows > 0;
+            await connection.OpenAsync();
+            using var transaction_sql = connection.BeginTransaction();
+
+            try
+            {
+                // Load the held sale header (must still be Suspended).
+                var sale = await connection.QueryFirstOrDefaultAsync<Transaction>(@"
+                    SELECT s.SaleID as TransactionID, s.TransactionCode as TransactionNumber, s.SaleDate as TransactionDate,
+                           s.CashierID, u.FullName as CashierName, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount,
+                           s.PaymentMethod, s.MoMoReference as PaymentReference, s.AmountReceived, s.ChangeAmount as ChangeGiven, s.Status
+                    FROM Sales s
+                    LEFT JOIN Users u ON s.CashierID = u.UserID
+                    WHERE s.SaleID = @TransactionId AND s.Status = 'Suspended'",
+                    new { TransactionId = transactionId }, transaction_sql);
+
+                if (sale == null)
+                {
+                    transaction_sql.Rollback();
+                    return null;
+                }
+
+                // Rehydrate the cart items (with enough fields for the POS to re-add and re-checkout).
+                var items = await connection.QueryAsync<CartItem>(@"
+                    SELECT si.ProductID, p.ProductName, p.ProductCode, si.UnitPrice, si.Quantity,
+                           p.CurrentStock as AvailableStock, c.CategoryName, p.Barcode
+                    FROM SaleItems si
+                    LEFT JOIN Products p ON si.ProductID = p.ProductID
+                    LEFT JOIN Categories c ON p.CategoryID = c.CategoryID
+                    WHERE si.SaleID = @TransactionId", new { TransactionId = transactionId }, transaction_sql);
+                sale.Items = items.ToList();
+
+                // Resuming pulls the sale back into the live cart, so the held draft is consumed:
+                // delete it (and its items) rather than flipping it to 'Completed'. The old code
+                // marked it Completed with no payment recorded and no stock movement — a phantom sale.
+                // Stock is decremented only when the resumed cart is finally checked out.
+                await connection.ExecuteAsync("DELETE FROM SaleItems WHERE SaleID = @TransactionId",
+                    new { TransactionId = transactionId }, transaction_sql);
+                await connection.ExecuteAsync("DELETE FROM Sales WHERE SaleID = @TransactionId AND Status = 'Suspended'",
+                    new { TransactionId = transactionId }, transaction_sql);
+
+                transaction_sql.Commit();
+                return sale;
+            }
+            catch
+            {
+                transaction_sql.Rollback();
+                return null;
+            }
         }
 
         public async Task<bool> DeleteSuspendedTransactionAsync(int transactionId)
@@ -342,10 +402,12 @@ namespace InventoryAndSalesManagementSystem.Services
             using var connection = new SqlConnection(_connectionString);
             var sale = await connection.QueryFirstOrDefaultAsync<Transaction>(@"
                 SELECT s.SaleID as TransactionID, s.TransactionCode as TransactionNumber, s.SaleDate as TransactionDate,
-                       s.CashierID, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount,
+                       s.CashierID, u.FullName as CashierName, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount,
                        s.PaymentMethod, s.MoMoReference as PaymentReference, s.AmountReceived, s.ChangeAmount as ChangeGiven,
                        s.Status
-                FROM Sales s WHERE s.SaleID = @SaleID", new { SaleID = saleId });
+                FROM Sales s
+                LEFT JOIN Users u ON s.CashierID = u.UserID
+                WHERE s.SaleID = @SaleID", new { SaleID = saleId });
 
             if (sale == null) return null;
 
@@ -365,10 +427,12 @@ namespace InventoryAndSalesManagementSystem.Services
             using var connection = new SqlConnection(_connectionString);
             var sale = await connection.QueryFirstOrDefaultAsync<Transaction>(@"
                 SELECT s.SaleID as TransactionID, s.TransactionCode as TransactionNumber, s.SaleDate as TransactionDate,
-                       s.CashierID, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount,
+                       s.CashierID, u.FullName as CashierName, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount,
                        s.PaymentMethod, s.MoMoReference as PaymentReference, s.AmountReceived, s.ChangeAmount as ChangeGiven,
                        s.Status
-                FROM Sales s WHERE s.TransactionCode = @Code", new { Code = transactionCode });
+                FROM Sales s
+                LEFT JOIN Users u ON s.CashierID = u.UserID
+                WHERE s.TransactionCode = @Code", new { Code = transactionCode });
 
             if (sale == null) return null;
 

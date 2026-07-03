@@ -16,18 +16,13 @@ namespace InventoryAndSalesManagementSystem
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
+            pnlPosHeader = new Panel();
+            lblPosHeading = new Label();
+            lblCashierIdentity = new Label();
             splitContainerMain = new SplitContainer();
             pnlLeft = new Panel();
             pnlProducts = new Panel();
-            pnlCardPayment = new Panel();
-            lblCardReference = new Label();
-            txtCardReference = new TextBox();
-            lblCardLastFour = new Label();
-            txtCardLastFour = new TextBox();
             lblProducts = new Label();
-            grpDisplayMode = new GroupBox();
-            rbTileView = new RadioButton();
-            rbListView = new RadioButton();
             dgvProductTiles = new DataGridView();
             colProductName = new DataGridViewTextBoxColumn();
             colPrice = new DataGridViewTextBoxColumn();
@@ -36,7 +31,6 @@ namespace InventoryAndSalesManagementSystem
             pnlSearch = new Panel();
             txtBarcodeSearch = new TextBox();
             btnSearch = new Button();
-            btnScanBarcode = new Button();
             btnClearSearch = new Button();
             grpSearchMode = new GroupBox();
             rbName = new RadioButton();
@@ -53,14 +47,21 @@ namespace InventoryAndSalesManagementSystem
             pnlRecentlySold = new Panel();
             lblRecentlySold = new Label();
             lstRecentlySold = new ListBox();
-            pnlPagination = new Panel();
-            btnPrevPage = new Button();
-            lblPage = new Label();
-            btnNextPage = new Button();
             pnlRight = new Panel();
             pnlRightScroll = new Panel();
             pnlRightContent = new Panel();
             pnlActions = new Panel();
+            btnSuspendSale = new Button();
+            btnQuickAdd = new Button();
+            btnSuspendedSales = new Button();
+            btnRefund = new Button();
+            btnProcessSale = new Button();
+            pnlPayment = new Panel();
+            lblPaymentMethod = new Label();
+            grpPaymentMethod = new GroupBox();
+            rbCash = new RadioButton();
+            rbMobileMoney = new RadioButton();
+            rbCard = new RadioButton();
             pnlCashPayment = new Panel();
             lblAmountReceived = new Label();
             numAmountReceived = new NumericUpDown();
@@ -68,23 +69,16 @@ namespace InventoryAndSalesManagementSystem
             btnQuick20 = new Button();
             btnQuick50 = new Button();
             btnQuick100 = new Button();
-            btnSuspendSale = new Button();
-            btnQuickAdd = new Button();
-            btnSuspendedSales = new Button();
-            btnRefund = new Button();
-            btnProcessSale = new Button();
-            pnlPayment = new Panel();
             pnlMoMoPayment = new Panel();
             lblMoMoReference = new Label();
             txtMoMoReference = new TextBox();
             lblMoMoProvider = new Label();
             cmbMoMoProvider = new ComboBox();
-            btnVerifyMoMo = new Button();
-            grpPaymentMethod = new GroupBox();
-            rbCash = new RadioButton();
-            rbMobileMoney = new RadioButton();
-            rbCard = new RadioButton();
-            lblPaymentMethod = new Label();
+            pnlCardPayment = new Panel();
+            lblCardReference = new Label();
+            txtCardReference = new TextBox();
+            lblCardLastFour = new Label();
+            txtCardLastFour = new TextBox();
             pnlCartSummary = new Panel();
             lblSubtotal = new Label();
             lblDiscountAmount = new Label();
@@ -100,296 +94,253 @@ namespace InventoryAndSalesManagementSystem
             lblCartTitle = new Label();
             lblItemCount = new Label();
             btnClearCart = new Button();
-            pnlRightNav = new Panel();
-            btnRightNavDown = new Button();
-            btnRightNavUp = new Button();
             progressBar = new ProgressBar();
             timer = new System.Windows.Forms.Timer(components);
+            pnlPosHeader.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitContainerMain).BeginInit();
             splitContainerMain.Panel1.SuspendLayout();
             splitContainerMain.Panel2.SuspendLayout();
             splitContainerMain.SuspendLayout();
             pnlLeft.SuspendLayout();
             pnlProducts.SuspendLayout();
-            pnlCardPayment.SuspendLayout();
-            grpDisplayMode.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvProductTiles).BeginInit();
             pnlSearch.SuspendLayout();
             grpSearchMode.SuspendLayout();
             pnlFilters.SuspendLayout();
             pnlRecentlySold.SuspendLayout();
-            pnlPagination.SuspendLayout();
             pnlRight.SuspendLayout();
             pnlRightScroll.SuspendLayout();
             pnlRightContent.SuspendLayout();
             pnlActions.SuspendLayout();
+            pnlPayment.SuspendLayout();
+            grpPaymentMethod.SuspendLayout();
             pnlCashPayment.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numAmountReceived).BeginInit();
-            pnlPayment.SuspendLayout();
             pnlMoMoPayment.SuspendLayout();
-            grpPaymentMethod.SuspendLayout();
+            pnlCardPayment.SuspendLayout();
             pnlCartSummary.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvCart).BeginInit();
             pnlCartHeader.SuspendLayout();
-            pnlRightNav.SuspendLayout();
             SuspendLayout();
-            // 
+            //
+            // pnlPosHeader
+            //
+            pnlPosHeader.BackColor = Color.FromArgb(0, 120, 212);
+            pnlPosHeader.Controls.Add(lblPosHeading);
+            pnlPosHeader.Controls.Add(lblCashierIdentity);
+            pnlPosHeader.Dock = DockStyle.Top;
+            pnlPosHeader.Location = new Point(0, 0);
+            pnlPosHeader.Name = "pnlPosHeader";
+            pnlPosHeader.Size = new Size(1870, 46);
+            pnlPosHeader.TabIndex = 0;
+            //
+            // lblPosHeading
+            //
+            lblPosHeading.AutoSize = true;
+            lblPosHeading.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            lblPosHeading.ForeColor = Color.White;
+            lblPosHeading.Location = new Point(16, 9);
+            lblPosHeading.Name = "lblPosHeading";
+            lblPosHeading.Size = new Size(160, 30);
+            lblPosHeading.TabIndex = 0;
+            lblPosHeading.Text = "🏥 Point of Sale";
+            //
+            // lblCashierIdentity
+            //
+            lblCashierIdentity.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            lblCashierIdentity.Font = new Font("Segoe UI", 10F);
+            lblCashierIdentity.ForeColor = Color.White;
+            lblCashierIdentity.Location = new Point(1450, 12);
+            lblCashierIdentity.Name = "lblCashierIdentity";
+            lblCashierIdentity.Size = new Size(404, 24);
+            lblCashierIdentity.TabIndex = 1;
+            lblCashierIdentity.Text = "";
+            lblCashierIdentity.TextAlign = ContentAlignment.MiddleRight;
+            //
             // splitContainerMain
-            // 
+            //
             splitContainerMain.Dock = DockStyle.Fill;
-            splitContainerMain.Location = new Point(0, 0);
+            // Keep the cart/checkout column a fixed width so it never gets squeezed (the form is
+            // designed at 1870 wide but runs maximized — e.g. 1536 on this machine — and a
+            // proportional splitter would crush the right panel and clip "Process Sale").
+            splitContainerMain.FixedPanel = FixedPanel.Panel2;
+            splitContainerMain.Location = new Point(0, 46);
             splitContainerMain.Name = "splitContainerMain";
-            // 
+            splitContainerMain.Panel1MinSize = 300;
+            splitContainerMain.Panel2MinSize = 400;
+            //
             // splitContainerMain.Panel1
-            // 
+            //
             splitContainerMain.Panel1.Controls.Add(pnlLeft);
-            // 
+            //
             // splitContainerMain.Panel2
-            // 
+            //
             splitContainerMain.Panel2.Controls.Add(pnlRight);
-            splitContainerMain.Size = new Size(1870, 800);
+            splitContainerMain.Size = new Size(1870, 754);
             splitContainerMain.SplitterDistance = 1457;
             splitContainerMain.SplitterWidth = 8;
-            splitContainerMain.TabIndex = 0;
-            // 
+            splitContainerMain.TabIndex = 1;
+            //
             // pnlLeft
-            // 
+            //
             pnlLeft.Controls.Add(pnlProducts);
             pnlLeft.Controls.Add(pnlSearch);
             pnlLeft.Controls.Add(pnlFilters);
             pnlLeft.Controls.Add(lblStockAlert);
             pnlLeft.Controls.Add(pnlRecentlySold);
-            pnlLeft.Controls.Add(pnlPagination);
             pnlLeft.Dock = DockStyle.Fill;
             pnlLeft.Location = new Point(0, 0);
             pnlLeft.Name = "pnlLeft";
-            pnlLeft.Size = new Size(1457, 800);
+            pnlLeft.Size = new Size(1457, 754);
             pnlLeft.TabIndex = 0;
-            // 
+            //
             // pnlProducts
-            // 
-            pnlProducts.Controls.Add(lblProducts);
+            //
             pnlProducts.Controls.Add(dgvProductTiles);
+            pnlProducts.Controls.Add(lblProducts);
             pnlProducts.Dock = DockStyle.Fill;
             pnlProducts.Location = new Point(0, 154);
             pnlProducts.Name = "pnlProducts";
-            pnlProducts.Size = new Size(1457, 486);
+            pnlProducts.Padding = new Padding(10, 30, 10, 6);
+            pnlProducts.Size = new Size(1457, 480);
             pnlProducts.TabIndex = 2;
-            // 
-            // pnlCardPayment
-            // 
-            pnlCardPayment.Controls.Add(lblCardReference);
-            pnlCardPayment.Controls.Add(txtCardReference);
-            pnlCardPayment.Controls.Add(lblCardLastFour);
-            pnlCardPayment.Controls.Add(txtCardLastFour);
-            pnlCardPayment.Location = new Point(3, 117);
-            pnlCardPayment.Name = "pnlCardPayment";
-            pnlCardPayment.Size = new Size(500, 86);
-            pnlCardPayment.TabIndex = 4;
-            pnlCardPayment.Visible = false;
-            // 
-            // lblCardReference
-            // 
-            lblCardReference.Location = new Point(10, 15);
-            lblCardReference.Name = "lblCardReference";
-            lblCardReference.Size = new Size(100, 20);
-            lblCardReference.TabIndex = 0;
-            lblCardReference.Text = "Card Reference:";
-            // 
-            // txtCardReference
-            // 
-            txtCardReference.Location = new Point(120, 12);
-            txtCardReference.Name = "txtCardReference";
-            txtCardReference.Size = new Size(150, 27);
-            txtCardReference.TabIndex = 1;
-            // 
-            // lblCardLastFour
-            // 
-            lblCardLastFour.Location = new Point(10, 45);
-            lblCardLastFour.Name = "lblCardLastFour";
-            lblCardLastFour.Size = new Size(100, 20);
-            lblCardLastFour.TabIndex = 2;
-            lblCardLastFour.Text = "Last 4 Digits:";
-            // 
-            // txtCardLastFour
-            // 
-            txtCardLastFour.Location = new Point(120, 42);
-            txtCardLastFour.Name = "txtCardLastFour";
-            txtCardLastFour.Size = new Size(80, 27);
-            txtCardLastFour.TabIndex = 3;
-            // 
+            //
             // lblProducts
-            // 
+            //
+            lblProducts.Dock = DockStyle.Top;
             lblProducts.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblProducts.Location = new Point(10, 10);
+            lblProducts.Location = new Point(10, 6);
             lblProducts.Name = "lblProducts";
-            lblProducts.Size = new Size(100, 20);
+            lblProducts.Padding = new Padding(4, 2, 0, 0);
+            lblProducts.Size = new Size(1437, 24);
             lblProducts.TabIndex = 0;
             lblProducts.Text = "Products";
-            // 
-            // grpDisplayMode
-            // 
-            grpDisplayMode.Controls.Add(rbTileView);
-            grpDisplayMode.Controls.Add(rbListView);
-            grpDisplayMode.Location = new Point(402, 33);
-            grpDisplayMode.Name = "grpDisplayMode";
-            grpDisplayMode.Size = new Size(200, 54);
-            grpDisplayMode.TabIndex = 1;
-            grpDisplayMode.TabStop = false;
-            grpDisplayMode.Text = "Display";
-            // 
-            // rbTileView
-            // 
-            rbTileView.Checked = true;
-            rbTileView.Location = new Point(10, 29);
-            rbTileView.Name = "rbTileView";
-            rbTileView.Size = new Size(60, 20);
-            rbTileView.TabIndex = 0;
-            rbTileView.TabStop = true;
-            rbTileView.Text = "Tiles";
-            // 
-            // rbListView
-            // 
-            rbListView.Location = new Point(80, 29);
-            rbListView.Name = "rbListView";
-            rbListView.Size = new Size(60, 20);
-            rbListView.TabIndex = 1;
-            rbListView.Text = "List";
-            // 
+            //
             // dgvProductTiles
-            // 
+            //
             dgvProductTiles.AllowUserToAddRows = false;
             dgvProductTiles.AllowUserToDeleteRows = false;
+            dgvProductTiles.BackgroundColor = Color.White;
             dgvProductTiles.ColumnHeadersHeight = 29;
             dgvProductTiles.Columns.AddRange(new DataGridViewColumn[] { colProductName, colPrice, colStock, colCategory });
             dgvProductTiles.Dock = DockStyle.Fill;
-            dgvProductTiles.Location = new Point(0, 0);
+            dgvProductTiles.Location = new Point(10, 30);
             dgvProductTiles.MultiSelect = false;
             dgvProductTiles.Name = "dgvProductTiles";
             dgvProductTiles.ReadOnly = true;
             dgvProductTiles.RowHeadersWidth = 51;
             dgvProductTiles.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvProductTiles.Size = new Size(1457, 486);
-            dgvProductTiles.TabIndex = 2;
-            // 
+            dgvProductTiles.Size = new Size(1437, 444);
+            dgvProductTiles.TabIndex = 1;
+            //
             // colProductName
-            // 
+            //
+            colProductName.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             colProductName.HeaderText = "Product Name";
-            colProductName.MinimumWidth = 6;
+            colProductName.MinimumWidth = 200;
             colProductName.Name = "colProductName";
             colProductName.ReadOnly = true;
-            colProductName.Width = 200;
-            // 
+            //
             // colPrice
-            // 
+            //
             colPrice.HeaderText = "Price";
             colPrice.MinimumWidth = 6;
             colPrice.Name = "colPrice";
             colPrice.ReadOnly = true;
-            colPrice.Width = 80;
-            // 
+            colPrice.Width = 120;
+            //
             // colStock
-            // 
+            //
             colStock.HeaderText = "Stock";
             colStock.MinimumWidth = 6;
             colStock.Name = "colStock";
             colStock.ReadOnly = true;
-            colStock.Width = 80;
-            // 
+            colStock.Width = 120;
+            //
             // colCategory
-            // 
+            //
             colCategory.HeaderText = "Category";
             colCategory.MinimumWidth = 6;
             colCategory.Name = "colCategory";
             colCategory.ReadOnly = true;
-            colCategory.Width = 120;
-            // 
+            colCategory.Width = 180;
+            //
             // pnlSearch
-            // 
+            //
             pnlSearch.Controls.Add(txtBarcodeSearch);
-            pnlSearch.Controls.Add(grpDisplayMode);
             pnlSearch.Controls.Add(btnSearch);
-            pnlSearch.Controls.Add(btnScanBarcode);
             pnlSearch.Controls.Add(btnClearSearch);
             pnlSearch.Controls.Add(grpSearchMode);
             pnlSearch.Dock = DockStyle.Top;
             pnlSearch.Location = new Point(0, 64);
             pnlSearch.Name = "pnlSearch";
             pnlSearch.Size = new Size(1457, 90);
-            pnlSearch.TabIndex = 0;
-            // 
+            pnlSearch.TabIndex = 1;
+            //
             // txtBarcodeSearch
-            // 
+            //
             txtBarcodeSearch.Location = new Point(10, 10);
             txtBarcodeSearch.Name = "txtBarcodeSearch";
             txtBarcodeSearch.PlaceholderText = "Search products...";
             txtBarcodeSearch.Size = new Size(300, 27);
             txtBarcodeSearch.TabIndex = 0;
-            // 
+            //
             // btnSearch
-            // 
-            btnSearch.Location = new Point(316, 10);
+            //
+            btnSearch.Location = new Point(320, 10);
             btnSearch.Name = "btnSearch";
-            btnSearch.Size = new Size(80, 25);
+            btnSearch.Size = new Size(80, 27);
             btnSearch.TabIndex = 1;
             btnSearch.Text = "Search";
-            // 
-            // btnScanBarcode
-            // 
-            btnScanBarcode.Location = new Point(406, 10);
-            btnScanBarcode.Name = "btnScanBarcode";
-            btnScanBarcode.Size = new Size(86, 25);
-            btnScanBarcode.TabIndex = 2;
-            btnScanBarcode.Text = "Scan Barcode";
-            // 
+            //
             // btnClearSearch
-            // 
-            btnClearSearch.Location = new Point(504, 10);
+            //
+            btnClearSearch.Location = new Point(408, 10);
             btnClearSearch.Name = "btnClearSearch";
-            btnClearSearch.Size = new Size(80, 25);
-            btnClearSearch.TabIndex = 3;
+            btnClearSearch.Size = new Size(80, 27);
+            btnClearSearch.TabIndex = 2;
             btnClearSearch.Text = "Clear";
-            // 
+            //
             // grpSearchMode
-            // 
+            //
             grpSearchMode.Controls.Add(rbName);
             grpSearchMode.Controls.Add(rbBarcode);
             grpSearchMode.Controls.Add(rbCode);
-            grpSearchMode.Location = new Point(10, 45);
+            grpSearchMode.Location = new Point(10, 44);
             grpSearchMode.Name = "grpSearchMode";
-            grpSearchMode.Size = new Size(375, 40);
-            grpSearchMode.TabIndex = 4;
+            grpSearchMode.Size = new Size(478, 40);
+            grpSearchMode.TabIndex = 3;
             grpSearchMode.TabStop = false;
             grpSearchMode.Text = "Search Mode";
-            // 
+            //
             // rbName
-            // 
+            //
             rbName.Checked = true;
-            rbName.Location = new Point(10, 15);
+            rbName.Location = new Point(14, 15);
             rbName.Name = "rbName";
-            rbName.Size = new Size(74, 20);
+            rbName.Size = new Size(90, 20);
             rbName.TabIndex = 0;
             rbName.TabStop = true;
             rbName.Text = "Name";
-            // 
+            //
             // rbBarcode
-            // 
-            rbBarcode.Location = new Point(119, 15);
+            //
+            rbBarcode.Location = new Point(150, 15);
             rbBarcode.Name = "rbBarcode";
-            rbBarcode.Size = new Size(117, 20);
+            rbBarcode.Size = new Size(110, 20);
             rbBarcode.TabIndex = 1;
             rbBarcode.Text = "Barcode";
-            // 
+            //
             // rbCode
-            // 
-            rbCode.Location = new Point(238, 15);
+            //
+            rbCode.Location = new Point(300, 15);
             rbCode.Name = "rbCode";
-            rbCode.Size = new Size(87, 25);
+            rbCode.Size = new Size(90, 20);
             rbCode.TabIndex = 2;
             rbCode.Text = "Code";
-            // 
+            //
             // pnlFilters
-            // 
+            //
             pnlFilters.Controls.Add(lblCategory);
             pnlFilters.Controls.Add(cmbCategory);
             pnlFilters.Controls.Add(lblSupplier);
@@ -400,58 +351,58 @@ namespace InventoryAndSalesManagementSystem
             pnlFilters.Location = new Point(0, 24);
             pnlFilters.Name = "pnlFilters";
             pnlFilters.Size = new Size(1457, 40);
-            pnlFilters.TabIndex = 1;
-            // 
+            pnlFilters.TabIndex = 0;
+            //
             // lblCategory
-            // 
+            //
             lblCategory.Location = new Point(10, 10);
             lblCategory.Name = "lblCategory";
-            lblCategory.Size = new Size(60, 20);
+            lblCategory.Size = new Size(70, 22);
             lblCategory.TabIndex = 0;
             lblCategory.Text = "Category:";
-            // 
+            //
             // cmbCategory
-            // 
+            //
             cmbCategory.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbCategory.Location = new Point(80, 8);
+            cmbCategory.Location = new Point(86, 7);
             cmbCategory.Name = "cmbCategory";
-            cmbCategory.Size = new Size(120, 28);
+            cmbCategory.Size = new Size(160, 28);
             cmbCategory.TabIndex = 1;
-            // 
+            //
             // lblSupplier
-            // 
-            lblSupplier.Location = new Point(220, 10);
+            //
+            lblSupplier.Location = new Point(260, 10);
             lblSupplier.Name = "lblSupplier";
-            lblSupplier.Size = new Size(60, 20);
+            lblSupplier.Size = new Size(66, 22);
             lblSupplier.TabIndex = 2;
             lblSupplier.Text = "Supplier:";
-            // 
+            //
             // cmbSupplier
-            // 
+            //
             cmbSupplier.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbSupplier.Location = new Point(286, 8);
+            cmbSupplier.Location = new Point(330, 7);
             cmbSupplier.Name = "cmbSupplier";
-            cmbSupplier.Size = new Size(120, 28);
+            cmbSupplier.Size = new Size(160, 28);
             cmbSupplier.TabIndex = 3;
-            // 
+            //
             // btnApplyFilters
-            // 
-            btnApplyFilters.Location = new Point(420, 8);
+            //
+            btnApplyFilters.Location = new Point(506, 7);
             btnApplyFilters.Name = "btnApplyFilters";
-            btnApplyFilters.Size = new Size(80, 25);
+            btnApplyFilters.Size = new Size(90, 27);
             btnApplyFilters.TabIndex = 4;
             btnApplyFilters.Text = "Apply";
-            // 
+            //
             // btnResetFilters
-            // 
-            btnResetFilters.Location = new Point(510, 8);
+            //
+            btnResetFilters.Location = new Point(602, 7);
             btnResetFilters.Name = "btnResetFilters";
-            btnResetFilters.Size = new Size(80, 25);
+            btnResetFilters.Size = new Size(90, 27);
             btnResetFilters.TabIndex = 5;
             btnResetFilters.Text = "Reset";
-            // 
+            //
             // lblStockAlert
-            // 
+            //
             lblStockAlert.Dock = DockStyle.Top;
             lblStockAlert.ForeColor = Color.Red;
             lblStockAlert.Location = new Point(0, 0);
@@ -460,564 +411,554 @@ namespace InventoryAndSalesManagementSystem
             lblStockAlert.Size = new Size(1457, 24);
             lblStockAlert.TabIndex = 5;
             lblStockAlert.Visible = false;
-            // 
+            //
             // pnlRecentlySold
-            // 
-            pnlRecentlySold.Controls.Add(lblRecentlySold);
+            //
             pnlRecentlySold.Controls.Add(lstRecentlySold);
+            pnlRecentlySold.Controls.Add(lblRecentlySold);
             pnlRecentlySold.Dock = DockStyle.Bottom;
-            pnlRecentlySold.Location = new Point(0, 640);
+            pnlRecentlySold.Location = new Point(0, 634);
             pnlRecentlySold.Name = "pnlRecentlySold";
+            pnlRecentlySold.Padding = new Padding(10, 4, 10, 6);
             pnlRecentlySold.Size = new Size(1457, 120);
             pnlRecentlySold.TabIndex = 4;
-            // 
+            //
             // lblRecentlySold
-            // 
+            //
+            lblRecentlySold.Dock = DockStyle.Top;
             lblRecentlySold.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblRecentlySold.Location = new Point(10, 5);
+            lblRecentlySold.Location = new Point(10, 4);
             lblRecentlySold.Name = "lblRecentlySold";
-            lblRecentlySold.Size = new Size(120, 20);
+            lblRecentlySold.Size = new Size(1437, 20);
             lblRecentlySold.TabIndex = 0;
             lblRecentlySold.Text = "Recently Sold";
-            // 
+            //
             // lstRecentlySold
-            // 
-            lstRecentlySold.Location = new Point(10, 25);
+            //
+            lstRecentlySold.Dock = DockStyle.Fill;
+            lstRecentlySold.DrawMode = DrawMode.OwnerDrawFixed;
+            lstRecentlySold.ItemHeight = 22;
+            lstRecentlySold.Location = new Point(10, 24);
             lstRecentlySold.Name = "lstRecentlySold";
-            lstRecentlySold.Size = new Size(800, 84);
+            lstRecentlySold.Size = new Size(1437, 90);
             lstRecentlySold.TabIndex = 1;
-            // 
-            // pnlPagination
-            // 
-            pnlPagination.Controls.Add(btnPrevPage);
-            pnlPagination.Controls.Add(lblPage);
-            pnlPagination.Controls.Add(btnNextPage);
-            pnlPagination.Dock = DockStyle.Bottom;
-            pnlPagination.Location = new Point(0, 760);
-            pnlPagination.Name = "pnlPagination";
-            pnlPagination.Size = new Size(1457, 40);
-            pnlPagination.TabIndex = 3;
-            // 
-            // btnPrevPage
-            // 
-            btnPrevPage.Location = new Point(10, 8);
-            btnPrevPage.Name = "btnPrevPage";
-            btnPrevPage.Size = new Size(60, 25);
-            btnPrevPage.TabIndex = 0;
-            btnPrevPage.Text = "Prev";
-            // 
-            // lblPage
-            // 
-            lblPage.Location = new Point(80, 12);
-            lblPage.Name = "lblPage";
-            lblPage.Size = new Size(100, 20);
-            lblPage.TabIndex = 1;
-            lblPage.Text = "Page 1 of 1";
-            // 
-            // btnNextPage
-            // 
-            btnNextPage.Location = new Point(190, 8);
-            btnNextPage.Name = "btnNextPage";
-            btnNextPage.Size = new Size(60, 25);
-            btnNextPage.TabIndex = 2;
-            btnNextPage.Text = "Next";
-            // 
+            //
             // pnlRight
-            // 
+            //
             pnlRight.Controls.Add(pnlRightScroll);
-            pnlRight.Controls.Add(pnlRightNav);
             pnlRight.Dock = DockStyle.Fill;
             pnlRight.Location = new Point(0, 0);
             pnlRight.Name = "pnlRight";
-            pnlRight.Size = new Size(405, 800);
+            pnlRight.Size = new Size(405, 754);
             pnlRight.TabIndex = 0;
-            // 
+            //
             // pnlRightScroll
-            // 
-            pnlRightScroll.AutoScroll = true;
+            //
+            pnlRightScroll.AutoScroll = false;
             pnlRightScroll.Controls.Add(pnlRightContent);
             pnlRightScroll.Dock = DockStyle.Fill;
-            pnlRightScroll.Location = new Point(0, 36);
+            pnlRightScroll.Location = new Point(0, 0);
             pnlRightScroll.Name = "pnlRightScroll";
-            pnlRightScroll.Size = new Size(405, 764);
+            pnlRightScroll.Size = new Size(405, 754);
             pnlRightScroll.TabIndex = 0;
-            // 
+            //
             // pnlRightContent
-            // 
-            pnlRightContent.AutoSize = true;
-            pnlRightContent.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            pnlRightContent.Controls.Add(pnlActions);
-            pnlRightContent.Controls.Add(pnlPayment);
-            pnlRightContent.Controls.Add(pnlCartSummary);
+            //
+            // Add order matters: Fill (dgvCart) is added first so it claims the space left over after
+            // the header docks Top and the summary/payment/actions dock Bottom. This lets the cart
+            // grid grow to fill the column instead of a fixed 306px with dead space beneath it.
             pnlRightContent.Controls.Add(dgvCart);
+            pnlRightContent.Controls.Add(pnlCartSummary);
+            pnlRightContent.Controls.Add(pnlPayment);
+            pnlRightContent.Controls.Add(pnlActions);
             pnlRightContent.Controls.Add(pnlCartHeader);
-            pnlRightContent.Dock = DockStyle.Top;
+            pnlRightContent.Dock = DockStyle.Fill;
             pnlRightContent.Location = new Point(0, 0);
             pnlRightContent.Name = "pnlRightContent";
-            pnlRightContent.Size = new Size(384, 863);
+            pnlRightContent.Size = new Size(405, 754);
             pnlRightContent.TabIndex = 0;
-            // 
+            //
             // pnlActions
-            // 
-            pnlActions.Controls.Add(pnlCashPayment);
+            //
             pnlActions.Controls.Add(btnSuspendSale);
             pnlActions.Controls.Add(btnQuickAdd);
             pnlActions.Controls.Add(btnSuspendedSales);
             pnlActions.Controls.Add(btnRefund);
             pnlActions.Controls.Add(btnProcessSale);
-            pnlActions.Dock = DockStyle.Top;
-            pnlActions.Location = new Point(0, 605);
+            pnlActions.Dock = DockStyle.Bottom;
+            pnlActions.Location = new Point(0, 655);
             pnlActions.Name = "pnlActions";
-            pnlActions.Size = new Size(384, 258);
+            pnlActions.Size = new Size(405, 108);
             pnlActions.TabIndex = 4;
-            // 
+            //
+            // btnSuspendSale
+            //
+            btnSuspendSale.Location = new Point(12, 10);
+            btnSuspendSale.Name = "btnSuspendSale";
+            btnSuspendSale.Size = new Size(84, 32);
+            btnSuspendSale.TabIndex = 0;
+            btnSuspendSale.Text = "Suspend";
+            //
+            // btnQuickAdd
+            //
+            btnQuickAdd.Location = new Point(102, 10);
+            btnQuickAdd.Name = "btnQuickAdd";
+            btnQuickAdd.Size = new Size(92, 32);
+            btnQuickAdd.TabIndex = 1;
+            btnQuickAdd.Text = "Quick Add";
+            //
+            // btnSuspendedSales
+            //
+            btnSuspendedSales.Location = new Point(200, 10);
+            btnSuspendedSales.Name = "btnSuspendedSales";
+            btnSuspendedSales.Size = new Size(104, 32);
+            btnSuspendedSales.TabIndex = 2;
+            btnSuspendedSales.Text = "Suspended";
+            //
+            // btnRefund
+            //
+            btnRefund.Location = new Point(310, 10);
+            btnRefund.Name = "btnRefund";
+            btnRefund.Size = new Size(64, 32);
+            btnRefund.TabIndex = 3;
+            btnRefund.Text = "Refund";
+            //
+            // btnProcessSale
+            //
+            btnProcessSale.BackColor = Color.FromArgb(40, 167, 69);
+            btnProcessSale.FlatStyle = FlatStyle.Flat;
+            btnProcessSale.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            btnProcessSale.ForeColor = Color.White;
+            btnProcessSale.Location = new Point(12, 50);
+            btnProcessSale.Name = "btnProcessSale";
+            btnProcessSale.Size = new Size(362, 46);
+            btnProcessSale.TabIndex = 4;
+            btnProcessSale.Text = "✔  Process Sale";
+            btnProcessSale.UseVisualStyleBackColor = false;
+            //
+            // pnlPayment
+            //
+            pnlPayment.Controls.Add(lblPaymentMethod);
+            pnlPayment.Controls.Add(grpPaymentMethod);
+            pnlPayment.Controls.Add(pnlCashPayment);
+            pnlPayment.Controls.Add(pnlMoMoPayment);
+            pnlPayment.Controls.Add(pnlCardPayment);
+            pnlPayment.Dock = DockStyle.Bottom;
+            pnlPayment.Location = new Point(0, 459);
+            pnlPayment.Name = "pnlPayment";
+            pnlPayment.Size = new Size(405, 196);
+            pnlPayment.TabIndex = 3;
+            //
+            // lblPaymentMethod
+            //
+            lblPaymentMethod.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblPaymentMethod.Location = new Point(12, 8);
+            lblPaymentMethod.Name = "lblPaymentMethod";
+            lblPaymentMethod.Size = new Size(200, 20);
+            lblPaymentMethod.TabIndex = 0;
+            lblPaymentMethod.Text = "Payment Method";
+            //
+            // grpPaymentMethod
+            //
+            grpPaymentMethod.Controls.Add(rbCash);
+            grpPaymentMethod.Controls.Add(rbMobileMoney);
+            grpPaymentMethod.Controls.Add(rbCard);
+            grpPaymentMethod.Location = new Point(12, 32);
+            grpPaymentMethod.Name = "grpPaymentMethod";
+            grpPaymentMethod.Size = new Size(364, 54);
+            grpPaymentMethod.TabIndex = 1;
+            grpPaymentMethod.TabStop = false;
+            grpPaymentMethod.Text = "Select Payment Method";
+            //
+            // rbCash
+            //
+            rbCash.Checked = true;
+            rbCash.Location = new Point(12, 22);
+            rbCash.Name = "rbCash";
+            rbCash.Size = new Size(70, 22);
+            rbCash.TabIndex = 0;
+            rbCash.TabStop = true;
+            rbCash.Text = "Cash";
+            //
+            // rbMobileMoney
+            //
+            rbMobileMoney.Location = new Point(90, 22);
+            rbMobileMoney.Name = "rbMobileMoney";
+            rbMobileMoney.Size = new Size(120, 22);
+            rbMobileMoney.TabIndex = 1;
+            rbMobileMoney.Text = "Mobile Money";
+            //
+            // rbCard
+            //
+            rbCard.Location = new Point(216, 22);
+            rbCard.Name = "rbCard";
+            rbCard.Size = new Size(70, 22);
+            rbCard.TabIndex = 2;
+            rbCard.Text = "Card";
+            //
             // pnlCashPayment
-            // 
-            pnlCashPayment.Controls.Add(pnlMoMoPayment);
+            //
             pnlCashPayment.Controls.Add(lblAmountReceived);
             pnlCashPayment.Controls.Add(numAmountReceived);
             pnlCashPayment.Controls.Add(lblChange);
             pnlCashPayment.Controls.Add(btnQuick20);
             pnlCashPayment.Controls.Add(btnQuick50);
             pnlCashPayment.Controls.Add(btnQuick100);
-            pnlCashPayment.Location = new Point(3, 0);
+            pnlCashPayment.Location = new Point(12, 94);
             pnlCashPayment.Name = "pnlCashPayment";
-            pnlCashPayment.Size = new Size(505, 106);
+            pnlCashPayment.Size = new Size(364, 92);
             pnlCashPayment.TabIndex = 2;
-            // 
+            //
             // lblAmountReceived
-            // 
-            lblAmountReceived.Location = new Point(10, 15);
+            //
+            // AutoSize so the full "Amount Received:" caption is never clipped (it was, at higher
+            // font/DPI scaling).
+            lblAmountReceived.AutoSize = true;
+            lblAmountReceived.Location = new Point(6, 12);
             lblAmountReceived.Name = "lblAmountReceived";
-            lblAmountReceived.Size = new Size(100, 20);
             lblAmountReceived.TabIndex = 0;
             lblAmountReceived.Text = "Amount Received:";
-            // 
+            //
             // numAmountReceived
-            // 
+            //
             numAmountReceived.DecimalPlaces = 2;
-            numAmountReceived.Location = new Point(120, 12);
-            numAmountReceived.Maximum = new decimal(new int[] { 10000, 0, 0, 0 });
+            numAmountReceived.Location = new Point(120, 9);
+            numAmountReceived.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
             numAmountReceived.Name = "numAmountReceived";
-            numAmountReceived.Size = new Size(100, 27);
+            numAmountReceived.Size = new Size(90, 27);
             numAmountReceived.TabIndex = 1;
-            // 
+            //
             // lblChange
-            // 
+            //
+            // AutoSize is the actual fix for "change not displaying": the amount handler always set
+            // the correct text (e.g. "Change: ₵29.20"), but the old fixed 118px label truncated the
+            // value on screen — worse at higher DPI, where it clipped down to just "Change:". Letting
+            // the label grow to fit its text (and giving it room by shrinking the amount box) keeps
+            // the whole value visible at any scaling.
+            lblChange.AutoSize = true;
             lblChange.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblChange.Location = new Point(240, 15);
+            lblChange.ForeColor = Color.FromArgb(40, 167, 69);
+            lblChange.Location = new Point(216, 12);
             lblChange.Name = "lblChange";
-            lblChange.Size = new Size(100, 20);
             lblChange.TabIndex = 2;
             lblChange.Text = "Change: ₵0.00";
-            // 
+            //
             // btnQuick20
-            // 
-            btnQuick20.Location = new Point(10, 45);
+            //
+            btnQuick20.Location = new Point(6, 48);
             btnQuick20.Name = "btnQuick20";
-            btnQuick20.Size = new Size(50, 25);
+            btnQuick20.Size = new Size(56, 30);
             btnQuick20.TabIndex = 3;
             btnQuick20.Text = "₵20";
-            // 
+            //
             // btnQuick50
-            // 
-            btnQuick50.Location = new Point(70, 45);
+            //
+            btnQuick50.Location = new Point(66, 48);
             btnQuick50.Name = "btnQuick50";
-            btnQuick50.Size = new Size(50, 25);
+            btnQuick50.Size = new Size(56, 30);
             btnQuick50.TabIndex = 4;
             btnQuick50.Text = "₵50";
-            // 
+            //
             // btnQuick100
-            // 
-            btnQuick100.Location = new Point(130, 45);
+            //
+            btnQuick100.Location = new Point(126, 48);
             btnQuick100.Name = "btnQuick100";
-            btnQuick100.Size = new Size(50, 25);
+            btnQuick100.Size = new Size(60, 30);
             btnQuick100.TabIndex = 5;
             btnQuick100.Text = "₵100";
-            // 
-            // btnSuspendSale
-            // 
-            btnSuspendSale.Location = new Point(10, 112);
-            btnSuspendSale.Name = "btnSuspendSale";
-            btnSuspendSale.Size = new Size(80, 30);
-            btnSuspendSale.TabIndex = 0;
-            btnSuspendSale.Text = "Suspend";
-            // 
-            // btnQuickAdd
-            // 
-            btnQuickAdd.Location = new Point(100, 113);
-            btnQuickAdd.Name = "btnQuickAdd";
-            btnQuickAdd.Size = new Size(80, 30);
-            btnQuickAdd.TabIndex = 1;
-            btnQuickAdd.Text = "Quick Add";
-            // 
-            // btnSuspendedSales
-            // 
-            btnSuspendedSales.Location = new Point(190, 113);
-            btnSuspendedSales.Name = "btnSuspendedSales";
-            btnSuspendedSales.Size = new Size(100, 30);
-            btnSuspendedSales.TabIndex = 2;
-            btnSuspendedSales.Text = "Suspended";
-            // 
-            // btnRefund
-            // 
-            btnRefund.Location = new Point(300, 113);
-            btnRefund.Name = "btnRefund";
-            btnRefund.Size = new Size(80, 30);
-            btnRefund.TabIndex = 3;
-            btnRefund.Text = "Refund";
-            // 
-            // btnProcessSale
-            // 
-            btnProcessSale.BackColor = Color.Green;
-            btnProcessSale.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnProcessSale.ForeColor = Color.White;
-            btnProcessSale.Location = new Point(400, 15);
-            btnProcessSale.Name = "btnProcessSale";
-            btnProcessSale.Size = new Size(120, 30);
-            btnProcessSale.TabIndex = 4;
-            btnProcessSale.Text = "Process Sale";
-            btnProcessSale.UseVisualStyleBackColor = false;
-            // 
-            // pnlPayment
-            // 
-            pnlPayment.Controls.Add(pnlCardPayment);
-            pnlPayment.Controls.Add(grpPaymentMethod);
-            pnlPayment.Controls.Add(lblPaymentMethod);
-            pnlPayment.Dock = DockStyle.Top;
-            pnlPayment.Location = new Point(0, 399);
-            pnlPayment.Name = "pnlPayment";
-            pnlPayment.Size = new Size(384, 206);
-            pnlPayment.TabIndex = 3;
-            // 
+            //
             // pnlMoMoPayment
-            // 
+            //
             pnlMoMoPayment.Controls.Add(lblMoMoReference);
             pnlMoMoPayment.Controls.Add(txtMoMoReference);
             pnlMoMoPayment.Controls.Add(lblMoMoProvider);
             pnlMoMoPayment.Controls.Add(cmbMoMoProvider);
-            pnlMoMoPayment.Controls.Add(btnVerifyMoMo);
-            pnlMoMoPayment.Location = new Point(230, 38);
+            pnlMoMoPayment.Location = new Point(12, 94);
             pnlMoMoPayment.Name = "pnlMoMoPayment";
-            pnlMoMoPayment.Size = new Size(172, 46);
+            pnlMoMoPayment.Size = new Size(364, 92);
             pnlMoMoPayment.TabIndex = 3;
             pnlMoMoPayment.Visible = false;
-            // 
+            //
             // lblMoMoReference
-            // 
-            lblMoMoReference.Location = new Point(10, 56);
+            //
+            lblMoMoReference.Location = new Point(6, 12);
             lblMoMoReference.Name = "lblMoMoReference";
-            lblMoMoReference.Size = new Size(100, 20);
+            lblMoMoReference.Size = new Size(120, 20);
             lblMoMoReference.TabIndex = 0;
             lblMoMoReference.Text = "MoMo Reference:";
-            // 
+            //
             // txtMoMoReference
-            // 
-            txtMoMoReference.Location = new Point(120, 53);
+            //
+            txtMoMoReference.Location = new Point(130, 9);
             txtMoMoReference.Name = "txtMoMoReference";
-            txtMoMoReference.Size = new Size(150, 27);
+            txtMoMoReference.PlaceholderText = "Transaction ID";
+            txtMoMoReference.Size = new Size(224, 27);
             txtMoMoReference.TabIndex = 1;
-            // 
+            //
             // lblMoMoProvider
-            // 
-            lblMoMoProvider.Location = new Point(10, 86);
+            //
+            lblMoMoProvider.Location = new Point(6, 50);
             lblMoMoProvider.Name = "lblMoMoProvider";
-            lblMoMoProvider.Size = new Size(100, 20);
+            lblMoMoProvider.Size = new Size(70, 20);
             lblMoMoProvider.TabIndex = 2;
             lblMoMoProvider.Text = "Provider:";
-            // 
+            //
             // cmbMoMoProvider
-            // 
+            //
             cmbMoMoProvider.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbMoMoProvider.Items.AddRange(new object[] { "MTN", "Vodafone", "AirtelTigo" });
-            cmbMoMoProvider.Location = new Point(120, 83);
+            cmbMoMoProvider.Items.AddRange(new object[] { "MTN", "Telecel", "AirtelTigo" });
+            cmbMoMoProvider.Location = new Point(80, 47);
             cmbMoMoProvider.Name = "cmbMoMoProvider";
-            cmbMoMoProvider.Size = new Size(120, 28);
+            cmbMoMoProvider.Size = new Size(150, 28);
             cmbMoMoProvider.TabIndex = 3;
-            // 
-            // btnVerifyMoMo
-            // 
-            btnVerifyMoMo.Location = new Point(250, 83);
-            btnVerifyMoMo.Name = "btnVerifyMoMo";
-            btnVerifyMoMo.Size = new Size(80, 25);
-            btnVerifyMoMo.TabIndex = 4;
-            btnVerifyMoMo.Text = "Verify";
-            // 
-            // grpPaymentMethod
-            // 
-            grpPaymentMethod.Controls.Add(rbCash);
-            grpPaymentMethod.Controls.Add(rbMobileMoney);
-            grpPaymentMethod.Controls.Add(rbCard);
-            grpPaymentMethod.Location = new Point(0, 33);
-            grpPaymentMethod.Name = "grpPaymentMethod";
-            grpPaymentMethod.Size = new Size(410, 82);
-            grpPaymentMethod.TabIndex = 1;
-            grpPaymentMethod.TabStop = false;
-            grpPaymentMethod.Text = "Select Payment Method";
-            // 
-            // rbCash
-            // 
-            rbCash.Checked = true;
-            rbCash.Location = new Point(10, 32);
-            rbCash.Name = "rbCash";
-            rbCash.Size = new Size(80, 20);
-            rbCash.TabIndex = 0;
-            rbCash.TabStop = true;
-            rbCash.Text = "Cash";
-            // 
-            // rbMobileMoney
-            // 
-            rbMobileMoney.Location = new Point(100, 34);
-            rbMobileMoney.Name = "rbMobileMoney";
-            rbMobileMoney.Size = new Size(100, 20);
-            rbMobileMoney.TabIndex = 1;
-            rbMobileMoney.Text = "Mobile Money";
-            // 
-            // rbCard
-            // 
-            rbCard.Location = new Point(210, 35);
-            rbCard.Name = "rbCard";
-            rbCard.Size = new Size(80, 20);
-            rbCard.TabIndex = 2;
-            rbCard.Text = "Card";
-            // 
-            // lblPaymentMethod
-            // 
-            lblPaymentMethod.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblPaymentMethod.Location = new Point(10, 10);
-            lblPaymentMethod.Name = "lblPaymentMethod";
-            lblPaymentMethod.Size = new Size(100, 20);
-            lblPaymentMethod.TabIndex = 0;
-            lblPaymentMethod.Text = "Payment Method";
-            // 
+            //
+            // pnlCardPayment
+            //
+            pnlCardPayment.Controls.Add(lblCardReference);
+            pnlCardPayment.Controls.Add(txtCardReference);
+            pnlCardPayment.Controls.Add(lblCardLastFour);
+            pnlCardPayment.Controls.Add(txtCardLastFour);
+            pnlCardPayment.Location = new Point(12, 94);
+            pnlCardPayment.Name = "pnlCardPayment";
+            pnlCardPayment.Size = new Size(364, 92);
+            pnlCardPayment.TabIndex = 4;
+            pnlCardPayment.Visible = false;
+            //
+            // lblCardReference
+            //
+            lblCardReference.Location = new Point(6, 12);
+            lblCardReference.Name = "lblCardReference";
+            lblCardReference.Size = new Size(110, 20);
+            lblCardReference.TabIndex = 0;
+            lblCardReference.Text = "Card Reference:";
+            //
+            // txtCardReference
+            //
+            txtCardReference.Location = new Point(120, 9);
+            txtCardReference.Name = "txtCardReference";
+            txtCardReference.PlaceholderText = "Authorization code";
+            txtCardReference.Size = new Size(234, 27);
+            txtCardReference.TabIndex = 1;
+            //
+            // lblCardLastFour
+            //
+            lblCardLastFour.Location = new Point(6, 50);
+            lblCardLastFour.Name = "lblCardLastFour";
+            lblCardLastFour.Size = new Size(108, 20);
+            lblCardLastFour.TabIndex = 2;
+            lblCardLastFour.Text = "Last 4 Digits:";
+            //
+            // txtCardLastFour
+            //
+            txtCardLastFour.Location = new Point(120, 47);
+            txtCardLastFour.MaxLength = 4;
+            txtCardLastFour.Name = "txtCardLastFour";
+            txtCardLastFour.Size = new Size(100, 27);
+            txtCardLastFour.TabIndex = 3;
+            //
             // pnlCartSummary
-            // 
+            //
             pnlCartSummary.Controls.Add(lblSubtotal);
             pnlCartSummary.Controls.Add(lblDiscountAmount);
             pnlCartSummary.Controls.Add(lblTax);
             pnlCartSummary.Controls.Add(lblTotal);
-            pnlCartSummary.Dock = DockStyle.Top;
-            pnlCartSummary.Location = new Point(0, 286);
+            pnlCartSummary.Dock = DockStyle.Bottom;
+            pnlCartSummary.Location = new Point(0, 346);
             pnlCartSummary.Name = "pnlCartSummary";
-            pnlCartSummary.Size = new Size(384, 113);
+            pnlCartSummary.Size = new Size(405, 113);
             pnlCartSummary.TabIndex = 2;
-            // 
+            //
             // lblSubtotal
-            // 
-            lblSubtotal.Location = new Point(10, 10);
+            //
+            lblSubtotal.Location = new Point(12, 8);
             lblSubtotal.Name = "lblSubtotal";
-            lblSubtotal.Size = new Size(200, 20);
+            lblSubtotal.Size = new Size(250, 20);
             lblSubtotal.TabIndex = 0;
             lblSubtotal.Text = "Subtotal: ₵0.00";
-            // 
+            //
             // lblDiscountAmount
-            // 
+            //
             lblDiscountAmount.ForeColor = Color.Red;
-            lblDiscountAmount.Location = new Point(10, 30);
+            lblDiscountAmount.Location = new Point(12, 32);
             lblDiscountAmount.Name = "lblDiscountAmount";
-            lblDiscountAmount.Size = new Size(200, 20);
+            lblDiscountAmount.Size = new Size(250, 20);
             lblDiscountAmount.TabIndex = 1;
             lblDiscountAmount.Text = "Discount (-): ₵0.00";
-            // 
+            //
             // lblTax
-            // 
-            lblTax.Location = new Point(10, 50);
+            //
+            lblTax.Location = new Point(12, 56);
             lblTax.Name = "lblTax";
-            lblTax.Size = new Size(200, 20);
+            lblTax.Size = new Size(250, 20);
             lblTax.TabIndex = 2;
             lblTax.Text = "Tax: ₵0.00";
-            // 
+            //
             // lblTotal
-            // 
+            //
             lblTotal.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblTotal.ForeColor = Color.Blue;
-            lblTotal.Location = new Point(10, 70);
+            lblTotal.ForeColor = Color.FromArgb(0, 120, 212);
+            lblTotal.Location = new Point(12, 78);
             lblTotal.Name = "lblTotal";
-            lblTotal.Size = new Size(200, 35);
+            lblTotal.Size = new Size(320, 30);
             lblTotal.TabIndex = 3;
             lblTotal.Text = "TOTAL: ₵0.00";
-            // 
+            //
             // dgvCart
-            // 
+            //
             dgvCart.AllowUserToAddRows = false;
             dgvCart.AllowUserToDeleteRows = false;
+            dgvCart.BackgroundColor = Color.White;
             dgvCart.ColumnHeadersHeight = 29;
             dgvCart.Columns.AddRange(new DataGridViewColumn[] { colCartProduct, colCartPrice, colCartQty, colCartSubtotal, colCartRemove });
-            dgvCart.Dock = DockStyle.Top;
+            dgvCart.Dock = DockStyle.Fill;
             dgvCart.Location = new Point(0, 40);
             dgvCart.Name = "dgvCart";
             dgvCart.ReadOnly = true;
             dgvCart.RowHeadersWidth = 51;
             dgvCart.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvCart.Size = new Size(384, 246);
+            dgvCart.Size = new Size(405, 306);
             dgvCart.TabIndex = 1;
-            // 
+            //
             // colCartProduct
-            // 
+            //
+            colCartProduct.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             colCartProduct.HeaderText = "Product";
-            colCartProduct.MinimumWidth = 6;
+            colCartProduct.MinimumWidth = 110;
             colCartProduct.Name = "colCartProduct";
             colCartProduct.ReadOnly = true;
-            colCartProduct.Width = 150;
-            // 
+            //
             // colCartPrice
-            // 
+            //
             colCartPrice.HeaderText = "Unit Price";
             colCartPrice.MinimumWidth = 6;
             colCartPrice.Name = "colCartPrice";
             colCartPrice.ReadOnly = true;
             colCartPrice.Width = 80;
-            // 
+            //
             // colCartQty
-            // 
+            //
             colCartQty.HeaderText = "Qty";
             colCartQty.MinimumWidth = 6;
             colCartQty.Name = "colCartQty";
             colCartQty.ReadOnly = true;
-            colCartQty.Width = 60;
-            // 
+            colCartQty.Width = 50;
+            //
             // colCartSubtotal
-            // 
+            //
             colCartSubtotal.HeaderText = "Subtotal";
             colCartSubtotal.MinimumWidth = 6;
             colCartSubtotal.Name = "colCartSubtotal";
             colCartSubtotal.ReadOnly = true;
             colCartSubtotal.Width = 80;
-            // 
+            //
             // colCartRemove
-            // 
-            colCartRemove.HeaderText = "Remove";
+            //
+            colCartRemove.HeaderText = "";
             colCartRemove.MinimumWidth = 6;
             colCartRemove.Name = "colCartRemove";
             colCartRemove.ReadOnly = true;
-            colCartRemove.Width = 60;
-            // 
+            colCartRemove.Text = "✕";
+            colCartRemove.UseColumnTextForButtonValue = true;
+            colCartRemove.Width = 44;
+            //
             // pnlCartHeader
-            // 
+            //
             pnlCartHeader.Controls.Add(lblCartTitle);
             pnlCartHeader.Controls.Add(lblItemCount);
             pnlCartHeader.Controls.Add(btnClearCart);
             pnlCartHeader.Dock = DockStyle.Top;
             pnlCartHeader.Location = new Point(0, 0);
             pnlCartHeader.Name = "pnlCartHeader";
-            pnlCartHeader.Size = new Size(384, 40);
+            pnlCartHeader.Size = new Size(388, 40);
             pnlCartHeader.TabIndex = 0;
-            // 
+            //
             // lblCartTitle
-            // 
+            //
             lblCartTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblCartTitle.Location = new Point(10, 10);
+            lblCartTitle.Location = new Point(12, 10);
             lblCartTitle.Name = "lblCartTitle";
-            lblCartTitle.Size = new Size(100, 20);
+            lblCartTitle.Size = new Size(120, 22);
             lblCartTitle.TabIndex = 0;
             lblCartTitle.Text = "Shopping Cart";
-            // 
+            //
             // lblItemCount
-            // 
-            lblItemCount.Location = new Point(120, 10);
+            //
+            lblItemCount.Location = new Point(138, 12);
             lblItemCount.Name = "lblItemCount";
-            lblItemCount.Size = new Size(80, 20);
+            lblItemCount.Size = new Size(90, 20);
             lblItemCount.TabIndex = 1;
             lblItemCount.Text = "0 items";
-            // 
+            //
             // btnClearCart
-            // 
-            btnClearCart.Location = new Point(450, 8);
+            //
+            btnClearCart.Location = new Point(280, 8);
             btnClearCart.Name = "btnClearCart";
-            btnClearCart.Size = new Size(80, 25);
+            btnClearCart.Size = new Size(96, 26);
             btnClearCart.TabIndex = 2;
             btnClearCart.Text = "Clear Cart";
-            // 
-            // pnlRightNav
-            // 
-            pnlRightNav.Controls.Add(btnRightNavDown);
-            pnlRightNav.Controls.Add(btnRightNavUp);
-            pnlRightNav.Dock = DockStyle.Top;
-            pnlRightNav.Location = new Point(0, 0);
-            pnlRightNav.Name = "pnlRightNav";
-            pnlRightNav.Padding = new Padding(6);
-            pnlRightNav.Size = new Size(405, 36);
-            pnlRightNav.TabIndex = 1;
-            // 
-            // btnRightNavDown
-            // 
-            btnRightNavDown.Dock = DockStyle.Left;
-            btnRightNavDown.Location = new Point(86, 6);
-            btnRightNavDown.Name = "btnRightNavDown";
-            btnRightNavDown.Size = new Size(80, 24);
-            btnRightNavDown.TabIndex = 0;
-            btnRightNavDown.Text = "▼ Down";
-            // 
-            // btnRightNavUp
-            // 
-            btnRightNavUp.Dock = DockStyle.Left;
-            btnRightNavUp.Location = new Point(6, 6);
-            btnRightNavUp.Name = "btnRightNavUp";
-            btnRightNavUp.Size = new Size(80, 24);
-            btnRightNavUp.TabIndex = 1;
-            btnRightNavUp.Text = "▲ Up";
-            // 
+            //
             // progressBar
-            // 
-            progressBar.Location = new Point(10, 10);
+            //
+            progressBar.Location = new Point(16, 54);
             progressBar.Name = "progressBar";
-            progressBar.Size = new Size(200, 20);
+            progressBar.Size = new Size(220, 18);
             progressBar.Style = ProgressBarStyle.Marquee;
-            progressBar.TabIndex = 1;
+            progressBar.TabIndex = 2;
             progressBar.Visible = false;
-            // 
+            //
             // frmPOS
-            // 
+            //
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1870, 800);
             Controls.Add(splitContainerMain);
             Controls.Add(progressBar);
+            Controls.Add(pnlPosHeader);
             Name = "frmPOS";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Point of Sale";
             WindowState = FormWindowState.Maximized;
+            pnlPosHeader.ResumeLayout(false);
+            pnlPosHeader.PerformLayout();
             splitContainerMain.Panel1.ResumeLayout(false);
             splitContainerMain.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)splitContainerMain).EndInit();
             splitContainerMain.ResumeLayout(false);
             pnlLeft.ResumeLayout(false);
             pnlProducts.ResumeLayout(false);
-            pnlCardPayment.ResumeLayout(false);
-            pnlCardPayment.PerformLayout();
-            grpDisplayMode.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvProductTiles).EndInit();
             pnlSearch.ResumeLayout(false);
             pnlSearch.PerformLayout();
             grpSearchMode.ResumeLayout(false);
             pnlFilters.ResumeLayout(false);
             pnlRecentlySold.ResumeLayout(false);
-            pnlPagination.ResumeLayout(false);
             pnlRight.ResumeLayout(false);
             pnlRightScroll.ResumeLayout(false);
-            pnlRightScroll.PerformLayout();
             pnlRightContent.ResumeLayout(false);
             pnlActions.ResumeLayout(false);
+            pnlPayment.ResumeLayout(false);
+            grpPaymentMethod.ResumeLayout(false);
             pnlCashPayment.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)numAmountReceived).EndInit();
-            pnlPayment.ResumeLayout(false);
             pnlMoMoPayment.ResumeLayout(false);
             pnlMoMoPayment.PerformLayout();
-            grpPaymentMethod.ResumeLayout(false);
+            pnlCardPayment.ResumeLayout(false);
+            pnlCardPayment.PerformLayout();
             pnlCartSummary.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
             pnlCartHeader.ResumeLayout(false);
-            pnlRightNav.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         // Controls
+        private Panel pnlPosHeader;
+        private Label lblPosHeading;
+        private Label lblCashierIdentity;
         private SplitContainer splitContainerMain;
         private Panel pnlLeft;
         private Panel pnlSearch;
         private TextBox txtBarcodeSearch;
         private Button btnSearch;
-        private Button btnScanBarcode;
         private Button btnClearSearch;
         private GroupBox grpSearchMode;
         private RadioButton rbName;
@@ -1032,18 +973,11 @@ namespace InventoryAndSalesManagementSystem
         private Button btnResetFilters;
         private Panel pnlProducts;
         private Label lblProducts;
-        private GroupBox grpDisplayMode;
-        private RadioButton rbTileView;
-        private RadioButton rbListView;
         private DataGridView dgvProductTiles;
         private DataGridViewTextBoxColumn colProductName;
         private DataGridViewTextBoxColumn colPrice;
         private DataGridViewTextBoxColumn colStock;
         private DataGridViewTextBoxColumn colCategory;
-        private Panel pnlPagination;
-        private Button btnPrevPage;
-        private Label lblPage;
-        private Button btnNextPage;
         private Panel pnlRecentlySold;
         private Label lblRecentlySold;
         private ListBox lstRecentlySold;
@@ -1082,7 +1016,6 @@ namespace InventoryAndSalesManagementSystem
         private TextBox txtMoMoReference;
         private Label lblMoMoProvider;
         private ComboBox cmbMoMoProvider;
-        private Button btnVerifyMoMo;
         private Panel pnlCardPayment;
         private Label lblCardReference;
         private TextBox txtCardReference;
@@ -1096,9 +1029,6 @@ namespace InventoryAndSalesManagementSystem
         private Button btnProcessSale;
         private ProgressBar progressBar;
         private System.Windows.Forms.Timer timer;
-        private Panel pnlRightNav;
-        private Button btnRightNavUp;
-        private Button btnRightNavDown;
         private Panel pnlRightScroll;
         private Panel pnlRightContent;
     }

@@ -24,7 +24,9 @@ namespace InventoryAndSalesManagementSystem
             btnLoadTransaction.Click += BtnLoadTransaction_Click;
             btnSearchByReceipt.Click += BtnSearchByReceipt_Click;
             dgvTransactionItems.CellValueChanged += DgvTransactionItems_CellValueChanged;
-            numRefundQty.ValueChanged += NumRefundQty_ValueChanged;
+            // Commit the "Refund" checkbox as soon as it is clicked, otherwise CellValueChanged only
+            // fires after the cell loses focus, so the first click on a checkbox appeared to do nothing.
+            dgvTransactionItems.CurrentCellDirtyStateChanged += DgvTransactionItems_CurrentCellDirtyStateChanged;
             btnSubmitRequest.Click += BtnSubmitRequest_Click;
             btnCancel.Click += BtnCancel_Click;
         }
@@ -104,20 +106,18 @@ namespace InventoryAndSalesManagementSystem
             }
         }
 
-        private void NumRefundQty_ValueChanged(object? sender, EventArgs e)
+        private void DgvTransactionItems_CurrentCellDirtyStateChanged(object? sender, EventArgs e)
         {
-            UpdateRefundAmount();
+            if (dgvTransactionItems.IsCurrentCellDirty)
+                dgvTransactionItems.CommitEdit(DataGridViewDataErrorContexts.Commit);
         }
 
         private void UpdateRefundAmount()
         {
-            decimal totalRefund = 0;
-            foreach (var item in _refundItems)
-            {
-                totalRefund += item.UnitPrice * (decimal)numRefundQty.Value;
-            }
-            
-            numRefundAmount.Value = totalRefund;
+            // Refund the full line value of each ticked item (unit price x quantity sold). The refund
+            // amount is derived, not typed, so it always matches the selected items.
+            decimal totalRefund = _refundItems.Sum(item => item.Subtotal);
+            numRefundAmount.Value = Math.Min(totalRefund, numRefundAmount.Maximum);
         }
 
         private async void BtnSubmitRequest_Click(object? sender, EventArgs e)
@@ -203,7 +203,6 @@ namespace InventoryAndSalesManagementSystem
             txtRefundReason.Clear();
             txtCustomerName.Clear();
             txtCustomerContact.Clear();
-            numRefundQty.Value = 1;
             numRefundAmount.Value = 0;
             dgvTransactionItems.Rows.Clear();
             _refundItems.Clear();

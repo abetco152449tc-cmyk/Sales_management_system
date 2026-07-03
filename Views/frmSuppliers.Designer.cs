@@ -29,8 +29,13 @@ namespace InventoryAndSalesManagementSystem
             this.dgvSuppliers.AllowUserToDeleteRows = false;
             this.dgvSuppliers.ReadOnly = true;
             this.dgvSuppliers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            // Fill the grid width so the Supplier Name column uses the space instead of leaving the
+            // right half of the grid blank.
+            this.dgvSuppliers.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvSuppliers.Columns.Add("SupplierID", "ID");
             this.dgvSuppliers.Columns.Add("SupplierName", "Supplier Name");
+            this.dgvSuppliers.Columns["SupplierID"].FillWeight = 20;
+            this.dgvSuppliers.Columns["SupplierName"].FillWeight = 180;
 
             // Top panel
             this.pnlTop.Dock = DockStyle.Top;
@@ -42,6 +47,7 @@ namespace InventoryAndSalesManagementSystem
 
             this.txtSupplierName.Location = new Point(10, 10);
             this.txtSupplierName.Size = new Size(260, 23);
+            this.txtSupplierName.PlaceholderText = "Supplier name";
             this.btnAdd.Location = new Point(280, 8);
             this.btnAdd.Size = new Size(70, 28);
             this.btnAdd.Text = "Add";

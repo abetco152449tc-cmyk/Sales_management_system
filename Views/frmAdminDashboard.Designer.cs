@@ -256,12 +256,11 @@ namespace InventoryAndSalesManagementSystem
             // menuStrip
             // 
             this.menuStrip.BackColor = System.Drawing.Color.White;
+            // Phase 6: the Edit, Tools, and Reports menus were entirely inert (no handlers), so they are removed
+            // rather than left as a half-built menu. Only File, View, and Help retain working items.
             this.menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
                 this.menuFile,
-                this.menuEdit,
                 this.menuView,
-                this.menuTools,
-                this.menuReports,
                 this.menuHelp});
             this.menuStrip.Location = new System.Drawing.Point(0, 0);
             this.menuStrip.Name = "menuStrip";
@@ -271,15 +270,9 @@ namespace InventoryAndSalesManagementSystem
             // 
             // menuFile
             // 
+            // Phase 6: Import/Export/Print/Backup/Restore were inert; only New Sale and Exit work, so the rest are dropped.
             this.menuFile.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
                 this.menuFileNewSale,
-                this.menuFileImport,
-                this.menuFileExport,
-                this.menuFileSep1,
-                this.menuFilePrint,
-                this.menuFileSep2,
-                this.menuFileBackup,
-                this.menuFileRestore,
                 this.menuFileSep3,
                 this.menuFileExit});
             this.menuFile.Name = "menuFile";
@@ -438,19 +431,8 @@ namespace InventoryAndSalesManagementSystem
             // 
             // menuView
             // 
+            // Phase 6: the view-switch, customize, zoom, and toggle items were inert; only Full Screen and Refresh work.
             this.menuView.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.menuViewDashboard,
-                this.menuViewSales,
-                this.menuViewInventory,
-                this.menuViewSep1,
-                this.menuViewCustomize,
-                this.menuViewToggleAlerts,
-                this.menuViewToggleActivity,
-                this.menuViewSep2,
-                this.menuViewZoomIn,
-                this.menuViewZoomOut,
-                this.menuViewZoomReset,
-                this.menuViewSep3,
                 this.menuViewFullScreen,
                 this.menuViewRefresh});
             this.menuView.Name = "menuView";
@@ -706,12 +688,9 @@ namespace InventoryAndSalesManagementSystem
             // 
             // menuHelp
             // 
+            // Phase 6: Guide/Shortcuts/Support were inert; only About works.
             this.menuHelp.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-                this.menuHelpGuide,
-                this.menuHelpShortcuts,
-                this.menuHelpSep1,
-                this.menuHelpAbout,
-                this.menuHelpSupport});
+                this.menuHelpAbout});
             this.menuHelp.Name = "menuHelp";
             this.menuHelp.Size = new System.Drawing.Size(44, 20);
             this.menuHelp.Text = "Help";

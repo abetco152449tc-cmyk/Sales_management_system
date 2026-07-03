@@ -31,8 +31,6 @@ namespace InventoryAndSalesManagementSystem
             this.colSubtotal = new DataGridViewTextBoxColumn();
             this.colRefund = new DataGridViewCheckBoxColumn();
             this.lblRefundInfo = new Label();
-            this.lblRefundQty = new Label();
-            this.numRefundQty = new NumericUpDown();
             this.lblRefundAmount = new Label();
             this.numRefundAmount = new NumericUpDown();
             this.lblRefundReason = new Label();
@@ -71,7 +69,7 @@ namespace InventoryAndSalesManagementSystem
 
             this.txtTransactionID.Location = new Point(130, 67);
             this.txtTransactionID.Size = new Size(200, 25);
-            this.txtTransactionID.PlaceholderText = "TXN-XXXX";
+            this.txtTransactionID.PlaceholderText = "Transaction code or ID";
 
             this.btnLoadTransaction.Location = new Point(340, 65);
             this.btnLoadTransaction.Size = new Size(100, 30);
@@ -135,48 +133,41 @@ namespace InventoryAndSalesManagementSystem
 
             // Refund Info
             this.lblRefundInfo.Location = new Point(20, 430);
-            this.lblRefundInfo.Size = new Size(100, 20);
+            this.lblRefundInfo.Size = new Size(200, 20);
             this.lblRefundInfo.Text = "Refund Information:";
             this.lblRefundInfo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 
-            this.lblRefundQty.Location = new Point(20, 460);
-            this.lblRefundQty.Size = new Size(100, 20);
-            this.lblRefundQty.Text = "Refund Qty:";
-
-            this.numRefundQty.Location = new Point(130, 457);
-            this.numRefundQty.Size = new Size(80, 25);
-            this.numRefundQty.Minimum = 1;
-            this.numRefundQty.Maximum = 100;
-
-            this.lblRefundAmount.Location = new Point(230, 460);
-            this.lblRefundAmount.Size = new Size(100, 20);
+            this.lblRefundAmount.Location = new Point(20, 460);
+            this.lblRefundAmount.Size = new Size(130, 20);
             this.lblRefundAmount.Text = "Refund Amount:";
 
-            this.numRefundAmount.Location = new Point(340, 457);
-            this.numRefundAmount.Size = new Size(100, 25);
+            // Read-only: the amount is computed from the ticked line items, so it can't be mistyped.
+            this.numRefundAmount.Location = new Point(155, 457);
+            this.numRefundAmount.Size = new Size(130, 25);
             this.numRefundAmount.DecimalPlaces = 2;
-            this.numRefundAmount.Maximum = 10000;
+            this.numRefundAmount.Maximum = 100000;
+            this.numRefundAmount.ReadOnly = true;
 
-            this.lblRefundReason.Location = new Point(20, 490);
-            this.lblRefundReason.Size = new Size(100, 20);
+            this.lblRefundReason.Location = new Point(20, 495);
+            this.lblRefundReason.Size = new Size(130, 20);
             this.lblRefundReason.Text = "Refund Reason*:";
             this.lblRefundReason.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 
-            this.txtRefundReason.Location = new Point(130, 487);
+            this.txtRefundReason.Location = new Point(155, 492);
             this.txtRefundReason.Size = new Size(400, 25);
 
-            this.lblCustomerName.Location = new Point(20, 525);
-            this.lblCustomerName.Size = new Size(100, 20);
+            this.lblCustomerName.Location = new Point(20, 530);
+            this.lblCustomerName.Size = new Size(130, 20);
             this.lblCustomerName.Text = "Customer Name:";
 
-            this.txtCustomerName.Location = new Point(130, 522);
-            this.txtCustomerName.Size = new Size(200, 25);
+            this.txtCustomerName.Location = new Point(155, 527);
+            this.txtCustomerName.Size = new Size(180, 25);
 
-            this.lblCustomerContact.Location = new Point(350, 525);
-            this.lblCustomerContact.Size = new Size(100, 20);
-            this.lblCustomerContact.Text = "Customer Contact:";
+            this.lblCustomerContact.Location = new Point(350, 530);
+            this.lblCustomerContact.Size = new Size(120, 20);
+            this.lblCustomerContact.Text = "Customer Phone:";
 
-            this.txtCustomerContact.Location = new Point(460, 522);
+            this.txtCustomerContact.Location = new Point(475, 527);
             this.txtCustomerContact.Size = new Size(200, 25);
 
             // Buttons
@@ -204,8 +195,6 @@ namespace InventoryAndSalesManagementSystem
             this.Controls.Add(this.lblTransactionTotal);
             this.Controls.Add(this.dgvTransactionItems);
             this.Controls.Add(this.lblRefundInfo);
-            this.Controls.Add(this.lblRefundQty);
-            this.Controls.Add(this.numRefundQty);
             this.Controls.Add(this.lblRefundAmount);
             this.Controls.Add(this.numRefundAmount);
             this.Controls.Add(this.lblRefundReason);
@@ -237,8 +226,6 @@ namespace InventoryAndSalesManagementSystem
         private DataGridViewTextBoxColumn colSubtotal;
         private DataGridViewCheckBoxColumn colRefund;
         private Label lblRefundInfo;
-        private Label lblRefundQty;
-        private NumericUpDown numRefundQty;
         private Label lblRefundAmount;
         private NumericUpDown numRefundAmount;
         private Label lblRefundReason;

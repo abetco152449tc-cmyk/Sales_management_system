@@ -155,12 +155,12 @@ namespace InventoryAndSalesManagementSystem
 
         private void WireUpEventHandlers()
         {
-            // Menu Bar Events
+            // Menu Bar Events (Phase 6: Backup and the other inert items were removed from the menu, so no wiring remains for them)
             this.menuFileNewSale.Click += MenuFileNewSale_Click;
-            this.menuFileBackup.Click += MenuFileBackup_Click;
             this.menuFileExit.Click += MenuFileExit_Click;
             this.menuViewRefresh.Click += (s, e) => RefreshRequested?.Invoke(this, EventArgs.Empty);
             this.menuViewFullScreen.Click += MenuViewFullScreen_Click;
+            this.menuHelpAbout.Click += (s, e) => MessageBox.Show("Inventory and Sales Management System v1.0", "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             // Sidebar Events
             this.btnSidebarDashboard.Click += BtnSidebarDashboard_Click;
@@ -187,13 +187,13 @@ namespace InventoryAndSalesManagementSystem
             this.btnViewAllActivity.Click += BtnViewAllActivity_Click;
             this.btnClearActivity.Click += BtnClearActivity_Click;
 
-            // Quick Action Events
-            this.btnActionViewSales.Click += (s, e) => MessageBox.Show("Opening Sales...", "Info");
-            this.btnActionAddProduct.Click += (s, e) => MessageBox.Show("Opening Add Product...", "Info");
+            // Quick Action Events (Phase 6: View Sales/Inventory open the real screens; the rest honestly report they aren't built yet)
+            this.btnActionViewSales.Click += BtnSidebarSales_Click;
+            this.btnActionAddProduct.Click += (s, e) => ShowComingSoon("Add Product");
             this.btnActionViewInventory.Click += (s, e) => BtnSidebarInventory_Click(s, e);
-            this.btnActionGenerateReport.Click += (s, e) => MessageBox.Show("Opening Reports...", "Info");
-            this.btnActionManageExpenses.Click += (s, e) => MessageBox.Show("Opening Expenses...", "Info");
-            this.btnActionManageUsers.Click += (s, e) => MessageBox.Show("Opening Users...", "Info");
+            this.btnActionGenerateReport.Click += (s, e) => ShowComingSoon("Reports");
+            this.btnActionManageExpenses.Click += (s, e) => ShowComingSoon("Expenses");
+            this.btnActionManageUsers.Click += (s, e) => ShowComingSoon("User Management");
 
             // Logout
             this.btnLogout.Click += BtnLogout_Click;
@@ -219,12 +219,16 @@ namespace InventoryAndSalesManagementSystem
 
         private void MenuFileNewSale_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Opening POS...", "New Sale", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // Open the real Point of Sale screen (same path as the Sales sidebar button).
+            BtnSidebarSales_Click(sender, e);
         }
 
-        private void MenuFileBackup_Click(object? sender, EventArgs e)
+        // Phase 6: honest, consistent message for actions whose backing module isn't built yet.
+        private void ShowComingSoon(string moduleName)
         {
-            MessageBox.Show("Backup functionality coming soon!", "Backup", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(
+                $"The {moduleName} module isn't available in this version yet — it's planned for a later phase.",
+                "Not Yet Available", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void MenuFileExit_Click(object? sender, EventArgs e)
@@ -267,26 +271,22 @@ namespace InventoryAndSalesManagementSystem
 
         private void BtnSidebarExpenses_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Opening Expenses...", "Expenses", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            UpdateSidebarSelection(btnSidebarExpenses);
+            ShowComingSoon("Expenses");
         }
 
         private void BtnSidebarUsers_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Opening Users...", "Users", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            UpdateSidebarSelection(btnSidebarUsers);
+            ShowComingSoon("User Management");
         }
 
         private void BtnSidebarReports_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Opening Reports...", "Reports", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            UpdateSidebarSelection(btnSidebarReports);
+            ShowComingSoon("Reports");
         }
 
         private void BtnSidebarSettings_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Opening Settings...", "Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            UpdateSidebarSelection(btnSidebarSettings);
+            ShowComingSoon("Settings");
         }
 
         private void UpdateSidebarSelection(Button selectedButton)
@@ -314,7 +314,7 @@ namespace InventoryAndSalesManagementSystem
 
         private void BtnViewAllAlerts_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Opening full alert management...", "Alerts", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowComingSoon("full Alert Management");
         }
 
         private void BtnDismissAllAlerts_Click(object? sender, EventArgs e)
@@ -329,7 +329,7 @@ namespace InventoryAndSalesManagementSystem
 
         private void BtnViewAllActivity_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Opening full activity history...", "Activity", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowComingSoon("full Activity History");
         }
 
         private void BtnClearActivity_Click(object? sender, EventArgs e)

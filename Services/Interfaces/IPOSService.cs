@@ -11,7 +11,9 @@ namespace InventoryAndSalesManagementSystem.Services.Interfaces
         Task<bool> ProcessTransactionAsync(Transaction transaction);
         Task<bool> SuspendTransactionAsync(Transaction transaction);
         Task<List<Transaction>> GetSuspendedTransactionsAsync(int? cashierId = null);
-        Task<bool> ResumeTransactionAsync(int transactionId);
+        // Returns the held sale (with its items) so the POS can repopulate the cart, and consumes
+        // the draft rows. Null if the id isn't a suspended sale.
+        Task<Transaction?> ResumeTransactionAsync(int transactionId);
         Task<bool> DeleteSuspendedTransactionAsync(int transactionId);
         Task<bool> SubmitRefundRequestAsync(Transaction refundRequest);
         Task<Transaction?> GetSaleByIdAsync(int saleId);

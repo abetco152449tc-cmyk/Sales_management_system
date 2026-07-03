@@ -409,7 +409,17 @@ namespace InventoryAndSalesManagementSystem.Presenters
             try
             {
                 var suspendedSalesForm = new frmSuspendedSales(_posService, _session);
-                suspendedSalesForm.ShowDialog();
+                if (suspendedSalesForm.ShowDialog() == DialogResult.OK
+                    && suspendedSalesForm.ResumedTransaction != null)
+                {
+                    // Load the held sale's items back into the live cart. Replace rather than merge
+                    // so the resumed sale reappears exactly as it was suspended.
+                    _cart = suspendedSalesForm.ResumedTransaction.Items;
+                    UpdateCartDisplay();
+                    _view?.ShowMessage(
+                        $"Resumed sale {suspendedSalesForm.ResumedTransaction.TransactionNumber} — " +
+                        $"{_cart.Count} item(s) restored to the cart.");
+                }
             }
             catch (Exception ex)
             {

@@ -31,10 +31,16 @@ namespace InventoryAndSalesManagementSystem
             this.dgvCategories.AllowUserToDeleteRows = false;
             this.dgvCategories.ReadOnly = true;
             this.dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            // Fill the grid width instead of leaving ~300px of empty space to the right of four
+            // default-width columns; let the Description column absorb the slack.
+            this.dgvCategories.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvCategories.Columns.Add("CategoryID", "ID");
             this.dgvCategories.Columns.Add("CategoryName", "Category Name");
             this.dgvCategories.Columns.Add("Description", "Description");
             this.dgvCategories.Columns.Add("Status", "Status");
+            this.dgvCategories.Columns["CategoryID"].FillWeight = 40;
+            this.dgvCategories.Columns["Status"].FillWeight = 60;
+            this.dgvCategories.Columns["Description"].FillWeight = 200;
 
             // Top panel
             this.pnlTop.Dock = DockStyle.Top;
@@ -48,9 +54,12 @@ namespace InventoryAndSalesManagementSystem
 
             this.txtCategoryName.Location = new Point(10, 8);
             this.txtCategoryName.Size = new Size(200, 23);
+            this.txtCategoryName.PlaceholderText = "Category name";
             this.txtDescription.Location = new Point(220, 8);
             this.txtDescription.Size = new Size(260, 23);
+            this.txtDescription.PlaceholderText = "Description (optional)";
             this.chkActive.Location = new Point(490, 9);
+            this.chkActive.Checked = true;
             this.chkActive.Text = "Active";
             this.btnAdd.Location = new Point(10, 34);
             this.btnAdd.Size = new Size(70, 24);
