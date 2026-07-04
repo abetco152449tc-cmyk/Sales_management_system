@@ -148,9 +148,134 @@ namespace InventoryAndSalesManagementSystem
 
             WireUpEventHandlers();
             InitializeListViews();
+            SetupResponsiveLayout();
 
             // Trigger dashboard loaded event
             this.Load += (s, e) => DashboardLoaded?.Invoke(this, EventArgs.Empty);
+        }
+
+        // Phase 8 (Part 2): the KPI cards and the Alerts/Activity panels were positioned at fixed
+        // x/widths, so at the real (maximized) window width they stopped well short of the right
+        // edge and left a large blank strip. The container (pnlMainContent) already docks to fill,
+        // so the fix is to reflow its children to the full available width. Right-hugging chips and
+        // header buttons are anchored so they follow the widening cards; the cards themselves are
+        // distributed by LayoutDashboardResponsive() on load and on every resize.
+        private void SetupResponsiveLayout()
+        {
+            // KPI "LIVE" chips sit near the right edge of each card — anchor them so they stay there.
+            foreach (var badge in new[] { lblKPISalesBadge, lblKPIProfitBadge, lblKPITransactionsBadge,
+                                          lblKPIBestSellerBadge, lblKPIUsersBadge, lblKPILowStockBadge })
+            {
+                badge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            }
+
+            // Card-header action buttons hug the right of their (docked) header panels.
+            foreach (var btn in new[] { btnViewAllAlerts, btnDismissAllAlerts, btnAlertSettings,
+                                        btnViewAllActivity, btnClearActivity, btnActivityFilter })
+            {
+                btn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            }
+
+            // Reflow whenever the content area changes width (maximize/restore/drag-resize).
+            pnlMainContent.SizeChanged += (s, e) => LayoutDashboardResponsive();
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            // First layout at the real, maximized client width (design-time sizes are much smaller).
+            LayoutDashboardResponsive();
+        }
+
+        // Distributes each row's cards across the full width of that row. Rows are Dock.Top, so each
+        // row's ClientSize.Width already tracks the content area (and excludes any scrollbar).
+        private void LayoutDashboardResponsive()
+        {
+            if (pnlMainContent == null || pnlKPIRow1 == null) return;
+
+            pnlMainContent.SuspendLayout();
+            try
+            {
+                LayoutRowOfThree(pnlKPIRow1, pnlKPISales, pnlKPIProfit, pnlKPITransactions);
+                LayoutRowOfThree(pnlKPIRow2, pnlKPIBestSeller, pnlKPIUsers, pnlKPILowStock);
+                LayoutRowOfTwo(pnlTwoColumn, pnlAlertsCard, pnlActivityCard);
+                LayoutQuickActions();
+                StretchListColumns();
+            }
+            finally
+            {
+                pnlMainContent.ResumeLayout();
+            }
+        }
+
+        // Three equal cards with a 10px outer margin and 11px gaps; the last card consumes the
+        // remainder so integer rounding never leaves a sliver of dead space on the right.
+        private static void LayoutRowOfThree(Panel row, Control c1, Control c2, Control c3)
+        {
+            const int margin = 10, gap = 11;
+            int w = row.ClientSize.Width;
+            int cardW = (w - 2 * margin - 2 * gap) / 3;
+            if (cardW < 60) return;
+
+            int y = c1.Top, h = c1.Height;
+            c1.SetBounds(margin, y, cardW, h);
+            c2.SetBounds(margin + cardW + gap, y, cardW, h);
+            int x3 = margin + 2 * (cardW + gap);
+            c3.SetBounds(x3, y, w - margin - x3, h);
+        }
+
+        // Two equal cards (Alerts | Activity) with a 10px outer margin and 10px gap.
+        private static void LayoutRowOfTwo(Panel row, Control c1, Control c2)
+        {
+            const int margin = 10, gap = 10;
+            int w = row.ClientSize.Width;
+            int cardW = (w - 2 * margin - gap) / 2;
+            if (cardW < 80) return;
+
+            int y = c1.Top, h = c1.Height;
+            c1.SetBounds(margin, y, cardW, h);
+            int x2 = margin + cardW + gap;
+            c2.SetBounds(x2, y, w - margin - x2, h);
+        }
+
+        // The six quick-action tiles stretch to fill the row so they line up with the sections above.
+        private void LayoutQuickActions()
+        {
+            const int outerMargin = 10, edge = 5, gap = 10;
+            int gridW = pnlQuickActions.ClientSize.Width - 2 * outerMargin;
+            if (gridW <= 0) return;
+            pnlActionsGrid.SetBounds(outerMargin, pnlActionsGrid.Top, gridW, pnlActionsGrid.Height);
+
+            var buttons = new[] { btnActionViewSales, btnActionAddProduct, btnActionViewInventory,
+                                  btnActionGenerateReport, btnActionManageExpenses, btnActionManageUsers };
+            int innerW = pnlActionsGrid.ClientSize.Width;
+            int n = buttons.Length;
+            int baseW = (innerW - 2 * edge - (n - 1) * gap) / n;
+            if (baseW < 60) return;
+
+            int y = buttons[0].Top, h = buttons[0].Height;
+            for (int i = 0; i < n; i++)
+            {
+                int x = edge + i * (baseW + gap);
+                int bw = (i == n - 1) ? innerW - edge - x : baseW;
+                buttons[i].SetBounds(x, y, bw, h);
+            }
+        }
+
+        // Let the descriptive column of each list soak up the extra width so the widened cards
+        // don't leave trailing blank space to the right of the last column.
+        private void StretchListColumns()
+        {
+            if (lstAlerts.Columns.Count >= 3)
+            {
+                int fill = lstAlerts.ClientSize.Width - lstAlerts.Columns[0].Width - lstAlerts.Columns[2].Width;
+                lstAlerts.Columns[1].Width = Math.Max(200, fill);
+            }
+            if (lstActivity.Columns.Count >= 2)
+            {
+                int fill = lstActivity.ClientSize.Width - lstActivity.Columns[1].Width;
+                lstActivity.Columns[0].Width = Math.Max(200, fill);
+            }
         }
 
         private void WireUpEventHandlers()

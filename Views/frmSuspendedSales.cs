@@ -10,6 +10,7 @@ namespace InventoryAndSalesManagementSystem
         private readonly ICurrentUserSession _session;
         private List<Transaction> _suspendedTransactions = new();
         private Transaction? _selectedTransaction;
+        private readonly ToolTip _roleToolTip = new ToolTip(); // explains role-gated (disabled) controls
 
         // Set when the user resumes a held sale. The POS reads this after the dialog closes with OK
         // and repopulates the cart with these items.
@@ -20,7 +21,27 @@ namespace InventoryAndSalesManagementSystem
             InitializeComponent();
             _posService = posService;
             _session = session;
+
+            // Role-aware default for the filter: a cashier lands seeing only their own held sales,
+            // an administrator lands seeing everyone's. Set before wiring events so it doesn't
+            // trigger a redundant reload. (The checkbox stays toggleable either way.)
+            chkShowOnlyMine.Checked = !RolePolicy.IsAdministrator(_session.Role);
+
+            ApplyRolePermissions();
             WireUpEventHandlers();
+        }
+
+        // Phase 8 (RBAC): permanently deleting a suspended sale is irreversible, so it is
+        // restricted to administrators. Cashiers can still suspend/resume their own sales; the
+        // Delete button is disabled (layout preserved) with a tooltip explaining why.
+        private void ApplyRolePermissions()
+        {
+            if (!RolePolicy.CanDeleteSuspendedSale(_session.Role))
+            {
+                btnDelete.Enabled = false;
+                _roleToolTip.SetToolTip(btnDelete,
+                    "Deleting a suspended sale is restricted to administrators.");
+            }
         }
 
         private void WireUpEventHandlers()

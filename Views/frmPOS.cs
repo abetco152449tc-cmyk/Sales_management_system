@@ -12,6 +12,7 @@ namespace InventoryAndSalesManagementSystem
         private List<Product> _products = new();
         private List<CartItem> _cart = new();
         private decimal _currentTotal = 0m; // latest cart total (incl. tax/discount) for live change display
+        private readonly ToolTip _roleToolTip = new ToolTip(); // explains role-gated (disabled) controls
 
         public frmPOS(IPOSPresenter presenter)
         {
@@ -28,9 +29,33 @@ namespace InventoryAndSalesManagementSystem
         {
             WireUpEventHandlers();
             ShowCashierIdentity();
+            ApplyRolePermissions();
             FormLoaded?.Invoke(this, EventArgs.Empty);
             // Load recently sold via presenter already; additionally ensure focus and prompt
             SetFocusToSearch();
+        }
+
+        // Phase 8 (RBAC): a few POS actions carry real business risk if a cashier performs them
+        // unsupervised. Creating a product (Quick Add) is an inventory-management task, so it is
+        // restricted to administrators. The control is disabled (not hidden) so the layout is
+        // preserved and a tooltip explains why. See RolePolicy for the single source of truth.
+        private void ApplyRolePermissions()
+        {
+            try
+            {
+                var session = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+                    .GetRequiredService<ICurrentUserSession>(Program.ServiceProvider!);
+                if (!RolePolicy.CanCreateProduct(session.Role))
+                {
+                    btnQuickAdd.Enabled = false;
+                    _roleToolTip.SetToolTip(btnQuickAdd,
+                        "Adding products is restricted to administrators.");
+                }
+            }
+            catch
+            {
+                // If the session can't be read, leave controls in their default (enabled) state.
+            }
         }
 
         // A cashier logs straight into POS with no dashboard, so surface who is signed in.

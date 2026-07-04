@@ -122,44 +122,69 @@ namespace InventoryAndSalesManagementSystem
 
         private async void BtnSubmitRequest_Click(object? sender, EventArgs e)
         {
-            if (ValidateRefundRequest())
+            if (!ValidateRefundRequest())
             {
-                try
-                {
-                    var refundTransaction = new Transaction
-                    {
-                        TransactionNumber = $"REF-{DateTime.Now:yyyyMMdd-HHmmss}",
-                        TransactionDate = DateTime.Now,
-                        CashierID = _session.UserId,
-                        CashierName = _session.FullName,
-                        TotalAmount = (decimal)numRefundAmount.Value,
-                        // Sales.PaymentMethod is NOT NULL with a CHECK constraint; a refund returns
-                        // cash by default, so record "Cash" rather than an empty (invalid) value.
-                        PaymentMethod = "Cash",
-                        Status = "RefundRequested",
-                        Items = _refundItems,
-                        Notes = txtRefundReason.Text.Trim()
-                    };
+                return;
+            }
 
-                    var success = await _posService.SubmitRefundRequestAsync(refundTransaction);
-                    if (success)
-                    {
-                        MessageBox.Show("Refund request submitted successfully! Awaiting admin approval.", 
-                            "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        DialogResult = DialogResult.OK;
-                        Close();
-                    }
-                    else
-                    {
-                        MessageBox.Show("Failed to submit refund request.", "Error", 
-                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                }
-                catch (Exception ex)
+            // Phase 8 (RBAC): SubmitRefundRequestAsync executes the refund immediately — it returns
+            // the money and adds the stock back — so it is not a request that an admin approves
+            // later. An administrator may issue one directly; a cashier must have an administrator
+            // authorise it at the till first. This is a single credential prompt, not a new
+            // permissions framework. See RolePolicy for the single source of truth.
+            string? authorizedBy = null;
+            if (!RolePolicy.CanIssueRefundWithoutAuthorization(_session.Role))
+            {
+                var authService = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+                    .GetRequiredService<IAuthenticationService>(Program.ServiceProvider!);
+                using var authDialog = new frmAdminAuthorization(authService,
+                    "A refund returns money and restores stock. An administrator must authorize this refund.");
+                if (authDialog.ShowDialog(this) != DialogResult.OK)
                 {
-                    MessageBox.Show($"Error submitting refund request: {ex.Message}", "Error", 
+                    return; // no valid administrator authorization — abort without processing
+                }
+                authorizedBy = authDialog.AuthorizedByFullName;
+            }
+
+            try
+            {
+                var refundTransaction = new Transaction
+                {
+                    TransactionNumber = $"REF-{DateTime.Now:yyyyMMdd-HHmmss}",
+                    TransactionDate = DateTime.Now,
+                    CashierID = _session.UserId,
+                    CashierName = _session.FullName,
+                    TotalAmount = (decimal)numRefundAmount.Value,
+                    // Sales.PaymentMethod is NOT NULL with a CHECK constraint; a refund returns
+                    // cash by default, so record "Cash" rather than an empty (invalid) value.
+                    PaymentMethod = "Cash",
+                    Status = "Refunded",
+                    Items = _refundItems,
+                    // Record who authorised a cashier-initiated refund so the audit note is honest.
+                    Notes = string.IsNullOrEmpty(authorizedBy)
+                        ? txtRefundReason.Text.Trim()
+                        : $"{txtRefundReason.Text.Trim()} [Authorized by {authorizedBy}]"
+                };
+
+                var success = await _posService.SubmitRefundRequestAsync(refundTransaction);
+                if (success)
+                {
+                    MessageBox.Show(
+                        "Refund processed: the amount was returned and the stock restored.",
+                        "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    DialogResult = DialogResult.OK;
+                    Close();
+                }
+                else
+                {
+                    MessageBox.Show("Failed to process refund.", "Error",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error processing refund: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
