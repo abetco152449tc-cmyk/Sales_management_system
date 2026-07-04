@@ -33,11 +33,11 @@ namespace InventoryAndSalesManagementSystem
 
             // Update Today's Sales
             lblKPISalesValue.Text = CurrencyFormatter.Format(data.TodaysSales);
-            lblKPISalesTrend.Text = data.SalesTrend;
+            StyleTrend(lblKPISalesTrend, data.SalesTrend);
 
             // Update Net Profit
             lblKPIProfitValue.Text = CurrencyFormatter.Format(data.NetProfit);
-            lblKPIProfitTrend.Text = data.ProfitTrend;
+            StyleTrend(lblKPIProfitTrend, data.ProfitTrend);
 
             // Update Transactions
             lblKPITransactionsValue.Text = data.TransactionsToday.ToString();
@@ -197,6 +197,29 @@ namespace InventoryAndSalesManagementSystem
 
             // Logout
             this.btnLogout.Click += BtnLogout_Click;
+        }
+
+        // Colours a KPI trend chip by its real direction so the styling can't contradict the data
+        // (the designer default is a fixed green "positive" chip; real trends can be flat or down).
+        private static void StyleTrend(Label label, string text)
+        {
+            label.Text = text;
+            if (text.StartsWith("↗"))
+            {
+                label.BackColor = Color.FromArgb(232, 245, 233);
+                label.ForeColor = Color.FromArgb(46, 125, 50);
+            }
+            else if (text.StartsWith("↘"))
+            {
+                label.BackColor = Color.FromArgb(253, 236, 234);
+                label.ForeColor = Color.FromArgb(198, 40, 40);
+            }
+            else
+            {
+                // Neutral / no-prior-data messages get a quiet grey chip.
+                label.BackColor = Color.FromArgb(238, 238, 238);
+                label.ForeColor = Color.FromArgb(90, 90, 90);
+            }
         }
 
         private void InitializeListViews()

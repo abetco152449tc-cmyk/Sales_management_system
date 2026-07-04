@@ -17,6 +17,8 @@ namespace InventoryAndSalesManagementSystem
         {
             this.dgvCategories = new DataGridView();
             this.pnlTop = new Panel();
+            this.lblCategoryName = new Label();
+            this.lblDescription = new Label();
             this.txtCategoryName = new TextBox();
             this.txtDescription = new TextBox();
             this.chkActive = new CheckBox();
@@ -31,6 +33,11 @@ namespace InventoryAndSalesManagementSystem
             this.dgvCategories.AllowUserToDeleteRows = false;
             this.dgvCategories.ReadOnly = true;
             this.dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            // Clean look: white empty area (not the default control-grey) and no row-header gutter.
+            this.dgvCategories.BackgroundColor = Color.White;
+            this.dgvCategories.BorderStyle = BorderStyle.None;
+            this.dgvCategories.RowHeadersVisible = false;
+            this.dgvCategories.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             // Fill the grid width instead of leaving ~300px of empty space to the right of four
             // default-width columns; let the Description column absorb the slack.
             this.dgvCategories.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -42,41 +49,77 @@ namespace InventoryAndSalesManagementSystem
             this.dgvCategories.Columns["Status"].FillWeight = 60;
             this.dgvCategories.Columns["Description"].FillWeight = 200;
 
-            // Top panel
+            // Top panel (input toolbar)
             this.pnlTop.Dock = DockStyle.Top;
-            this.pnlTop.Height = 60;
+            this.pnlTop.Height = 96;
+            this.pnlTop.BackColor = Color.FromArgb(245, 245, 245);
+            this.pnlTop.Padding = new Padding(12, 8, 12, 8);
             this.pnlTop.Controls.Add(this.btnDelete);
             this.pnlTop.Controls.Add(this.btnEdit);
             this.pnlTop.Controls.Add(this.btnAdd);
             this.pnlTop.Controls.Add(this.chkActive);
             this.pnlTop.Controls.Add(this.txtDescription);
             this.pnlTop.Controls.Add(this.txtCategoryName);
+            this.pnlTop.Controls.Add(this.lblDescription);
+            this.pnlTop.Controls.Add(this.lblCategoryName);
 
-            this.txtCategoryName.Location = new Point(10, 8);
-            this.txtCategoryName.Size = new Size(200, 23);
-            this.txtCategoryName.PlaceholderText = "Category name";
-            this.txtDescription.Location = new Point(220, 8);
-            this.txtDescription.Size = new Size(260, 23);
-            this.txtDescription.PlaceholderText = "Description (optional)";
-            this.chkActive.Location = new Point(490, 9);
+            this.lblCategoryName.AutoSize = true;
+            this.lblCategoryName.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblCategoryName.Location = new Point(12, 10);
+            this.lblCategoryName.Text = "Category Name:";
+
+            this.lblDescription.AutoSize = true;
+            this.lblDescription.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblDescription.Location = new Point(224, 10);
+            this.lblDescription.Text = "Description:";
+
+            this.txtCategoryName.Location = new Point(14, 32);
+            this.txtCategoryName.Size = new Size(200, 27);
+            this.txtCategoryName.Font = new Font("Segoe UI", 10F);
+            this.txtCategoryName.PlaceholderText = "e.g. Antibiotics";
+            this.txtDescription.Location = new Point(226, 32);
+            this.txtDescription.Size = new Size(300, 27);
+            this.txtDescription.Font = new Font("Segoe UI", 10F);
+            this.txtDescription.PlaceholderText = "Optional";
+            this.chkActive.Location = new Point(540, 35);
+            this.chkActive.AutoSize = true;
             this.chkActive.Checked = true;
             this.chkActive.Text = "Active";
-            this.btnAdd.Location = new Point(10, 34);
-            this.btnAdd.Size = new Size(70, 24);
+
+            this.btnAdd.Location = new Point(14, 64);
+            this.btnAdd.Size = new Size(72, 28);
             this.btnAdd.Text = "Add";
-            this.btnEdit.Location = new Point(86, 34);
-            this.btnEdit.Size = new Size(70, 24);
+            this.btnAdd.FlatStyle = FlatStyle.Flat;
+            this.btnAdd.BackColor = Color.FromArgb(40, 167, 69);
+            this.btnAdd.ForeColor = Color.White;
+            this.btnAdd.UseVisualStyleBackColor = false;
+
+            this.btnEdit.Location = new Point(92, 64);
+            this.btnEdit.Size = new Size(72, 28);
             this.btnEdit.Text = "Edit";
-            this.btnDelete.Location = new Point(162, 34);
-            this.btnDelete.Size = new Size(70, 24);
+            this.btnEdit.FlatStyle = FlatStyle.Flat;
+            this.btnEdit.BackColor = Color.FromArgb(0, 120, 212);
+            this.btnEdit.ForeColor = Color.White;
+            this.btnEdit.UseVisualStyleBackColor = false;
+
+            this.btnDelete.Location = new Point(170, 64);
+            this.btnDelete.Size = new Size(72, 28);
             this.btnDelete.Text = "Delete";
+            this.btnDelete.FlatStyle = FlatStyle.Flat;
+            this.btnDelete.BackColor = Color.FromArgb(220, 53, 69);
+            this.btnDelete.ForeColor = Color.White;
+            this.btnDelete.UseVisualStyleBackColor = false;
 
             this.AutoScaleDimensions = new SizeF(8F, 20F);
             this.AutoScaleMode = AutoScaleMode.Font;
-            this.ClientSize = new Size(700, 450);
+            this.ClientSize = new Size(720, 460);
             this.Controls.Add(this.dgvCategories);
             this.Controls.Add(this.pnlTop);
             this.Name = "frmCategories";
+            // Small CRUD dialog: fixed size so it never opens into a huge empty maximized window.
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
             this.StartPosition = FormStartPosition.CenterParent;
             this.Text = "Categories";
 
@@ -86,6 +129,8 @@ namespace InventoryAndSalesManagementSystem
 
         private DataGridView dgvCategories;
         private Panel pnlTop;
+        private Label lblCategoryName;
+        private Label lblDescription;
         private TextBox txtCategoryName;
         private TextBox txtDescription;
         private CheckBox chkActive;

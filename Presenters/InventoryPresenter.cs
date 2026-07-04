@@ -23,6 +23,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
             _view.SearchRequested += OnSearchRequested;
             _view.AddProductClicked += OnAddProductClicked;
             _view.EditProductClicked += OnEditProductClicked;
+            _view.DuplicateProductClicked += OnDuplicateProductClicked;
             _view.DeleteProductClicked += OnDeleteProductClicked;
             _view.RefreshRequested += OnRefreshRequested;
         }
@@ -60,14 +61,56 @@ namespace InventoryAndSalesManagementSystem.Presenters
             await LoadDataAsync();
         }
 
-        private void OnAddProductClicked(object? sender, EventArgs e)
+        private async void OnAddProductClicked(object? sender, EventArgs e)
         {
-            MessageBox.Show("Add Product dialog coming next!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using var editor = new frmProductEditor(_inventoryService, _session);
+            editor.PrepareForAdd();
+            if (editor.ShowDialog() == DialogResult.OK)
+            {
+                await LoadDataAsync();
+                _view?.ShowMessage("Product saved successfully", MessageType.Success);
+            }
         }
 
-        private void OnEditProductClicked(object? sender, int productId)
+        private async void OnEditProductClicked(object? sender, int productId)
         {
-            MessageBox.Show($"Edit Product {productId} coming next!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            await OpenEditorForExistingAsync(productId, duplicate: false);
+        }
+
+        private async void OnDuplicateProductClicked(object? sender, int productId)
+        {
+            await OpenEditorForExistingAsync(productId, duplicate: true);
+        }
+
+        // Shared path for Edit and Duplicate: both need the full product record first, then open the
+        // editor in the matching mode and refresh the grid if anything was saved.
+        private async Task OpenEditorForExistingAsync(int productId, bool duplicate)
+        {
+            try
+            {
+                var product = await _inventoryService.GetProductByIdAsync(productId);
+                if (product == null)
+                {
+                    _view?.ShowMessage("That product could no longer be found. It may have been removed.", MessageType.Error);
+                    return;
+                }
+
+                using var editor = new frmProductEditor(_inventoryService, _session);
+                if (duplicate)
+                    editor.PrepareForDuplicate(product);
+                else
+                    editor.PrepareForEdit(product);
+
+                if (editor.ShowDialog() == DialogResult.OK)
+                {
+                    await LoadDataAsync();
+                    _view?.ShowMessage("Product saved successfully", MessageType.Success);
+                }
+            }
+            catch (Exception ex)
+            {
+                _view?.ShowMessage($"Error opening product: {ex.Message}", MessageType.Error);
+            }
         }
 
         private async void OnDeleteProductClicked(object? sender, int productId)

@@ -110,11 +110,7 @@ namespace InventoryAndSalesManagementSystem
             btnApplyFilters = new Button();
             btnClearFilters = new Button();
             pnlFooter = new Panel();
-            btnSave = new Button();
-            btnSaveAndNew = new Button();
-            btnReset = new Button();
             btnCancel = new Button();
-            btnDelete = new Button();
             btnDuplicate = new Button();
             pnlMessage = new Panel();
             picMessageIcon = new PictureBox();
@@ -494,10 +490,12 @@ namespace InventoryAndSalesManagementSystem
             pnlMainContent.Name = "pnlMainContent";
             pnlMainContent.Size = new Size(1120, 857);
             pnlMainContent.TabIndex = 3;
-            // 
+            //
             // pnlProductDetails
-            // 
-            pnlProductDetails.Controls.Add(tabProductDetails);
+            //
+            // Phase 7b: the six empty placeholder tabs (General/Pricing/Barcode/Batch/History/Bulk)
+            // rendered as one large blank box. They are no longer shown here; a populated read-only
+            // "Product Details" card is added to this panel in code (see BuildProductDetailCard).
             // Top (fixed height) rather than Fill so every panel in pnlMainContent contributes to the
             // AutoScroll extent; a Fill child would instead absorb slack and defeat scrolling.
             pnlProductDetails.Dock = DockStyle.Top;
@@ -930,7 +928,9 @@ namespace InventoryAndSalesManagementSystem
             pnlProductList.Location = new Point(0, 133);
             pnlProductList.Margin = new Padding(3, 4, 3, 4);
             pnlProductList.Name = "pnlProductList";
-            pnlProductList.Padding = new Padding(23, 27, 23, 27);
+            // Extra top padding so the "Products" heading sits clearly above the grid instead of
+            // overlapping the "Code" column header (the grid is Dock.Fill and starts at the padding edge).
+            pnlProductList.Padding = new Padding(23, 52, 23, 20);
             pnlProductList.Size = new Size(1120, 400);
             pnlProductList.TabIndex = 1;
             // 
@@ -1243,12 +1243,8 @@ namespace InventoryAndSalesManagementSystem
             // pnlFooter
             // 
             pnlFooter.BackColor = Color.FromArgb(245, 245, 245);
-            pnlFooter.Controls.Add(btnSave);
-            pnlFooter.Controls.Add(btnSaveAndNew);
-            pnlFooter.Controls.Add(btnReset);
-            pnlFooter.Controls.Add(btnCancel);
-            pnlFooter.Controls.Add(btnDelete);
             pnlFooter.Controls.Add(btnDuplicate);
+            pnlFooter.Controls.Add(btnCancel);
             pnlFooter.Dock = DockStyle.Bottom;
             pnlFooter.Location = new Point(0, 960);
             pnlFooter.Margin = new Padding(3, 4, 3, 4);
@@ -1256,90 +1252,35 @@ namespace InventoryAndSalesManagementSystem
             pnlFooter.Padding = new Padding(23, 27, 23, 27);
             pnlFooter.Size = new Size(1371, 80);
             pnlFooter.TabIndex = 4;
-            // 
-            // btnSave
-            // 
-            btnSave.BackColor = Color.FromArgb(40, 167, 69);
-            btnSave.FlatStyle = FlatStyle.Flat;
-            btnSave.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnSave.ForeColor = Color.White;
-            btnSave.Location = new Point(26, 20);
-            btnSave.Margin = new Padding(3, 4, 3, 4);
-            btnSave.Name = "btnSave";
-            btnSave.Size = new Size(169, 47);
-            btnSave.TabIndex = 0;
-            btnSave.Text = "💾 Save";
-            btnSave.UseVisualStyleBackColor = false;
-            // 
-            // btnSaveAndNew
-            // 
-            btnSaveAndNew.BackColor = Color.FromArgb(0, 120, 212);
-            btnSaveAndNew.FlatStyle = FlatStyle.Flat;
-            btnSaveAndNew.Font = new Font("Segoe UI", 10F);
-            btnSaveAndNew.ForeColor = Color.White;
-            btnSaveAndNew.Location = new Point(258, 20);
-            btnSaveAndNew.Margin = new Padding(3, 4, 3, 4);
-            btnSaveAndNew.Name = "btnSaveAndNew";
-            btnSaveAndNew.Size = new Size(168, 47);
-            btnSaveAndNew.TabIndex = 1;
-            btnSaveAndNew.Text = "💾 Save & New";
-            btnSaveAndNew.UseVisualStyleBackColor = false;
-            // 
-            // btnReset
-            // 
-            btnReset.BackColor = Color.FromArgb(108, 117, 125);
-            btnReset.FlatStyle = FlatStyle.Flat;
-            btnReset.Font = new Font("Segoe UI", 10F);
-            btnReset.ForeColor = Color.White;
-            btnReset.Location = new Point(492, 20);
-            btnReset.Margin = new Padding(3, 4, 3, 4);
-            btnReset.Name = "btnReset";
-            btnReset.Size = new Size(168, 47);
-            btnReset.TabIndex = 2;
-            btnReset.Text = "🔄 Reset";
-            btnReset.UseVisualStyleBackColor = false;
-            // 
+            //
+            // btnDuplicate
+            //
+            btnDuplicate.BackColor = Color.FromArgb(255, 193, 7);
+            btnDuplicate.FlatStyle = FlatStyle.Flat;
+            btnDuplicate.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnDuplicate.ForeColor = Color.White;
+            btnDuplicate.Location = new Point(26, 20);
+            btnDuplicate.Margin = new Padding(3, 4, 3, 4);
+            btnDuplicate.Name = "btnDuplicate";
+            btnDuplicate.Size = new Size(200, 47);
+            btnDuplicate.TabIndex = 0;
+            btnDuplicate.Text = "📋 Duplicate Selected";
+            btnDuplicate.UseVisualStyleBackColor = false;
+            //
             // btnCancel
-            // 
+            //
+            btnCancel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnCancel.BackColor = Color.FromArgb(108, 117, 125);
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.Font = new Font("Segoe UI", 10F);
             btnCancel.ForeColor = Color.White;
-            btnCancel.Location = new Point(725, 20);
+            btnCancel.Location = new Point(1215, 20);
             btnCancel.Margin = new Padding(3, 4, 3, 4);
             btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(164, 47);
-            btnCancel.TabIndex = 3;
-            btnCancel.Text = "❌ Cancel";
+            btnCancel.Size = new Size(130, 47);
+            btnCancel.TabIndex = 1;
+            btnCancel.Text = "✖ Close";
             btnCancel.UseVisualStyleBackColor = false;
-            // 
-            // btnDelete
-            // 
-            btnDelete.BackColor = Color.FromArgb(220, 53, 69);
-            btnDelete.FlatStyle = FlatStyle.Flat;
-            btnDelete.Font = new Font("Segoe UI", 10F);
-            btnDelete.ForeColor = Color.White;
-            btnDelete.Location = new Point(962, 20);
-            btnDelete.Margin = new Padding(3, 4, 3, 4);
-            btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(163, 47);
-            btnDelete.TabIndex = 4;
-            btnDelete.Text = "🗑️ Delete";
-            btnDelete.UseVisualStyleBackColor = false;
-            // 
-            // btnDuplicate
-            // 
-            btnDuplicate.BackColor = Color.FromArgb(255, 193, 7);
-            btnDuplicate.FlatStyle = FlatStyle.Flat;
-            btnDuplicate.Font = new Font("Segoe UI", 10F);
-            btnDuplicate.ForeColor = Color.White;
-            btnDuplicate.Location = new Point(1191, 20);
-            btnDuplicate.Margin = new Padding(3, 4, 3, 4);
-            btnDuplicate.Name = "btnDuplicate";
-            btnDuplicate.Size = new Size(153, 47);
-            btnDuplicate.TabIndex = 5;
-            btnDuplicate.Text = "📋 Duplicate";
-            btnDuplicate.UseVisualStyleBackColor = false;
             // 
             // pnlMessage
             // 
@@ -1510,11 +1451,7 @@ namespace InventoryAndSalesManagementSystem
         private System.Windows.Forms.TabPage tabHistory;
         private System.Windows.Forms.TabPage tabBulkOps;
         private System.Windows.Forms.Panel pnlFooter;
-        private System.Windows.Forms.Button btnSave;
-        private System.Windows.Forms.Button btnSaveAndNew;
-        private System.Windows.Forms.Button btnReset;
         private System.Windows.Forms.Button btnCancel;
-        private System.Windows.Forms.Button btnDelete;
         private System.Windows.Forms.Button btnDuplicate;
         private System.Windows.Forms.Panel pnlMessage;
         private System.Windows.Forms.PictureBox picMessageIcon;

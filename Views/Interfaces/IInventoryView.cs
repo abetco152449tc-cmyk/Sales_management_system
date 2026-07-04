@@ -14,6 +14,7 @@ namespace InventoryAndSalesManagementSystem.Views.Interfaces
         event EventHandler? SearchRequested;
         event EventHandler? AddProductClicked;
         event EventHandler<int>? EditProductClicked;
+        event EventHandler<int>? DuplicateProductClicked;
         event EventHandler<int>? DeleteProductClicked;
         event EventHandler? RefreshRequested;
     }

@@ -966,7 +966,9 @@ namespace InventoryAndSalesManagementSystem
             this.pnlKPIRow1.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlKPIRow1.Location = new System.Drawing.Point(32, 82);
             this.pnlKPIRow1.Name = "pnlKPIRow1";
-            this.pnlKPIRow1.Size = new System.Drawing.Size(1116, 160);
+            // Phase 7b: trimmed 10px of dead slack under the cards (they are 140px tall) to tighten
+            // the gap between the KPI rows and the alerts/activity section below.
+            this.pnlKPIRow1.Size = new System.Drawing.Size(1116, 150);
             this.pnlKPIRow1.TabIndex = 1;
 
             // 
@@ -1169,7 +1171,7 @@ namespace InventoryAndSalesManagementSystem
             this.pnlKPIRow2.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlKPIRow2.Location = new System.Drawing.Point(32, 242);
             this.pnlKPIRow2.Name = "pnlKPIRow2";
-            this.pnlKPIRow2.Size = new System.Drawing.Size(1116, 160);
+            this.pnlKPIRow2.Size = new System.Drawing.Size(1116, 150);
             this.pnlKPIRow2.TabIndex = 2;
 
             // 

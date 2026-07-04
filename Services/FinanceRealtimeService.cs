@@ -59,19 +59,48 @@ namespace InventoryAndSalesManagementSystem.Services
                     SELECT COUNT(*) FROM Users WHERE IsActive = 1");
 
                 var lowStockCount = await connection.QueryFirstAsync<int>(@"
-                    SELECT COUNT(*) 
-                    FROM Products 
-                    WHERE CurrentStock <= ReorderLevel 
+                    SELECT COUNT(*)
+                    FROM Products
+                    WHERE CurrentStock <= ReorderLevel
                         AND IsActive = 1");
+
+                // Real figures for the day-over-day trend labels (these replace the former
+                // hardcoded "+15% vs Yesterday" / "+8.2% vs Last Month" fakes).
+                var yesterdaySales = await connection.QueryFirstAsync<decimal>(@"
+                    SELECT ISNULL(SUM(TotalAmount), 0)
+                    FROM Sales
+                    WHERE Status = 'Completed'
+                        AND CAST(SaleDate AS DATE) = CAST(DATEADD(DAY, -1, GETDATE()) AS DATE)");
+
+                var yesterdayProfit = await connection.QueryFirstAsync<decimal>(@"
+                    SELECT
+                        (SELECT ISNULL(SUM(TotalAmount), 0) FROM Sales
+                         WHERE Status = 'Completed'
+                             AND CAST(SaleDate AS DATE) = CAST(DATEADD(DAY, -1, GETDATE()) AS DATE))
+                      - (SELECT ISNULL(SUM(Amount), 0) FROM Expenses
+                         WHERE ExpenseDate = CAST(DATEADD(DAY, -1, GETDATE()) AS DATE))");
+
+                // Real count of held (suspended) sales, replacing the hardcoded "2 pending completion".
+                var suspendedCount = await connection.QueryFirstAsync<int>(@"
+                    SELECT COUNT(*) FROM Sales WHERE Status = 'Suspended'");
+
+                decimal todaysSales = salesData?.TotalSales ?? 0m;
+                decimal todaysProfit = profitData?.NetProfit ?? 0m;
 
                 _cachedKpiData = new KpiData
                 {
-                    TodaysSales = salesData?.TotalSales ?? 0,
-                    SalesTrend = "↗ +15% vs Yesterday", // TODO: Calculate actual trend
-                    NetProfit = profitData?.NetProfit ?? 0,
-                    ProfitTrend = "↗ +8.2% vs Last Month",
+                    TodaysSales = todaysSales,
+                    SalesTrend = FormatDayTrend(todaysSales, yesterdaySales, "sales"),
+                    NetProfit = todaysProfit,
+                    // Profit is only a meaningful comparison once the day has sales; before then
+                    // it is just the day's expenses, so report that honestly instead of a big swing.
+                    ProfitTrend = todaysSales > 0m
+                        ? FormatDayTrend(todaysProfit, yesterdayProfit, "profit")
+                        : "No profit yet today",
                     TransactionsToday = KpiMapping.ToTransactionCount((object?)salesData?.TransactionCount),
-                    TransactionsSubtitle = "2 pending completion",
+                    TransactionsSubtitle = suspendedCount > 0
+                        ? $"{suspendedCount} suspended (held)"
+                        : "All transactions completed",
                     BestSellerProduct = bestSeller?.ProductName ?? "No sales today",
                     BestSellerSubtitle = bestSeller != null ? $"{bestSeller.TotalSold} units sold today" : "",
                     ActiveUsers = $"{activeUsers} / 10",
@@ -185,6 +214,24 @@ namespace InventoryAndSalesManagementSystem.Services
                 Log.Error(ex, "Failed to load recent activity; returning an empty list.");
                 return new List<ActivityItem>();
             }
+        }
+
+        // Builds an honest day-over-day trend string from real figures. Avoids emitting a
+        // misleading percentage when today has no activity yet (a partial day) or when there
+        // is no prior-day figure to compare against.
+        private static string FormatDayTrend(decimal today, decimal yesterday, string metric)
+        {
+            if (today == 0m && yesterday == 0m)
+                return $"No {metric} yet";
+            if (today == 0m)
+                return $"No {metric} yet today";
+            if (yesterday == 0m)
+                return $"↗ New {metric} today";
+
+            decimal pct = (today - yesterday) / Math.Abs(yesterday) * 100m;
+            string arrow = pct > 0 ? "↗" : pct < 0 ? "↘" : "▬";
+            string sign = pct > 0 ? "+" : string.Empty;
+            return $"{arrow} {sign}{pct:0.0}% vs yesterday";
         }
 
         private string GetTimeAgo(DateTime timestamp)

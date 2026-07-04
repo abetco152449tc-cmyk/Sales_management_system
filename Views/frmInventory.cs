@@ -10,6 +10,17 @@ namespace InventoryAndSalesManagementSystem
     {
         private readonly IInventoryPresenter _presenter;
 
+        // Cache of the products currently shown in the grid, so selecting a row can populate the
+        // read-only detail card without another DB round-trip.
+        private List<Product> _currentProducts = new();
+
+        // Read-only "Product Details" card (replaces the old empty six-tab placeholder panel).
+        private Label _lblDetailHint = null!;
+        private Panel _detailValuesPanel = null!;
+        private Label _dvCode = null!, _dvName = null!, _dvCategory = null!, _dvSupplier = null!;
+        private Label _dvSelling = null!, _dvCost = null!, _dvMargin = null!, _dvStatus = null!;
+        private Label _dvStock = null!, _dvReorder = null!, _dvUnit = null!, _dvBarcode = null!;
+
         public frmInventory(IInventoryPresenter presenter)
         {
             InitializeComponent();
@@ -24,6 +35,7 @@ namespace InventoryAndSalesManagementSystem
         public event EventHandler? SearchRequested;
         public event EventHandler? AddProductClicked;
         public event EventHandler<int>? EditProductClicked;
+        public event EventHandler<int>? DuplicateProductClicked;
         public event EventHandler<int>? DeleteProductClicked;
         public event EventHandler? RefreshRequested;
 
@@ -35,6 +47,7 @@ namespace InventoryAndSalesManagementSystem
                 return;
             }
 
+            _currentProducts = products;
             dgvProducts.Rows.Clear();
 
             foreach (var product in products)
@@ -192,6 +205,7 @@ namespace InventoryAndSalesManagementSystem
 
             WireUpEventHandlers();
             InitializeDataGridView();
+            BuildProductDetailCard();
             DisableUnimplementedControls();
 
             // Trigger form loaded event
@@ -214,11 +228,10 @@ namespace InventoryAndSalesManagementSystem
             btnNextPage.Enabled = false;
             numPageSize.Enabled = false;
 
-            // Product-editor footer buttons belong to the Phase 7 editor
-            btnSave.Enabled = false;
-            btnSaveAndNew.Enabled = false;
-            btnReset.Enabled = false;
-            btnDelete.Enabled = false;
+            // btnDuplicate opens the editor in Duplicate mode; it starts disabled and is enabled
+            // only when a product row is selected (see DgvProducts_SelectionChanged). The old
+            // Save/Save&New/Reset/Delete footer buttons (an inline editor that was never built) have
+            // been removed entirely, so the footer now shows only working actions.
             btnDuplicate.Enabled = false;
         }
 
@@ -263,12 +276,9 @@ namespace InventoryAndSalesManagementSystem
             btnNextPage.Click += BtnNextPage_Click;
             numPageSize.ValueChanged += NumPageSize_ValueChanged;
 
-            // Footer action events
-            btnSave.Click += BtnSave_Click;
-            btnSaveAndNew.Click += BtnSaveAndNew_Click;
-            btnReset.Click += BtnReset_Click;
+            // Footer action events (the footer was streamlined to just Duplicate + Close; the old
+            // Save/Save&New/Reset/Delete belonged to a never-built inline editor and were removed).
             btnCancel.Click += BtnCancel_Click;
-            btnDelete.Click += BtnDelete_Click;
             btnDuplicate.Click += BtnDuplicate_Click;
 
             // DataGridView events
@@ -289,13 +299,21 @@ namespace InventoryAndSalesManagementSystem
             dgvProducts.Columns.Add("SellingPrice", "Price");
             dgvProducts.Columns.Add("Status", "Status");
 
-            // Set column widths
-            dgvProducts.Columns[0].Width = 100;
-            dgvProducts.Columns[1].Width = 200;
-            dgvProducts.Columns[2].Width = 150;
-            dgvProducts.Columns[3].Width = 80;
-            dgvProducts.Columns[4].Width = 100;
-            dgvProducts.Columns[5].Width = 80;
+            // Fill the full grid width. The old fixed pixel widths (610px total) left ~40% of the
+            // grid as empty white space on the right; Fill mode distributes the width by weight and
+            // adapts as the window resizes.
+            dgvProducts.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvProducts.Columns["ProductCode"].FillWeight = 90;
+            dgvProducts.Columns["ProductName"].FillWeight = 210;
+            dgvProducts.Columns["Category"].FillWeight = 130;
+            dgvProducts.Columns["CurrentStock"].FillWeight = 65;
+            dgvProducts.Columns["SellingPrice"].FillWeight = 80;
+            dgvProducts.Columns["Status"].FillWeight = 70;
+
+            // Numeric columns read better right-aligned.
+            dgvProducts.Columns["CurrentStock"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvProducts.Columns["SellingPrice"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvProducts.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 
             dgvProducts.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvProducts.MultiSelect = false;
@@ -394,34 +412,25 @@ namespace InventoryAndSalesManagementSystem
             MessageBox.Show("Page size change functionality coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void BtnSave_Click(object? sender, EventArgs e)
-        {
-            MessageBox.Show("Save functionality coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void BtnSaveAndNew_Click(object? sender, EventArgs e)
-        {
-            MessageBox.Show("Save and New functionality coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void BtnReset_Click(object? sender, EventArgs e)
-        {
-            MessageBox.Show("Reset functionality coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
         private void BtnCancel_Click(object? sender, EventArgs e)
         {
             this.Close();
         }
 
-        private void BtnDelete_Click(object? sender, EventArgs e)
-        {
-            MessageBox.Show("Delete functionality coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
         private void BtnDuplicate_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Duplicate functionality coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (dgvProducts.SelectedRows.Count > 0)
+            {
+                var productId = (int)(dgvProducts.SelectedRows[0].Tag ?? 0);
+                if (productId > 0)
+                {
+                    DuplicateProductClicked?.Invoke(this, productId);
+                }
+            }
+            else
+            {
+                ShowMessage("Please select a product to duplicate", MessageType.Info);
+            }
         }
 
         private void MenuViewFullScreen_Click(object? sender, EventArgs e)
@@ -552,6 +561,12 @@ namespace InventoryAndSalesManagementSystem
             bool hasSelection = dgvProducts.SelectedRows.Count > 0;
             btnEditProduct.Enabled = hasSelection;
             btnDeleteProduct.Enabled = hasSelection;
+            btnDuplicate.Enabled = hasSelection;
+
+            Product? selected = null;
+            if (hasSelection && dgvProducts.SelectedRows[0].Tag is int productId)
+                selected = _currentProducts.FirstOrDefault(p => p.ProductID == productId);
+            UpdateProductDetailCard(selected);
         }
 
         private void DgvProducts_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
@@ -578,6 +593,125 @@ namespace InventoryAndSalesManagementSystem
         private void HideMessage()
         {
             pnlMessage.Visible = false;
+        }
+
+        // Builds the read-only "Product Details" card shown in pnlProductDetails. This replaces the
+        // former six empty placeholder tabs (General/Pricing/Barcode/Batch/History/Bulk) that
+        // rendered as one large blank box — the single worst visual on this screen.
+        private void BuildProductDetailCard()
+        {
+            var card = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            var header = new Label
+            {
+                Text = "📋 Product Details",
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(0, 120, 212),
+                AutoSize = true,
+                Location = new Point(16, 10)
+            };
+
+            _lblDetailHint = new Label
+            {
+                Text = "Select a product above to view its full details.",
+                Font = new Font("Segoe UI", 10F, FontStyle.Italic),
+                ForeColor = Color.FromArgb(108, 117, 125),
+                AutoSize = true,
+                Location = new Point(20, 48)
+            };
+
+            _detailValuesPanel = new Panel
+            {
+                Location = new Point(16, 44),
+                Size = new Size(1080, 140),
+                Visible = false
+            };
+
+            // Three columns of "Caption: value" pairs.
+            const int col1L = 0, col1V = 120;
+            const int col2L = 380, col2V = 500;
+            const int col3L = 760, col3V = 880;
+            int[] rowY = { 0, 30, 60, 90 };
+
+            _dvCode     = AddDetailRow("Code:",          col1L, col1V, rowY[0]);
+            _dvName     = AddDetailRow("Name:",          col1L, col1V, rowY[1]);
+            _dvCategory = AddDetailRow("Category:",      col1L, col1V, rowY[2]);
+            _dvSupplier = AddDetailRow("Supplier:",      col1L, col1V, rowY[3]);
+
+            _dvSelling  = AddDetailRow("Selling Price:", col2L, col2V, rowY[0]);
+            _dvCost     = AddDetailRow("Cost Price:",    col2L, col2V, rowY[1]);
+            _dvMargin   = AddDetailRow("Gross Margin:",  col2L, col2V, rowY[2]);
+            _dvStatus   = AddDetailRow("Status:",        col2L, col2V, rowY[3]);
+
+            _dvStock    = AddDetailRow("Current Stock:", col3L, col3V, rowY[0]);
+            _dvReorder  = AddDetailRow("Reorder Level:", col3L, col3V, rowY[1]);
+            _dvUnit     = AddDetailRow("Unit:",          col3L, col3V, rowY[2]);
+            _dvBarcode  = AddDetailRow("Barcode:",       col3L, col3V, rowY[3]);
+
+            card.Controls.Add(_detailValuesPanel);
+            card.Controls.Add(_lblDetailHint);
+            card.Controls.Add(header);
+            pnlProductDetails.Controls.Add(card);
+        }
+
+        private Label AddDetailRow(string caption, int labelX, int valueX, int y)
+        {
+            var lbl = new Label
+            {
+                Text = caption,
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(90, 90, 90),
+                AutoSize = true,
+                Location = new Point(labelX, y + 2)
+            };
+            var val = new Label
+            {
+                Text = "—",
+                Font = new Font("Segoe UI", 9.5F),
+                ForeColor = Color.FromArgb(30, 30, 30),
+                AutoSize = true,
+                MaximumSize = new Size(250, 0),
+                Location = new Point(valueX, y + 2)
+            };
+            _detailValuesPanel.Controls.Add(lbl);
+            _detailValuesPanel.Controls.Add(val);
+            return val;
+        }
+
+        private void UpdateProductDetailCard(Product? p)
+        {
+            if (p == null)
+            {
+                _detailValuesPanel.Visible = false;
+                _lblDetailHint.Visible = true;
+                return;
+            }
+
+            _lblDetailHint.Visible = false;
+            _detailValuesPanel.Visible = true;
+
+            _dvCode.Text = p.ProductCode;
+            _dvName.Text = p.ProductName;
+            _dvCategory.Text = string.IsNullOrWhiteSpace(p.CategoryName) ? "—" : p.CategoryName;
+            _dvSupplier.Text = string.IsNullOrWhiteSpace(p.SupplierName) ? "(none)" : p.SupplierName;
+            _dvSelling.Text = CurrencyFormatter.Format(p.SellingPrice);
+            _dvCost.Text = CurrencyFormatter.Format(p.CostPrice);
+            _dvMargin.Text = $"{p.GrossMargin:0.0}%";
+            _dvStatus.Text = p.IsActive ? "Active" : "Inactive";
+            _dvStock.Text = $"{p.CurrentStock}  ({p.StockStatus})";
+            _dvReorder.Text = p.ReorderLevel.ToString();
+            _dvUnit.Text = string.IsNullOrWhiteSpace(p.UnitOfMeasure) ? "—" : p.UnitOfMeasure;
+            _dvBarcode.Text = string.IsNullOrWhiteSpace(p.Barcode) ? "—" : p.Barcode;
+
+            // Colour the stock figure by health so the card reads at a glance.
+            _dvStock.ForeColor = p.CurrentStock <= 0 ? Color.FromArgb(220, 53, 69)
+                : p.CurrentStock <= p.ReorderLevel ? Color.FromArgb(255, 140, 0)
+                : Color.FromArgb(30, 30, 30);
         }
 
         #endregion
