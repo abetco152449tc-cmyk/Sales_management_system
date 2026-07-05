@@ -369,3 +369,6 @@ Logs/
 *.bak
 # Stale build log artifact (must not be committed)
 build_output.txt
+# Co-authored thesis chapters are held privately (see docs/thesis/README.md).
+# The research context is summarized/cited in README.md instead.
+docs/thesis/*.docx

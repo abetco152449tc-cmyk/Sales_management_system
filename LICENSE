@@ -1,0 +1,48 @@
+Copyright © 2025 Albert Owusu and Samuel Opoku Kontoh. All rights reserved.
+
+Inventory and Sales Management System
+Kwame Nkrumah University of Science and Technology (KNUST)
+Diploma in Information Technology — Final-Year Project
+Supervisor: Prof. Frimpong Twum
+
+===============================================================================
+ALL RIGHTS RESERVED — EVALUATION ONLY
+===============================================================================
+
+This software, its source code, database scripts, documentation, and the
+accompanying academic materials (collectively, the "Work") are the intellectual
+property of Albert Owusu and Samuel Opoku Kontoh (the "Authors").
+
+The Work is published publicly for the sole purposes of academic assessment,
+portfolio demonstration, and evaluation by prospective employers, academic
+examiners, and other reviewers.
+
+Permission is granted to any person to VIEW and READ the Work, and to CLONE or
+DOWNLOAD it solely for the purpose of personal, non-commercial evaluation of the
+Authors' work.
+
+Except as expressly stated above, NO rights are granted. In particular, without
+the prior written permission of the Authors you may NOT:
+
+  1. Use the Work, in whole or in part, for any commercial purpose.
+  2. Copy, reproduce, redistribute, sublicense, sell, or host the Work.
+  3. Modify, adapt, translate, or create derivative works based on the Work.
+  4. Deploy or operate the Work, or any part of it, in a production or
+     revenue-generating environment.
+  5. Remove or alter any copyright, authorship, or attribution notices.
+  6. Represent the Work, or any part of it, as your own.
+
+The academic research and written materials in `docs/` (including any thesis
+chapters and the project proposal) are the co-authored scholarly work of the
+Authors and are protected accordingly; they may not be reproduced, quoted at
+length, or submitted as another party's work.
+
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE
+FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE WORK OR THE
+USE OR OTHER DEALINGS IN THE WORK.
+
+For any use beyond personal, non-commercial evaluation, contact the Authors to
+request written permission.
