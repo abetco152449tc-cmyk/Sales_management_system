@@ -96,6 +96,8 @@ namespace InventoryAndSalesManagementSystem
             services.AddSingleton<IInventoryService, InventoryService>();
             services.AddSingleton<IPOSService, POSService>();
             services.AddSingleton<IBulkOperationsService, BulkOperationsService>();
+            services.AddSingleton<IExpenseService, ExpenseService>();
+            services.AddSingleton<ISettingsService, SettingsService>();
 
             // Register Presenters
             services.AddTransient<ILoginPresenter, LoginPresenter>();
@@ -110,6 +112,10 @@ namespace InventoryAndSalesManagementSystem
             services.AddTransient<frmPOS>();
             services.AddTransient<frmSuppliers>();
             services.AddTransient<frmCategories>();
+            services.AddTransient<frmExpenses>();
+            services.AddTransient<frmUsers>();
+            services.AddTransient<frmReports>();
+            services.AddTransient<frmSettings>();
         }
     }
 

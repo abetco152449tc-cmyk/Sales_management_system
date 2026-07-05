@@ -44,6 +44,28 @@ namespace InventoryAndSalesManagementSystem.Services
             }
         }
 
+        public async Task<List<User>> GetAllUsersAsync()
+        {
+            try
+            {
+                using var connection = CreateConnection();
+                // Read-only listing for the Users screen. Deliberately omits PasswordHash/Salt.
+                const string query = @"
+                    SELECT UserID, Username, FullName, Role, Email, Phone,
+                           IsActive, LastLoginDate, CreatedDate
+                    FROM Users
+                    ORDER BY Role, FullName";
+
+                var users = await connection.QueryAsync<User>(query);
+                return users.ToList();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in GetAllUsersAsync: {ex.Message}");
+                return new List<User>();
+            }
+        }
+
         public async Task<bool> UpdateLastLoginAsync(int userId)
         {
             try

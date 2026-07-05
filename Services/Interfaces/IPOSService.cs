@@ -18,6 +18,9 @@ namespace InventoryAndSalesManagementSystem.Services.Interfaces
         Task<bool> SubmitRefundRequestAsync(Transaction refundRequest);
         Task<Transaction?> GetSaleByIdAsync(int saleId);
         Task<Transaction?> GetSaleByCodeAsync(string transactionCode);
+        // Sales report / completed-sale history (Phase 9): header rows for sales in a half-open
+        // [start, end) date window, optionally filtered by status (default: Completed).
+        Task<List<SaleSummary>> GetSalesAsync(DateTime startInclusive, DateTime endExclusive, string? status = "Completed");
         Task<List<Product>> SearchProductsAdvancedAsync(string searchTerm, string searchMode, int? categoryId, int? supplierId, bool? inStockOnly);
     }
 }

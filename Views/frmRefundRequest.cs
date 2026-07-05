@@ -75,9 +75,13 @@ namespace InventoryAndSalesManagementSystem
 
         private void BtnSearchByReceipt_Click(object? sender, EventArgs e)
         {
-            // TODO: Implement receipt barcode scanning
-            MessageBox.Show("Receipt scanning feature coming soon!", "Information", 
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // Receipt *barcode scanning* needs scanner hardware and is out of scope (see ROADMAP
+            // future scope). Rather than a bare "coming soon", be honest and point at the working
+            // alternative — looking the sale up by its transaction code, which is fully implemented.
+            MessageBox.Show(
+                "Receipt barcode scanning needs scanner hardware and isn't available in this version.\n\n" +
+                "You can still find the sale by typing its transaction code above and clicking Search.",
+                "Not Available", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void DgvTransactionItems_CellValueChanged(object? sender, DataGridViewCellEventArgs e)

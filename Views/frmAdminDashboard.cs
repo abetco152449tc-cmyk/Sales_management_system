@@ -312,13 +312,15 @@ namespace InventoryAndSalesManagementSystem
             this.btnViewAllActivity.Click += BtnViewAllActivity_Click;
             this.btnClearActivity.Click += BtnClearActivity_Click;
 
-            // Quick Action Events (Phase 6: View Sales/Inventory open the real screens; the rest honestly report they aren't built yet)
+            // Quick Action Events. Phase 9: every tile now routes to a real screen — the remaining
+            // ShowComingSoon calls on these were replaced when Expenses/Users/Reports were built, and
+            // "Add Product" opens the Inventory screen (where the Phase 7 product editor lives).
             this.btnActionViewSales.Click += BtnSidebarSales_Click;
-            this.btnActionAddProduct.Click += (s, e) => ShowComingSoon("Add Product");
+            this.btnActionAddProduct.Click += (s, e) => BtnSidebarInventory_Click(s, e);
             this.btnActionViewInventory.Click += (s, e) => BtnSidebarInventory_Click(s, e);
-            this.btnActionGenerateReport.Click += (s, e) => ShowComingSoon("Reports");
-            this.btnActionManageExpenses.Click += (s, e) => ShowComingSoon("Expenses");
-            this.btnActionManageUsers.Click += (s, e) => ShowComingSoon("User Management");
+            this.btnActionGenerateReport.Click += (s, e) => BtnSidebarReports_Click(s, e);
+            this.btnActionManageExpenses.Click += (s, e) => BtnSidebarExpenses_Click(s, e);
+            this.btnActionManageUsers.Click += (s, e) => BtnSidebarUsers_Click(s, e);
 
             // Logout
             this.btnLogout.Click += BtnLogout_Click;
@@ -419,22 +421,46 @@ namespace InventoryAndSalesManagementSystem
 
         private void BtnSidebarExpenses_Click(object? sender, EventArgs e)
         {
-            ShowComingSoon("Expenses");
+            // Phase 9: Expenses is now a real, light CRUD screen (was a coming-soon stub).
+            OpenModule<frmExpenses>();
+            UpdateSidebarSelection(btnSidebarExpenses);
         }
 
         private void BtnSidebarUsers_Click(object? sender, EventArgs e)
         {
-            ShowComingSoon("User Management");
+            // Phase 9: read-only Users list (was a coming-soon stub).
+            OpenModule<frmUsers>();
+            UpdateSidebarSelection(btnSidebarUsers);
         }
 
         private void BtnSidebarReports_Click(object? sender, EventArgs e)
         {
-            ShowComingSoon("Reports");
+            // Phase 9: real Sales report + completed-sale history (was a coming-soon stub).
+            OpenModule<frmReports>();
+            UpdateSidebarSelection(btnSidebarReports);
         }
 
         private void BtnSidebarSettings_Click(object? sender, EventArgs e)
         {
-            ShowComingSoon("Settings");
+            // Phase 9: basic Settings / store profile (was a coming-soon stub).
+            OpenModule<frmSettings>();
+            UpdateSidebarSelection(btnSidebarSettings);
+        }
+
+        // Resolves a module form from the DI container and shows it modally. Central so every
+        // sidebar/quick-action entry point handles resolution failures the same way.
+        private void OpenModule<TForm>() where TForm : Form
+        {
+            try
+            {
+                if (Program.ServiceProvider?.GetService(typeof(TForm)) is TForm form)
+                    form.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Unable to open this screen: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void UpdateSidebarSelection(Button selectedButton)

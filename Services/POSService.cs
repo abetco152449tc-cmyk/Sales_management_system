@@ -422,6 +422,26 @@ namespace InventoryAndSalesManagementSystem.Services
             return sale;
         }
 
+        public async Task<List<SaleSummary>> GetSalesAsync(DateTime startInclusive, DateTime endExclusive, string? status = "Completed")
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var query = @"
+                SELECT s.SaleID, s.TransactionCode, s.SaleDate, u.FullName AS CashierName,
+                       s.TotalAmount, s.PaymentMethod, s.Status
+                FROM Sales s
+                LEFT JOIN Users u ON s.CashierID = u.UserID
+                WHERE s.SaleDate >= @Start AND s.SaleDate < @End";
+
+            if (!string.IsNullOrWhiteSpace(status))
+                query += " AND s.Status = @Status";
+
+            query += " ORDER BY s.SaleDate DESC";
+
+            var sales = await connection.QueryAsync<SaleSummary>(query,
+                new { Start = startInclusive, End = endExclusive, Status = status });
+            return sales.ToList();
+        }
+
         public async Task<Transaction?> GetSaleByCodeAsync(string transactionCode)
         {
             using var connection = new SqlConnection(_connectionString);

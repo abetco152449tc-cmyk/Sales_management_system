@@ -213,14 +213,14 @@ namespace InventoryAndSalesManagementSystem
         }
 
         // Phase 6 (honesty pass): gracefully disable the buttons that have no working
-        // implementation yet so they don't read as broken when clicked. These are wired to
-        // real features in later phases (product editor = Phase 7; export/print/pagination
-        // later). Left enabled: Search, Import, Refresh, Delete-selected, Cancel — all functional.
+        // implementation yet so they don't read as broken when clicked. Product editor was wired in
+        // Phase 7; Export was implemented in Phase 9 (CSV). Left disabled here are the genuinely
+        // unbuilt items (advanced search, barcode printing, pagination) — see ROADMAP future scope.
+        // Left enabled: Search, Import, Refresh, Delete-selected, Export, Cancel — all functional.
         private void DisableUnimplementedControls()
         {
             // Toolbar actions with no implementation
             btnAdvancedSearch.Enabled = false;
-            btnExport.Enabled = false;
             btnPrintBarcodes.Enabled = false;
 
             // Pagination is not implemented (the list shows a single page)
@@ -328,9 +328,12 @@ namespace InventoryAndSalesManagementSystem
             SearchRequested?.Invoke(this, EventArgs.Empty);
         }
 
+        // These controls stay disabled (see DisableUnimplementedControls) — advanced search, barcode
+        // printing and pagination are documented future scope. The handlers are kept honest (not the
+        // old bare "coming soon!" boxes) in case a control is ever re-enabled.
         private void BtnAdvancedSearch_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Advanced search dialog coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowComingSoon("Advanced Search");
         }
 
         private void BtnApplyFilters_Click(object? sender, EventArgs e)
@@ -387,29 +390,59 @@ namespace InventoryAndSalesManagementSystem
             }
         }
 
+        // Phase 9: real CSV export of the products currently shown in the grid (was a coming-soon
+        // stub). Exports exactly what the user sees, using the shared CsvExporter helper.
         private void BtnExport_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Export dialog coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            var dataRows = dgvProducts.Rows.Cast<DataGridViewRow>().Where(r => !r.IsNewRow).ToList();
+            if (dataRows.Count == 0)
+            {
+                ShowMessage("There are no products to export.", MessageType.Info);
+                return;
+            }
+
+            using var dialog = new SaveFileDialog
+            {
+                Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+                FileName = $"inventory-{DateTime.Now:yyyyMMdd-HHmmss}.csv"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                var headers = dgvProducts.Columns.Cast<DataGridViewColumn>().Select(c => c.HeaderText);
+                var rows = dataRows.Select(r =>
+                    r.Cells.Cast<DataGridViewCell>().Select(c => c.Value?.ToString() ?? string.Empty));
+
+                var csv = CsvExporter.BuildCsv(headers, rows);
+                File.WriteAllText(dialog.FileName, csv);
+
+                ShowMessage($"Exported {dataRows.Count} product(s) to {dialog.FileName}", MessageType.Success);
+            }
+            catch (Exception ex)
+            {
+                ShowMessage($"Error exporting to CSV: {ex.Message}", MessageType.Error);
+            }
         }
 
         private void BtnPrintBarcodes_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Print barcodes dialog coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowComingSoon("Barcode Printing");
         }
 
         private void BtnPrevPage_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Previous page functionality coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowComingSoon("Pagination");
         }
 
         private void BtnNextPage_Click(object? sender, EventArgs e)
         {
-            MessageBox.Show("Next page functionality coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowComingSoon("Pagination");
         }
 
         private void NumPageSize_ValueChanged(object? sender, EventArgs e)
         {
-            MessageBox.Show("Page size change functionality coming soon!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowComingSoon("Pagination");
         }
 
         private void BtnCancel_Click(object? sender, EventArgs e)
@@ -478,8 +511,9 @@ namespace InventoryAndSalesManagementSystem
             UpdateSidebarSelection(btnSidebarSuppliers);
         }
 
-        // Phase 6: these sidebar items open modules that aren't built yet. Report that honestly and do NOT
-        // highlight the sidebar button, which would imply you had navigated to a screen you can't actually see.
+        // Phase 6/9: Batch Management is genuine future scope (no batch/expiry tracking is built), so
+        // it stays an honest coming-soon and does NOT highlight the sidebar button — that would imply
+        // navigation to a screen that can't be shown. Reports and Settings became real in Phase 9.
         private void BtnSidebarBatches_Click(object? sender, EventArgs e)
         {
             ShowComingSoon("Batch Management");
@@ -487,12 +521,30 @@ namespace InventoryAndSalesManagementSystem
 
         private void BtnSidebarReports_Click(object? sender, EventArgs e)
         {
-            ShowComingSoon("Reports");
+            // Phase 9: opens the real Sales report / completed-sale history.
+            OpenModule<frmReports>();
+            UpdateSidebarSelection(btnSidebarReports);
         }
 
         private void BtnSidebarSettings_Click(object? sender, EventArgs e)
         {
-            ShowComingSoon("Settings");
+            // Phase 9: opens the real Settings / store-profile screen.
+            OpenModule<frmSettings>();
+            UpdateSidebarSelection(btnSidebarSettings);
+        }
+
+        // Resolves a module form from the DI container and shows it modally.
+        private void OpenModule<TForm>() where TForm : Form
+        {
+            try
+            {
+                if (Program.ServiceProvider?.GetService(typeof(TForm)) is TForm form)
+                    form.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                ShowMessage($"Unable to open this screen: {ex.Message}", MessageType.Error);
+            }
         }
 
         // Phase 6: honest, consistent message for actions whose backing module isn't built yet.

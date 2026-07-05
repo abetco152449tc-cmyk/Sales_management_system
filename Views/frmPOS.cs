@@ -48,8 +48,12 @@ namespace InventoryAndSalesManagementSystem
                 if (!RolePolicy.CanCreateProduct(session.Role))
                 {
                     btnQuickAdd.Enabled = false;
-                    _roleToolTip.SetToolTip(btnQuickAdd,
-                        "Adding products is restricted to administrators.");
+                    const string reason = "Adding products is restricted to administrators.";
+                    _roleToolTip.SetToolTip(btnQuickAdd, reason);
+                    // A disabled control never fires the mouse events SetToolTip relies on, so the
+                    // tip above would never actually appear on hover. Attach the fallback that shows
+                    // it manually by hit-testing on the parent. (Phase 9, Task 0.)
+                    DisabledControlTooltip.Attach(_roleToolTip, btnQuickAdd, reason);
                 }
             }
             catch

@@ -39,8 +39,12 @@ namespace InventoryAndSalesManagementSystem
             if (!RolePolicy.CanDeleteSuspendedSale(_session.Role))
             {
                 btnDelete.Enabled = false;
-                _roleToolTip.SetToolTip(btnDelete,
-                    "Deleting a suspended sale is restricted to administrators.");
+                const string reason = "Deleting a suspended sale is restricted to administrators.";
+                _roleToolTip.SetToolTip(btnDelete, reason);
+                // A disabled control never fires the mouse events SetToolTip relies on, so the tip
+                // above would never actually appear on hover. Attach the fallback that shows it
+                // manually by hit-testing on the parent. (Phase 9, Task 0.)
+                DisabledControlTooltip.Attach(_roleToolTip, btnDelete, reason);
             }
         }
 

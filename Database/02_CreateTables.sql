@@ -195,6 +195,18 @@ CREATE TABLE BackupHistory (
 GO
 
 -- =============================================
+-- Table: AppSettings (System Settings module - Phase 9)
+-- =============================================
+-- Small key/value store for editable application settings (e.g. the store profile shown on the
+-- Settings screen). SettingsService also creates this table on demand, so databases created before
+-- Phase 9 keep working without a manual migration; it is declared here for fresh installs.
+CREATE TABLE AppSettings (
+    SettingKey   NVARCHAR(100) PRIMARY KEY,
+    SettingValue NVARCHAR(500) NULL
+);
+GO
+
+-- =============================================
 -- Reporting Views for Finance Realtime Service
 -- =============================================
 -- NOTE: These were originally declared as INDEXED (materialised) views. An
