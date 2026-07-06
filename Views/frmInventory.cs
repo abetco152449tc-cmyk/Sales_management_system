@@ -215,7 +215,7 @@ namespace InventoryAndSalesManagementSystem
         // Phase 6 (honesty pass): gracefully disable the buttons that have no working
         // implementation yet so they don't read as broken when clicked. Product editor was wired in
         // Phase 7; Export was implemented in Phase 9 (CSV). Left disabled here are the genuinely
-        // unbuilt items (advanced search, barcode printing, pagination) — see ROADMAP future scope.
+        // unbuilt items (advanced search, barcode printing, pagination) — documented future scope.
         // Left enabled: Search, Import, Refresh, Delete-selected, Export, Cancel — all functional.
         private void DisableUnimplementedControls()
         {

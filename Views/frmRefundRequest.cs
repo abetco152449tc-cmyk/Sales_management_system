@@ -75,7 +75,7 @@ namespace InventoryAndSalesManagementSystem
 
         private void BtnSearchByReceipt_Click(object? sender, EventArgs e)
         {
-            // Receipt *barcode scanning* needs scanner hardware and is out of scope (see ROADMAP
+            // Receipt *barcode scanning* needs scanner hardware and is out of scope (documented
             // future scope). Rather than a bare "coming soon", be honest and point at the working
             // alternative — looking the sale up by its transaction code, which is fully implemented.
             MessageBox.Show(

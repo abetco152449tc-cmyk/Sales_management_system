@@ -166,5 +166,4 @@ fix, and the checkout connection guard). The tests do **not** require a database
 
 ---
 
-*For architecture and the data model, see [`ARCHITECTURE.md`](ARCHITECTURE.md). For the full project
-history, see [`ROADMAP.md`](ROADMAP.md).*
+*For architecture and the data model, see [`ARCHITECTURE.md`](ARCHITECTURE.md).*

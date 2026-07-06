@@ -27,11 +27,11 @@ GO
 -- therefore FAILED on a clean instance and aborted setup. For this offline
 -- academic prototype no data at rest is sensitive beyond passwords, which are
 -- already BCrypt-hashed in the Users table, so TDE is intentionally omitted.
--- Encryption-at-rest is documented as future scope in docs/ROADMAP.md.
+-- Encryption-at-rest is treated as future scope for this offline academic prototype.
 --
 -- NOTE (reporting database): appsettings previously referenced a separate
 -- "PharmacyInventoryDB_Reporting" database intended for an ETL / reporting
--- pipeline. That pipeline is designed but NOT implemented (see docs/ROADMAP.md),
+-- pipeline. That pipeline is designed but NOT implemented,
 -- so no reporting database is created here and the dangling ReportingConnection
 -- string has been removed from appsettings.json. This is future scope.
 -- ---------------------------------------------------------------------------

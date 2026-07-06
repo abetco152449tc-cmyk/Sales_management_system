@@ -146,8 +146,7 @@ surfaced:
 | **Advanced product search, pagination, batch/expiry management** | Designed, not implemented | Honest "coming soon" messages; the grid loads in full at prototype scale. |
 | **Excel / PDF report export** | Partial | **CSV export is delivered**; Excel/PDF fall back to CSV honestly. |
 
-A fuller, phase-by-phase account lives in [`docs/ROADMAP.md`](docs/ROADMAP.md); the
-implemented-vs-designed matrix is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+The full implemented-vs-designed matrix is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Tech stack
 

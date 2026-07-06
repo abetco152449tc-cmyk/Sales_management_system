@@ -402,8 +402,8 @@ bug found during development, diagnosed to root cause, fixed, and verified — n
   repeated deterministic runs (Add / Edit / Duplicate all persisting, validation blocking
   incomplete input), then test rows were removed.
 - **Tracked follow-up.** The POS `frmQuickAdd` still generates codes with second precision
-  (`QA-{yyyyMMdd-HHmmss}`) and carries the same latent risk; it is recorded as a known issue in
-  `docs/ROADMAP.md` for a later pass.
+  (`QA-{yyyyMMdd-HHmmss}`) and carries the same latent risk; it is a known issue tracked for
+  a later pass.
 
 ### 7.6 The KPI zero-display bug — and the exception swallow that hid it
 
@@ -457,8 +457,6 @@ modules in the thesis) with what actually ships.
 | Excel / PDF export | Partial | **CSV delivered**; Excel/PDF fall back to CSV honestly |
 | Twi/English bilingual UI, receipt printing | Designed | English UI shipped; bilingual + printing future scope |
 
-See `docs/ROADMAP.md` §6–§7 for the full phase-by-phase decision record.
-
 ## 9. Testing strategy
 
 The suite is **targeted, not comprehensive** — a philosophy applied consistently across the
@@ -484,8 +482,3 @@ get wrong and cheap to pin down** — the layer where correctness actually lives
 | `PosConnectionFixTests` | Guards the "open before BeginTransaction" checkout fix |
 
 Run with `dotnet test`.
-
----
-
-*For the narrative history of how the system reached this state — every phase, decision, and
-verification — see [`docs/ROADMAP.md`](ROADMAP.md).*

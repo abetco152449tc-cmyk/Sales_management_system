@@ -4,7 +4,7 @@ namespace InventoryAndSalesManagementSystem.Common
 {
     /// <summary>
     /// A tiny, dependency-free CSV builder (Phase 9) used by the Sales report and Inventory exports.
-    /// Full Excel/PDF export was judged disproportionate for this prototype (see ROADMAP); CSV opens
+    /// Full Excel/PDF export was judged disproportionate for this prototype; CSV opens
     /// directly in Excel and is trivially correct. The field-escaping rules follow RFC 4180: a field
     /// is quoted when it contains a comma, quote, or newline, and embedded quotes are doubled.
     /// </summary>
