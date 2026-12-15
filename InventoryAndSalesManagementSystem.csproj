@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -8,11 +8,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>InventoryAndSalesManagementSystem</RootNamespace>
     <AssemblyName>InventoryAndSalesManagementSystem</AssemblyName>
-    <AssemblyTitle>Inventory and Sales Management System</AssemblyTitle>
-    <Product>Inventory and Sales Management System</Product>
+    <AssemblyTitle>Sales Management System</AssemblyTitle>
+    <Product>Sales Management System</Product>
     <Authors>Albert Owusu; Samuel Opoku Kontoh</Authors>
     <Company>KNUST - Diploma in IT</Company>
     <Version>1.0.0</Version>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
     <Copyright>Copyright © 2025 Albert Owusu and Samuel Opoku Kontoh. All rights reserved.</Copyright>
   </PropertyGroup>
 
@@ -24,6 +25,13 @@
     <EmbeddedResource Remove="InventoryAndSalesManagementSystem.Tests\**" />
     <None Remove="InventoryAndSalesManagementSystem.Tests\**" />
     <Content Remove="InventoryAndSalesManagementSystem.Tests\**" />
+  </ItemGroup>
+
+  <!-- Brand assets, embedded so the exe is self-contained -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\logo.png" LogicalName="Assets.logo.png" />
+    <EmbeddedResource Include="Assets\logo-mark.png" LogicalName="Assets.logo-mark.png" />
+    <EmbeddedResource Include="Assets/app.ico" LogicalName="Assets.app.ico" />
   </ItemGroup>
 
   <!-- ✅ appsettings.json will be copied to output -->

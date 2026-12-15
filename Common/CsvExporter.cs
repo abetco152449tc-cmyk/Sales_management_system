@@ -24,6 +24,44 @@ namespace InventoryAndSalesManagementSystem.Common
         }
 
         /// <summary>
+        /// Reads RFC 4180 CSV text into rows of fields (quoted fields may contain commas, quotes and
+        /// line breaks). Blank lines are skipped and a leading byte-order mark is ignored.
+        /// </summary>
+        public static List<List<string>> Parse(string text)
+        {
+            var rows = new List<List<string>>();
+            var row = new List<string>();
+            var field = new StringBuilder();
+            bool quoted = false;
+
+            void EndRow()
+            {
+                row.Add(field.ToString());
+                field.Clear();
+                if (row.Any(f => f.Trim().Length > 0)) rows.Add(row);
+                row = new List<string>();
+            }
+
+            text = (text ?? string.Empty).TrimStart('\uFEFF');
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (quoted)
+                {
+                    if (c != '"') field.Append(c);
+                    else if (i + 1 < text.Length && text[i + 1] == '"') { field.Append('"'); i++; }
+                    else quoted = false;
+                }
+                else if (c == '"' && field.Length == 0) quoted = true;
+                else if (c == ',') { row.Add(field.ToString()); field.Clear(); }
+                else if (c == '\n') EndRow();
+                else if (c != '\r') field.Append(c);
+            }
+            if (field.Length > 0 || row.Count > 0) EndRow();
+            return rows;
+        }
+
+        /// <summary>
         /// Builds a full CSV document (with a header row) from the given headers and rows. Rows are
         /// padded/truncated implicitly by the caller; each cell is escaped. Lines are separated by
         /// CRLF, the convention Excel expects.

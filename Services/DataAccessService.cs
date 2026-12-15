@@ -1,6 +1,7 @@
 using System.Data;
 using System.Data.SqlClient;
 using Dapper;
+using Serilog;
 using Microsoft.Extensions.Configuration;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Services.Interfaces;
@@ -22,26 +23,19 @@ namespace InventoryAndSalesManagementSystem.Services
             return new SqlConnection(_connectionString);
         }
 
+        // Database errors are left to the caller: swallowing them here made an unreachable
+        // database look like a wrong password.
         public async Task<User?> GetUserByUsernameAsync(string username)
         {
-            try
-            {
-                using var connection = CreateConnection();
-                const string query = @"
+            using var connection = CreateConnection();
+            const string query = @"
                     SELECT UserID, Username, PasswordHash, PasswordSalt, FullName, 
                            Role, Email, Phone, IsActive, FailedLoginAttempts, 
                            LastLoginDate, CreatedDate, CreatedBy, ModifiedDate, ModifiedBy
                     FROM Users 
                     WHERE Username = @Username";
 
-                return await connection.QueryFirstOrDefaultAsync<User>(query, new { Username = username });
-            }
-            catch (Exception ex)
-            {
-                // Log exception
-                Console.WriteLine($"Error in GetUserByUsernameAsync: {ex.Message}");
-                return null;
-            }
+            return await connection.QueryFirstOrDefaultAsync<User>(query, new { Username = username });
         }
 
         public async Task<List<User>> GetAllUsersAsync()
@@ -52,7 +46,7 @@ namespace InventoryAndSalesManagementSystem.Services
                 // Read-only listing for the Users screen. Deliberately omits PasswordHash/Salt.
                 const string query = @"
                     SELECT UserID, Username, FullName, Role, Email, Phone,
-                           IsActive, LastLoginDate, CreatedDate
+                           IsActive, FailedLoginAttempts, LastLoginDate, CreatedDate
                     FROM Users
                     ORDER BY Role, FullName";
 
@@ -61,7 +55,7 @@ namespace InventoryAndSalesManagementSystem.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in GetAllUsersAsync: {ex.Message}");
+                Log.Error(ex, "Error in GetAllUsersAsync");
                 return new List<User>();
             }
         }
@@ -81,7 +75,7 @@ namespace InventoryAndSalesManagementSystem.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in UpdateLastLoginAsync: {ex.Message}");
+                Log.Error(ex, "Error in UpdateLastLoginAsync");
                 return false;
             }
         }
@@ -101,7 +95,7 @@ namespace InventoryAndSalesManagementSystem.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in IncrementFailedLoginAttemptsAsync: {ex.Message}");
+                Log.Error(ex, "Error in IncrementFailedLoginAttemptsAsync");
                 return false;
             }
         }
@@ -121,7 +115,7 @@ namespace InventoryAndSalesManagementSystem.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in ResetFailedLoginAttemptsAsync: {ex.Message}");
+                Log.Error(ex, "Error in ResetFailedLoginAttemptsAsync");
                 return false;
             }
         }
@@ -147,7 +141,7 @@ namespace InventoryAndSalesManagementSystem.Services
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Database connection failed: {ex.Message}");
+                Log.Error(ex, "Database connection failed");
                 return false;
             }
         }

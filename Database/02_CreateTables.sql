@@ -1,5 +1,5 @@
 -- 02_CreateTables.sql
-USE PharmacyInventoryDB;
+USE InventoryDB;
 GO
 
 -- =============================================
@@ -11,7 +11,7 @@ CREATE TABLE Users (
     PasswordHash NVARCHAR(256) NOT NULL,
     PasswordSalt NVARCHAR(128) NOT NULL,
     FullName NVARCHAR(100) NOT NULL,
-    Role NVARCHAR(20) NOT NULL CHECK (Role IN ('Administrator', 'Cashier')),
+    Role NVARCHAR(20) NOT NULL CONSTRAINT CK_Users_Role CHECK (Role IN ('Administrator', 'Manager', 'Inventory Analyst', 'Cashier')),
     Email NVARCHAR(100),
     Phone NVARCHAR(20),
     IsActive BIT DEFAULT 1,
@@ -103,7 +103,14 @@ CREATE TABLE Sales (
     AmountReceived DECIMAL(18,2),
     ChangeAmount DECIMAL(18,2),
     Status NVARCHAR(20) DEFAULT 'Completed' CHECK (Status IN ('Completed', 'Suspended', 'Voided', 'Refunded')),
-    CreatedDate DATETIME2 DEFAULT GETDATE()
+    CreatedDate DATETIME2 DEFAULT GETDATE(),
+    DiscountType NVARCHAR(20) NULL,          -- 'Senior Citizen' | 'PWD'
+    DiscountIdNumber NVARCHAR(50) NULL,      -- customer's Senior/PWD ID number
+    DiscountHolderName NVARCHAR(100) NULL,
+    RefundReason NVARCHAR(50) NULL,          -- refunds: Damaged | Expired | ...
+    ApprovedByUserID INT NULL,               -- refunds: manager who approved
+    OriginalSaleID INT NULL,
+    Notes NVARCHAR(500) NULL
 );
 GO
 
@@ -176,6 +183,24 @@ GO
 
 -- Index for audit queries
 CREATE NONCLUSTERED INDEX IX_AuditLogs_Timestamp ON AuditLogs(Timestamp);
+GO
+
+-- =============================================
+-- Table: StockMovements (stock history used by the Audit Report)
+-- =============================================
+CREATE TABLE StockMovements (
+    MovementID   BIGINT IDENTITY(1,1) PRIMARY KEY,
+    MovementDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+    ProductID    INT NOT NULL FOREIGN KEY REFERENCES Products(ProductID),
+    MovementType NVARCHAR(30) NOT NULL,   -- Stock In, Sale, Refund Restock, Damaged, Expired, Adjustment
+    Quantity     INT NOT NULL,            -- signed: + adds stock, - removes it
+    BalanceAfter INT NULL,
+    Reason       NVARCHAR(200) NULL,
+    Reference    NVARCHAR(100) NULL,
+    UserID       INT NULL
+);
+CREATE NONCLUSTERED INDEX IX_StockMovements_Date ON StockMovements(MovementDate);
+CREATE NONCLUSTERED INDEX IX_StockMovements_Product ON StockMovements(ProductID);
 GO
 
 -- =============================================

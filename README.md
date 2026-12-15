@@ -1,4 +1,6 @@
-# Inventory and Sales Management System
+<p align="center"><img src="Assets/logo.png" alt="Closewise - Sales Management" width="320"></p>
+
+# Closewise - Sales Management System
 
 > An offline, role-based Point-of-Sale, inventory, and finance desktop application for Ghanaian SME retail — built with C#, WinForms, and SQL Server Express.
 
@@ -6,11 +8,11 @@
 ![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)
 ![Language](https://img.shields.io/badge/language-C%23-239120)
 ![Database](https://img.shields.io/badge/database-SQL%20Server%20Express-CC2927)
-![Tests](https://img.shields.io/badge/tests-71%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-113%20passing-brightgreen)
 ![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-lightgrey)
 
 **KNUST — Diploma in Information Technology · Final-Year Project (Distinction).**
-A working prototype of an offline desktop system that lets a small pharmacy or retail shop
+A working prototype of an offline desktop system that lets a small market, supermarket or retail shop
 log in by role, ring up sales (cash / Mobile Money / card), track stock, record expenses,
 and read back real financial figures — all without an internet connection.
 
@@ -53,9 +55,9 @@ found a consistent gap for the Ghanaian SME that is moving off paper:
 | **Odoo Inventory** | Barcode, role-based security, comprehensive modules | High cost, complex, internet-dependent, resource-heavy for a small shop |
 
 The conclusion that motivates this system: an SME graduating from paper needs something
-**low-cost, genuinely offline-first, role-secure, and Ghana-aware** (Cedi formatting, Mobile
+**low-cost, genuinely offline-first, role-secure, and Ghana-aware** (Peso formatting, Mobile
 Money as a first-class payment method) — a niche that the mature commercial options either
-miss or over-serve at a price and complexity a corner pharmacy cannot justify. The
+miss or over-serve at a price and complexity a small market stall cannot justify. The
 **Chapter 3 methodology** frames the answer as a **three-tier** desktop application (WinForms
 presentation → business-logic services → local SQL Server database), built incrementally with
 user-centred design.
@@ -69,14 +71,14 @@ user-centred design.
 These are the project's **stated aims**, drawn from the proposal. They describe what the system
 set out to do — **not** measured outcomes:
 
-- Build a **new offline desktop** Inventory & Sales Management System from scratch in C# and
+- Build a **new offline desktop** Sales Management System from scratch in C# and
   SQL Server for shops moving off manual/semi-digital record-keeping.
 - **Reduce transaction errors by ~30%** and **transaction time by ~50%** versus manual methods
   *(target figures from the proposal, not benchmarked results)*.
 - Provide **real-time financial visibility** — revenue, expenses, and profit at a glance.
 - Provide **secure, role-based access control** (Administrator vs. Cashier).
 - Record **Mobile Money** payments separately from cash, reflecting Ghanaian retail reality.
-- Run **offline on low-cost hardware**, with **Ghana Cedi (₵ / GHS)** as the native currency.
+- Run **offline on low-cost hardware**, with **Philippine Peso (₱ / PHP)** as the native currency.
 
 ## Features implemented
 
@@ -96,7 +98,7 @@ Everything in this section is **built and working** against the seeded database:
   card, and a real **Add / Edit / Duplicate** product editor (with validation). CSV export of
   the grid.
 - **Categories & Suppliers** — full CRUD via dedicated dialogs.
-- **Expenses** — CRUD over categorized expenses (rent, utilities, salaries, …) with Cedi totals,
+- **Expenses** — CRUD over categorized expenses (rent, utilities, salaries, …) with Peso totals,
   recorded against the logged-in user.
 - **Reports** — a date-range **Sales report** with a master–detail line-item drill-down, a live
   summary (transaction count + revenue), and **CSV export**. This is also the completed-sale
@@ -104,7 +106,7 @@ Everything in this section is **built and working** against the seeded database:
 - **Users** — a read-only listing (name, role, status, last login) that deliberately exposes
   **no** password material.
 - **Settings** — a genuinely stored, admin-editable **store profile** (name / address / phone),
-  with the fixed Ghana-Cedi locale shown read-only.
+  with the fixed Philippine-Peso locale shown read-only.
 - **Admin dashboard** — KPIs (today's sales, transactions, low-stock count, net profit) computed
   from real data, day-over-day trend chips, a live low-stock alert list, and a recent-activity
   feed sourced from the audit log.
@@ -155,7 +157,7 @@ The full implemented-vs-designed matrix is in [`docs/ARCHITECTURE.md`](docs/ARCH
 | Language / runtime | **C# on .NET 8** (`net8.0-windows`) | Nullable reference types + implicit usings enabled |
 | UI | **Windows Forms** | MVP pattern on the core screens |
 | Data access | **Dapper 2.1.35** over **System.Data.SqlClient** | Parameterized queries; hand-written SQL |
-| Database | **SQL Server Express** | Offline, single-instance; DB `PharmacyInventoryDB` |
+| Database | **SQL Server Express** | Offline, single-instance; DB `InventoryDB` |
 | Security | **BCrypt.Net-Next 4.0.3** | Password hashing, work factor 12 |
 | DI / config | **Microsoft.Extensions.DependencyInjection / Configuration(.Json) 8.0** | Composition root in `Program.cs`; `appsettings.json` |
 | Logging | **Serilog 3.1.1** + **Serilog.Sinks.File** | Rolling daily log files |
@@ -182,7 +184,7 @@ flowchart TD
     end
     subgraph Data["Data Access Layer"]
         D["Dapper + SqlClient"]
-        DB[("SQL Server Express<br/>PharmacyInventoryDB")]
+        DB[("SQL Server Express<br/>InventoryDB")]
     end
 
     V <-->|events / view interface| P
@@ -239,9 +241,9 @@ reuses the existing admin-role check). The authorizing admin is recorded on the 
 
 **Symptom:** the POS "Change" amount looked blank or truncated, reported twice by QA even after
 the event wiring was confirmed correct.
-**Root cause:** the logic *was* right — the label was being set to the correct `"Change: ₵29.20"`.
+**Root cause:** the logic *was* right — the label was being set to the correct `"Change: ₱29.20"`.
 The defect was purely visual: `lblChange` was a **fixed-width label that clipped its own text**,
-and font/DPI scaling made it worse (drawing only `"Change: ₵29.2"` or less).
+and font/DPI scaling made it worse (drawing only `"Change: ₱29.2"` or less).
 **Fix:** `AutoSize = true` on the affected labels so the full value renders at any scaling. The
 lesson — *for "logic is right but the UI is wrong" WinForms bugs, capture the actual rendered
 pixels* — was proven by rendering the real control to a bitmap before and after.
@@ -259,7 +261,7 @@ pixels* — was proven by rendering the real control to a bitmap before and afte
 your SQL Server Express instance (via SSMS or `sqlcmd`):
 
 ```
-Database/01_CreateDatabase.sql   -- creates PharmacyInventoryDB
+Database/01_CreateDatabase.sql   -- creates InventoryDB
 Database/02_CreateTables.sql     -- tables, indexes, views
 Database/03_SeedData.sql         -- demo users, catalog, ~3 weeks of sales & expenses
 ```
@@ -268,7 +270,7 @@ Database/03_SeedData.sql         -- demo users, catalog, ~3 weeks of sales & exp
 a local Express instance with Windows authentication:
 
 ```json
-"DefaultConnection": "Server=localhost\\SQLEXPRESS;Database=PharmacyInventoryDB;Integrated Security=true;TrustServerCertificate=true;"
+"DefaultConnection": "Server=localhost\\SQLEXPRESS;Database=InventoryDB;Integrated Security=true;TrustServerCertificate=true;"
 ```
 
 **3. Build and run** — open `InventoryAndSalesManagementSystem.sln` in Visual Studio 2022 and press
@@ -324,3 +326,39 @@ fully understood — the genuine bugs surfaced and fixed along the way (see
 **All rights reserved — evaluation only.** This project is published for academic assessment and
 portfolio demonstration. You may view, clone, and read it for personal, non-commercial evaluation;
 all other uses require the authors' written permission. See [`LICENSE`](LICENSE) for the full terms.
+
+---
+
+## Roles, access and new workflow rules
+
+There is **no public sign-up**. Only an Administrator can add users (Users screen), assign a role,
+deactivate/unlock accounts and reset passwords. Everyone signs in with just a username and password;
+their role decides what opens.
+
+| Role | Opens to | Can use |
+|---|---|---|
+| Administrator | Dashboard | Everything, incl. Users and Settings |
+| Manager | Dashboard | POS, Inventory, Reports, Expenses, Audit Report; **approves refunds** |
+| Inventory Analyst | Inventory | Inventory, stock in / write-offs, Reports, Audit Report |
+| Cashier | POS | Point of Sale only (refunds need a Manager's login) |
+
+Seeded accounts (change these passwords from **Users → Reset password** before real use):
+`admin/admin123`, `manager/manager123`, `analyst/analyst123`, `cashier/cashier123`.
+
+- **Inventory** — Unit of Measure is a dropdown (Bottle, Sachet, Tablet, …); categories can be added
+  from the product editor ("+ New"); placeholder names like "test" / "Product 1" are rejected.
+  *Stock In / Write-off* records every stock change.
+- **POS & receipt** — Senior Citizen / PWD discount (20%) requires the customer's ID number, which is
+  stored with the sale and printed on the receipt. After each sale a receipt window shows with
+  Print / Copy / Close (buttons are in their own footer, never over the receipt). Past receipts can be
+  opened from Reports.
+- **Returns** — a reason dropdown (Damaged, Expired, Wrong item, …) is required and every refund needs
+  Manager approval (a Manager issuing it is recorded as the approver). Damaged/Expired returns are
+  **not** put back into sellable stock.
+- **Audit Report** — stock history (stock in, sales, refund restocks, damaged/expired, adjustments) with
+  user and balance, plus the activity log; filter by date/month, type, search; export CSV.
+- **Reports** — Date / Month filter; Top Products can be ranked by **sales amount** or by **quantity
+  sold** (the basis is stated on screen). Only completed sales count; refunds are shown separately.
+
+Existing databases are upgraded automatically at startup (new roles, discount/refund columns,
+`StockMovements` table); no manual migration is needed.

@@ -1,23 +1,23 @@
 -- 01_CreateDatabase.sql
--- Creates the PharmacyInventoryDB database for the Inventory and Sales Management System.
+-- Creates the InventoryDB database for the Sales Management System.
 -- Target: SQL Server Express (offline, single-instance academic prototype).
 -- This script runs top-to-bottom on a fresh instance with NO manual steps.
 USE master;
 GO
 
 -- Drop database if exists (for clean, repeatable setup)
-IF EXISTS (SELECT name FROM sys.databases WHERE name = 'PharmacyInventoryDB')
+IF EXISTS (SELECT name FROM sys.databases WHERE name = 'InventoryDB')
 BEGIN
-    ALTER DATABASE PharmacyInventoryDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE PharmacyInventoryDB;
+    ALTER DATABASE InventoryDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE InventoryDB;
 END
 GO
 
 -- Create database
-CREATE DATABASE PharmacyInventoryDB;
+CREATE DATABASE InventoryDB;
 GO
 
-USE PharmacyInventoryDB;
+USE InventoryDB;
 GO
 
 -- ---------------------------------------------------------------------------
@@ -30,11 +30,11 @@ GO
 -- Encryption-at-rest is treated as future scope for this offline academic prototype.
 --
 -- NOTE (reporting database): appsettings previously referenced a separate
--- "PharmacyInventoryDB_Reporting" database intended for an ETL / reporting
+-- "InventoryDB_Reporting" database intended for an ETL / reporting
 -- pipeline. That pipeline is designed but NOT implemented,
 -- so no reporting database is created here and the dangling ReportingConnection
 -- string has been removed from appsettings.json. This is future scope.
 -- ---------------------------------------------------------------------------
 
-PRINT 'Database PharmacyInventoryDB created successfully!';
+PRINT 'Database InventoryDB created successfully!';
 GO

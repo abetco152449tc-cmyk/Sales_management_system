@@ -38,6 +38,29 @@ namespace InventoryAndSalesManagementSystem
             _inventoryService = inventoryService;
             _session = session;
             WireUpEventHandlers();
+            AddNewCategoryButton();
+            ModernTheme.MakePrimary(btnSave);
+            ModernTheme.MakeSecondary(btnSaveAndNew);
+            ModernTheme.MakeSecondary(btnReset);
+            ModernTheme.Apply(this);
+        }
+
+        private readonly Button _btnNewCategory = new() { Text = "+ New", Size = new Size(60, 27) };
+
+        // "+ New" next to the category dropdown: add a category without leaving the editor.
+        private void AddNewCategoryButton()
+        {
+            _btnNewCategory.SetBounds(cmbCategory.Right + DialogTheme.Scale(this, 6), cmbCategory.Top - 1,
+                DialogTheme.Scale(this, 66), cmbCategory.Height + 2);
+            _btnNewCategory.Click += async (s, e) =>
+            {
+                using var dlg = new frmQuickCategory(_inventoryService);
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                await LoadLookupsAsync();
+                TrySelectValue(cmbCategory, dlg.CreatedCategoryId);
+            };
+            cmbCategory.Parent!.Controls.Add(_btnNewCategory);
+            _btnNewCategory.BringToFront();
         }
 
         #region Public mode setup
@@ -95,7 +118,9 @@ namespace InventoryAndSalesManagementSystem
         {
             try
             {
-                var categories = await _inventoryService.GetAllCategoriesAsync();
+                // A product already in a deactivated category must keep showing it.
+                var categories = (await _inventoryService.GetAllCategoriesAsync(includeInactive: true))
+                    .Where(c => c.IsActive || c.CategoryID == _source?.CategoryID).ToList();
                 // Placeholder first so the combo can represent "nothing chosen" (CategoryID 0),
                 // which the validator rejects as a required field.
                 categories.Insert(0, new Category { CategoryID = 0, CategoryName = "-- Select category --" });
@@ -172,7 +197,7 @@ namespace InventoryAndSalesManagementSystem
                 txtName.Text = string.Empty;
                 TrySelectValue(cmbCategory, 0);
                 TrySelectValue(cmbSupplier, 0);
-                cmbUnit.Text = "Pieces";
+                SelectUnit("Bottle");
                 txtBarcode.Text = string.Empty;
                 chkActive.Checked = true;
                 numCost.Value = 0;
@@ -191,8 +216,8 @@ namespace InventoryAndSalesManagementSystem
                 txtName.Text = duplicate ? _source.ProductName + " (Copy)" : _source.ProductName;
                 TrySelectValue(cmbCategory, _source.CategoryID ?? 0);
                 TrySelectValue(cmbSupplier, _source.SupplierID ?? 0);
-                cmbUnit.Text = string.IsNullOrWhiteSpace(_source.UnitOfMeasure) ? "Pieces" : _source.UnitOfMeasure;
-                txtBarcode.Text = _source.Barcode;
+                SelectUnit(string.IsNullOrWhiteSpace(_source.UnitOfMeasure) ? "Bottle" : _source.UnitOfMeasure);
+                txtBarcode.Text = duplicate ? string.Empty : _source.Barcode; // barcodes identify one product
                 chkActive.Checked = _source.IsActive;
                 numCost.Value = ClampMoney(_source.CostPrice);
                 numSelling.Value = ClampMoney(_source.SellingPrice);
@@ -268,7 +293,9 @@ namespace InventoryAndSalesManagementSystem
                 numSelling.Value,
                 numCost.Value,
                 reorderLevel,
-                maxStock == 0 ? (int?)null : maxStock);
+                maxStock == 0 ? (int?)null : maxStock,
+                cmbUnit.Text,
+                requireUnit: true);
 
             if (error != null)
             {
@@ -303,6 +330,20 @@ namespace InventoryAndSalesManagementSystem
 
             try
             {
+                // Two products with the same barcode would make scanning at the till ambiguous.
+                if (product.Barcode.Length > 0)
+                {
+                    var other = (await _inventoryService.GetAllProductsAsync()).FirstOrDefault(p =>
+                        p.ProductID != (creating ? 0 : product.ProductID) &&
+                        string.Equals(p.Barcode, product.Barcode, StringComparison.OrdinalIgnoreCase));
+                    if (other != null)
+                    {
+                        ShowInline($"Barcode already belongs to \"{other.ProductName}\".", isError: true);
+                        txtBarcode.Focus();
+                        return false;
+                    }
+                }
+
                 bool ok = creating
                     ? await _inventoryService.CreateProductAsync(product, _session.UserId)
                     : await _inventoryService.UpdateProductAsync(product, _session.UserId);
@@ -347,8 +388,18 @@ namespace InventoryAndSalesManagementSystem
             decimal margin = selling > 0 ? ((selling - cost) / selling) * 100 : 0;
             lblMargin.Text = $"{margin:N1}%";
             lblMargin.ForeColor = margin < 0
-                ? Color.FromArgb(220, 53, 69)      // selling below cost -> loss
-                : Color.FromArgb(0, 120, 212);
+                ? Color.FromArgb(185, 28, 28)      // selling below cost -> loss
+                : Color.FromArgb(15, 118, 110);
+        }
+
+        // The unit is a fixed dropdown (Bottle, Sachet, ...). A product saved earlier with another
+        // unit keeps it: that value is added to the list instead of being silently changed.
+        private void SelectUnit(string unit)
+        {
+            unit = unit.Trim();
+            int idx = cmbUnit.FindStringExact(unit);
+            if (idx < 0 && unit.Length > 0) idx = cmbUnit.Items.Add(unit);
+            cmbUnit.SelectedIndex = idx >= 0 ? idx : 0;
         }
 
         private static void TrySelectValue(ComboBox combo, int value)

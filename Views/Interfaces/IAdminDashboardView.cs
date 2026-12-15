@@ -13,6 +13,6 @@ namespace InventoryAndSalesManagementSystem.Views.Interfaces
 
         event EventHandler? DashboardLoaded;
         event EventHandler? RefreshRequested;
-        event EventHandler<string>? KpiCardClicked;
+        event EventHandler? DashboardClosed;
     }
 }

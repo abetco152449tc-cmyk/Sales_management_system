@@ -1,9 +1,9 @@
 -- 03_SeedData.sql
--- Realistic Ghanaian pharmacy seed data for the Inventory and Sales Management System.
--- All money values are Ghana Cedis (GHS / ₵).
+-- Realistic Ghanaian market / supermarket seed data for the Sales Management System.
+-- All money values are Philippine Pesos (PHP / ₱).
 -- Historical Sales and Expenses are generated RELATIVE to the current date, so the
 -- Dashboard always shows plausible "today" figures no matter when this script runs.
-USE PharmacyInventoryDB;
+USE InventoryDB;
 GO
 
 -- =============================================
@@ -19,7 +19,7 @@ VALUES
  '',
  'System Administrator',
  'Administrator',
- 'admin@pharmacy.local',
+ 'admin@market.local',
  '+233-24-000-0001',
  1),
 ('cashier',
@@ -27,7 +27,7 @@ VALUES
  '',
  'Ama Mensah',
  'Cashier',
- 'cashier@pharmacy.local',
+ 'cashier@market.local',
  '+233-24-000-0002',
  1);
 GO
@@ -36,11 +36,12 @@ GO
 -- Seed Categories
 -- =============================================
 INSERT INTO Categories (CategoryName, Description) VALUES
-('Medicine', 'Pharmaceutical products'),
-('Supplements', 'Health supplements and vitamins'),
-('Personal Care', 'Personal hygiene products'),
-('Medical Equipment', 'Medical devices and equipment'),
-('Other', 'Miscellaneous items');
+('Groceries', 'Staple foods, tinned and packaged goods'),
+('Beverages', 'Water, soft drinks, juices and hot drinks'),
+('Fresh Produce', 'Fruits, vegetables, tubers and eggs'),
+('Household', 'Cleaning and everyday household items'),
+('Personal Care', 'Soap, toothpaste and body care'),
+('Snacks & Confectionery', 'Biscuits, chocolate, nuts and sweets');
 GO
 
 -- =============================================
@@ -57,19 +58,19 @@ INSERT INTO ExpenseCategories (CategoryName, Description) VALUES
 GO
 
 -- =============================================
--- Seed Suppliers (real Ghanaian pharmaceutical distributors / manufacturers)
+-- Seed Suppliers (market wholesalers and distributors)
 -- =============================================
 INSERT INTO Suppliers (SupplierName, ContactPerson, Phone, Email, Address) VALUES
-('Ernest Chemists Ltd',                   'Kwame Boateng',   '+233-30-222-1010', 'sales@ernestchemists.com.gh', 'Spintex Road, Accra'),
-('Kinapharma Ltd',                        'Akosua Adjei',    '+233-30-222-2020', 'orders@kinapharma.com',       'North Industrial Area, Accra'),
-('Danadams Pharmaceutical Industries',    'Yaw Osei',        '+233-30-222-3030', 'info@danadams.com',           'Spintex, Accra'),
-('Ayrton Drug Manufacturing Ltd',         'Efua Sarpong',    '+233-30-222-4040', 'sales@ayrtongroup.com',       'Spintex Road, Accra'),
-('Tobinco Pharmaceuticals',               'Kofi Owusu',      '+233-32-202-5050', 'orders@tobinco.com',          'Adum, Kumasi');
+('Makola Wholesale Traders',              'Kwame Boateng',   '+233-30-222-1010', 'sales@makolawholesale.com.gh', 'Makola Market, Accra'),
+('Kantamanto Fresh Produce Co-op',        'Akosua Adjei',    '+233-30-222-2020', 'orders@kantamantofresh.com',   'Kantamanto Market, Accra'),
+('Accra Beverages Distribution',          'Yaw Osei',        '+233-30-222-3030', 'info@accrabeverages.com',      'Spintex Road, Accra'),
+('Tema Household Supplies',               'Efua Sarpong',    '+233-30-222-4040', 'sales@temahousehold.com',      'Tema Industrial Area'),
+('Kumasi Central Market Suppliers',       'Kofi Owusu',      '+233-32-202-5050', 'orders@kcmsuppliers.com',      'Adum, Kumasi');
 GO
 
 -- =============================================
--- Seed Products (~20 realistic pharmacy items, GHS prices)
--- Category IDs:  1=Medicine  2=Supplements  3=Personal Care  4=Medical Equipment
+-- Seed Products (~29 everyday market items, PHP prices)
+-- Category IDs:  1=Groceries  2=Beverages  3=Fresh Produce  4=Household  5=Personal Care  6=Snacks & Confectionery
 -- A few items are intentionally at/below reorder level to populate the Low-Stock KPI.
 -- NOTE: CurrentStock values are the realistic "today" stock. The historical seed
 -- sales below do NOT deduct stock (they are records, not live transactions), so
@@ -77,30 +78,35 @@ GO
 -- =============================================
 INSERT INTO Products (ProductCode, ProductName, CategoryID, SupplierID, CostPrice, SellingPrice, CurrentStock, ReorderLevel, MaxStockLevel, UnitOfMeasure, Barcode, CreatedBy)
 VALUES
--- Medicine
-('MED-001', 'Paracetamol 500mg',                     1, 1,   0.40,   1.00, 620, 100, 1000, 'Tablets',  '6001000000011', 1),
-('MED-002', 'Amoxicillin 250mg',                     1, 1,   2.00,   4.50, 180,  40,  400, 'Capsules', '6001000000028', 1),
-('MED-003', 'Ibuprofen 400mg',                       1, 3,   1.20,   3.00, 240,  50,  500, 'Tablets',  '6001000000035', 1),
-('MED-004', 'Artemether/Lumefantrine (Coartem)',     1, 4,   8.00,  15.00,  35,  40,  200, 'Packs',    '6001000000042', 1),
-('MED-005', 'Metronidazole 500mg (Flagyl)',          1, 2,   1.50,   3.50, 300,  50,  600, 'Tablets',  '6001000000059', 1),
-('MED-006', 'Cetirizine 10mg',                       1, 2,   0.80,   2.00, 160,  30,  400, 'Tablets',  '6001000000066', 1),
-('MED-007', 'ORS Sachets (Oral Rehydration Salts)',  1, 5,   1.00,   2.50,   8,  20,  200, 'Sachets',  '6001000000073', 1),
-('MED-008', 'Diclofenac 50mg',                       1, 3,   1.00,   2.50, 210,  40,  400, 'Tablets',  '6001000000080', 1),
-('MED-009', 'Chloramphenicol Eye Drops',             1, 4,   4.00,   9.00,  25,  15,  120, 'Bottles',  '6001000000097', 1),
-('MED-010', 'Cough Syrup 100ml',                     1, 1,   6.00,  12.00,  90,  20,  200, 'Bottles',  '6001000000103', 1),
--- Supplements
-('SUP-001', 'Vitamin C 1000mg',                      2, 2,   5.00,  10.00, 130,  25,  300, 'Tablets',  '6001000000110', 1),
-('SUP-002', 'Multivitamin Tablets (30s)',            2, 5,   9.00,  18.00,  70,  20,  200, 'Bottles',  '6001000000127', 1),
-('SUP-003', 'B-Complex Tablets',                     2, 2,   4.50,   9.50,  12,  20,  200, 'Tablets',  '6001000000134', 1),
-('SUP-004', 'Ferrous/Folic Acid (Blood Tonic)',      2, 5,   7.00,  14.00,  60,  15,  200, 'Bottles',  '6001000000141', 1),
--- Personal Care
-('PC-001',  'Hand Sanitizer 500ml',                  3, 1,   8.00,  15.00, 110,  20,  250, 'Bottles',  '6001000000158', 1),
-('PC-002',  'Medicated Soap',                        3, 3,   3.50,   7.00, 200,  40,  400, 'Bars',     '6001000000165', 1),
-('PC-003',  'Sanitary Pads (pack)',                  3, 4,   4.00,   8.50, 140,  30,  300, 'Packs',    '6001000000172', 1),
--- Medical Equipment
-('EQP-001', 'Digital BP Monitor',                    4, 4, 120.00, 220.00,   6,   5,   30, 'Units',    '6001000000189', 1),
-('EQP-002', 'Digital Thermometer',                   4, 4,  15.00,  30.00,  45,  10,  100, 'Units',    '6001000000196', 1),
-('EQP-003', 'Glucometer Test Strips (25s)',          4, 2,  40.00,  75.00,   4,  10,   60, 'Boxes',    '6001000000202', 1);
+('GRO-001', 'Rice (Jasmine) 5kg', 1, 1, 38, 52, 80, 20, 200, 'Bags', '6002000000001', 1),
+('GRO-002', 'Cooking Oil 1L', 1, 1, 14, 19, 120, 30, 300, 'Bottles', '6002000000002', 1),
+('GRO-003', 'Sugar 1kg', 1, 1, 6, 9, 150, 40, 400, 'Packs', '6002000000003', 1),
+('GRO-004', 'Iodised Salt 500g', 1, 1, 1.5, 3, 200, 50, 500, 'Packs', '6002000000004', 1),
+('GRO-005', 'Spaghetti 500g', 1, 1, 3.5, 6.5, 9, 25, 250, 'Packs', '6002000000005', 1),
+('GRO-006', 'Tomato Paste 400g', 1, 1, 4, 7, 95, 25, 300, 'Tins', '6002000000006', 1),
+('GRO-007', 'Sardines in Oil 125g', 1, 1, 3, 5.5, 140, 30, 400, 'Tins', '6002000000007', 1),
+('GRO-008', 'Wheat Flour 1kg', 1, 1, 5, 8, 7, 20, 200, 'Packs', '6002000000008', 1),
+('BEV-001', 'Bottled Water 1.5L', 2, 3, 1.2, 2.5, 300, 60, 600, 'Bottles', '6002000000009', 1),
+('BEV-002', 'Soft Drink 500ml', 2, 3, 2, 4, 240, 60, 500, 'Bottles', '6002000000010', 1),
+('BEV-003', 'Fruit Juice 1L', 2, 3, 6, 10, 85, 20, 200, 'Cartons', '6002000000011', 1),
+('BEV-004', 'Malted Drink 400g', 2, 3, 14, 22, 60, 15, 150, 'Tins', '6002000000012', 1),
+('BEV-005', 'Instant Coffee 100g', 2, 3, 12, 19, 5, 12, 100, 'Jars', '6002000000013', 1),
+('PRO-001', 'Tomatoes (basket)', 3, 2, 18, 28, 45, 10, 100, 'Baskets', '6002000000014', 1),
+('PRO-002', 'Onions 1kg', 3, 2, 4, 7, 110, 25, 250, 'Kg', '6002000000015', 1),
+('PRO-003', 'Plantain (bunch)', 3, 2, 12, 20, 35, 10, 80, 'Bunches', '6002000000016', 1),
+('PRO-004', 'Yam (tuber)', 3, 2, 8, 14, 70, 15, 150, 'Tubers', '6002000000017', 1),
+('PRO-005', 'Eggs (tray of 30)', 3, 2, 28, 38, 8, 10, 80, 'Trays', '6002000000018', 1),
+('HOU-001', 'Laundry Detergent 1kg', 4, 4, 9, 15, 90, 20, 200, 'Packs', '6002000000019', 1),
+('HOU-002', 'Dish Soap 500ml', 4, 4, 4, 7.5, 120, 25, 250, 'Bottles', '6002000000020', 1),
+('HOU-003', 'Toilet Tissue (4 rolls)', 4, 4, 5, 9, 150, 30, 300, 'Packs', '6002000000021', 1),
+('HOU-004', 'Candles (pack of 6)', 4, 4, 3, 6, 180, 30, 400, 'Packs', '6002000000022', 1),
+('PC-001', 'Bathing Soap', 5, 4, 2.5, 5, 200, 40, 400, 'Bars', '6002000000023', 1),
+('PC-002', 'Toothpaste 100ml', 5, 4, 5, 9.5, 110, 25, 250, 'Tubes', '6002000000024', 1),
+('PC-003', 'Body Lotion 400ml', 5, 4, 11, 19, 60, 15, 150, 'Bottles', '6002000000025', 1),
+('SNK-001', 'Biscuits (pack)', 6, 5, 2, 4, 220, 50, 500, 'Packs', '6002000000026', 1),
+('SNK-002', 'Chocolate Bar', 6, 5, 3, 6, 130, 30, 300, 'Bars', '6002000000027', 1),
+('SNK-003', 'Groundnuts 250g', 6, 5, 3.5, 6.5, 100, 25, 250, 'Packs', '6002000000028', 1),
+('SNK-004', 'Chewing Gum', 6, 5, 0.8, 1.5, 400, 80, 800, 'Packs', '6002000000029', 1);
 GO
 
 -- =============================================
@@ -184,7 +190,7 @@ BEGIN
         SET @sub = (SELECT ISNULL(SUM(LineTotal), 0) FROM SaleItems WHERE SaleID = @saleId);
         IF @pay = 'Cash'
         BEGIN
-            SET @amtRecv = CEILING(@sub / 5.0) * 5;       -- round up to next ₵5
+            SET @amtRecv = CEILING(@sub / 5.0) * 5;       -- round up to next ₱5
             IF @amtRecv < @sub SET @amtRecv = @sub;
             SET @change = @amtRecv - @sub;
         END
@@ -208,7 +214,7 @@ DROP TABLE #Prod;
 GO
 
 -- =============================================
--- Seed Expenses (~3 weeks, GHS), across the existing ExpenseCategories.
+-- Seed Expenses (~3 weeks, PHP), across the existing ExpenseCategories.
 -- Dates are relative to today; a couple are dated TODAY so Net Profit reflects them.
 -- ExpenseCategory IDs: 1=Rent 2=Utilities 3=Salaries 4=Supplies 5=Marketing 6=Maintenance 7=Other
 -- =============================================
@@ -218,17 +224,17 @@ INSERT INTO Expenses (ExpenseDate, CategoryID, Description, Amount, PaymentMetho
 VALUES
 (DATEADD(DAY, -20, CAST(GETDATE() AS DATE)), 3, 'Cashier monthly salary',                    1200.00, 'Bank',        NULL,        NULL, 'Approved', @adminId),
 (DATEADD(DAY, -18, CAST(GETDATE() AS DATE)), 1, 'Shop rent - monthly',                        2500.00, 'Bank',        'RENT-0725',  NULL, 'Approved', @adminId),
-(DATEADD(DAY, -16, CAST(GETDATE() AS DATE)), 4, 'Restock order - Ernest Chemists',            3200.00, 'Bank',        'EC-10432',      1, 'Approved', @adminId),
+(DATEADD(DAY, -16, CAST(GETDATE() AS DATE)), 4, 'Restock order - Makola Wholesale Traders',            3200.00, 'Bank',        'MWT-10432',      1, 'Approved', @adminId),
 (DATEADD(DAY, -15, CAST(GETDATE() AS DATE)), 2, 'ECG electricity bill',                        420.00, 'MobileMoney', 'ECG-88213',  NULL, 'Approved', @adminId),
 (DATEADD(DAY, -14, CAST(GETDATE() AS DATE)), 2, 'Ghana Water bill',                            180.00, 'MobileMoney', 'GWCL-4471',  NULL, 'Approved', @adminId),
 (DATEADD(DAY, -12, CAST(GETDATE() AS DATE)), 2, 'Internet subscription (Telecel)',            250.00, 'MobileMoney', NULL,         NULL, 'Approved', @adminId),
 (DATEADD(DAY, -10, CAST(GETDATE() AS DATE)), 4, 'Cleaning & packaging supplies',               85.00, 'Cash',        NULL,         NULL, 'Approved', @adminId),
-(DATEADD(DAY,  -9, CAST(GETDATE() AS DATE)), 4, 'Restock order - Kinapharma',                 2750.00, 'Bank',        'KIN-77210',     2, 'Approved', @adminId),
+(DATEADD(DAY,  -9, CAST(GETDATE() AS DATE)), 4, 'Restock order - Kantamanto Fresh Produce',                 2750.00, 'Bank',        'KFP-77210',     2, 'Approved', @adminId),
 (DATEADD(DAY,  -7, CAST(GETDATE() AS DATE)), 5, 'Promotional flyers & signage',                300.00, 'Cash',        NULL,         NULL, 'Approved', @adminId),
-(DATEADD(DAY,  -6, CAST(GETDATE() AS DATE)), 6, 'Refrigerator servicing (cold-chain meds)',    220.00, 'Cash',        NULL,         NULL, 'Approved', @adminId),
-(DATEADD(DAY,  -4, CAST(GETDATE() AS DATE)), 4, 'Restock order - Tobinco',                    1900.00, 'Bank',        'TOB-55190',     5, 'Approved', @adminId),
+(DATEADD(DAY,  -6, CAST(GETDATE() AS DATE)), 6, 'Cold storage servicing (fresh produce)',    220.00, 'Cash',        NULL,         NULL, 'Approved', @adminId),
+(DATEADD(DAY,  -4, CAST(GETDATE() AS DATE)), 4, 'Restock order - Kumasi Central Market',                    1900.00, 'Bank',        'KCM-55190',     5, 'Approved', @adminId),
 (DATEADD(DAY,  -3, CAST(GETDATE() AS DATE)), 7, 'Fuel for delivery run',                       150.00, 'Cash',        NULL,         NULL, 'Approved', @adminId),
-(DATEADD(DAY,  -1, CAST(GETDATE() AS DATE)), 4, 'Restock top-up - Danadams',                   480.00, 'Bank',        'DAN-31007',     3, 'Approved', @adminId),
+(DATEADD(DAY,  -1, CAST(GETDATE() AS DATE)), 4, 'Restock top-up - Accra Beverages',                   480.00, 'Bank',        'ABD-31007',     3, 'Approved', @adminId),
 (CAST(GETDATE() AS DATE),                    2, 'Airtime & mobile data top-up',                 60.00, 'MobileMoney', NULL,         NULL, 'Approved', @adminId);
 GO
 

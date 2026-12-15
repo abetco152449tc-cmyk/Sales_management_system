@@ -13,6 +13,11 @@ namespace InventoryAndSalesManagementSystem
         private List<CartItem> _cart = new();
         private decimal _currentTotal = 0m; // latest cart total (incl. tax/discount) for live change display
         private readonly ToolTip _roleToolTip = new ToolTip(); // explains role-gated (disabled) controls
+        private readonly ComboBox _cmbDiscountType = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly TextBox _txtDiscountId = new() { PlaceholderText = "Senior / PWD ID number (required)", Enabled = false };
+        private readonly Label _lblDiscount = new() { AutoSize = true };
+        private readonly Label _lblDiscountHint = new() { AutoSize = true };
+        private int S(int v) => (int)Math.Round(v * DeviceDpi / 96f);
 
         public frmPOS(IPOSPresenter presenter)
         {
@@ -22,14 +27,117 @@ namespace InventoryAndSalesManagementSystem
             // event, so no products appeared and search/filter controls were dead. Wire it here.
             this.Load += frmPOS_Load;
             _presenter = presenter;
+            BuildDiscountUi();
+            // Cart/payment pane keeps a fixed, comfortable width; the product list takes the rest.
+            splitContainerMain.FixedPanel = FixedPanel.Panel2;
+            splitContainerMain.Panel2MinSize = S(440);
+            splitContainerMain.Panel1MinSize = S(360);
+            lblCashierIdentity.AutoSize = false;
+            lblCashierIdentity.Dock = DockStyle.Right;
+            lblCashierIdentity.Width = S(460);
+            lblCashierIdentity.TextAlign = ContentAlignment.MiddleRight;
+            lblCashierIdentity.Padding = new Padding(0, 0, S(20), 0);
+            dgvCart.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            MinimumSize = new Size(1200, 800);
+            void FitSplit() { int d = splitContainerMain.Width - S(480); if (d > splitContainerMain.Panel1MinSize) splitContainerMain.SplitterDistance = d; }
+            Load += (s, e) => FitSplit();
+            splitContainerMain.SizeChanged += (s, e) => FitSplit();
             _presenter.SetView(this);
+            ModernTheme.Apply(this);
+            StylePosModern();
+            ApplyReferenceLayout();
         }
+
+
+        // Same look as the dashboard.
+        private void StylePosModern()
+        {
+            pnlPosHeader.Height = 56;
+            lblPosHeading.Text = "Point of Sale";
+            lblPosHeading.Font = new Font("Segoe UI Semibold", 15F);
+            lblPosHeading.Location = new Point(20, 13);
+            ModernTheme.WhitenHeader(pnlPosHeader, lblPosHeading, lblCashierIdentity);
+            lblCashierIdentity.Font = new Font("Segoe UI Semibold", 9.5F);
+            BackColor = ModernTheme.PageBackground;
+            foreach (var p in new Control[] { splitContainerMain.Panel1, splitContainerMain.Panel2, pnlLeft, pnlRight, pnlRightScroll, pnlRightContent,
+                                              pnlSearch, pnlFilters, pnlProducts, pnlPayment, pnlActions, pnlCartSummary, pnlCartHeader, pnlRecentlySold })
+                p.BackColor = ModernTheme.PageBackground;
+            splitContainerMain.BackColor = ModernTheme.CardBorder;
+            foreach (var b in new[] { btnSearch, btnApplyFilters, btnProcessSale }) ModernTheme.MakePrimary(b);
+            btnProcessSale.Font = new Font("Segoe UI Semibold", 12F);
+            foreach (var b in new[] { btnClearSearch, btnResetFilters, btnSuspendSale, btnQuickAdd, btnSuspendedSales, btnRefund, btnQuick20, btnQuick50, btnQuick100 })
+                ModernTheme.MakeSecondary(b);
+            ModernTheme.MakeDanger(btnClearCart);
+            lblTotal.ForeColor = ModernTheme.AccentBlue;
+            lblTotal.Font = new Font("Segoe UI Semibold", 15F);
+            lblChange.ForeColor = ModernTheme.AccentBlue;
+            grpSearchMode.Text = string.Empty;
+        }
+
+        #region Senior Citizen / PWD discount
+
+        // Adds a "Discount" dropdown + ID number box at the top of the cart summary and pushes the
+        // existing totals down to make room.
+        private void BuildDiscountUi()
+        {
+            // Positions are assigned in ApplyReferenceLayout (frmPOS.Layout.cs).
+            _lblDiscount.Text = "Discount";
+            _lblDiscountHint.Text = "Select Senior Citizen or PWD to apply 20%";
+            _cmbDiscountType.Items.AddRange(StatutoryDiscount.Types);
+            _cmbDiscountType.SelectedIndex = 0;
+            _txtDiscountId.Visible = false;
+            pnlCartSummary.Controls.AddRange(new Control[] { _lblDiscount, _cmbDiscountType, _txtDiscountId, _lblDiscountHint });
+
+            _cmbDiscountType.SelectedIndexChanged += (s, e) =>
+            {
+                bool statutory = StatutoryDiscount.IsStatutory(DiscountType);
+                _txtDiscountId.Enabled = statutory;
+                _txtDiscountId.Visible = statutory;
+                _lblDiscountHint.Visible = !statutory;
+                _txtDiscountId.PlaceholderText = statutory ? $"{DiscountType} ID number (required)" : string.Empty;
+                if (!statutory) _txtDiscountId.Clear();
+                DiscountChanged?.Invoke(this, EventArgs.Empty);
+            };
+        }
+
+        public string DiscountType => StatutoryDiscount.IsStatutory(_cmbDiscountType.SelectedItem as string)
+            ? (string)_cmbDiscountType.SelectedItem! : string.Empty;
+
+        public string DiscountIdNumber => _txtDiscountId.Text.Trim();
+
+        public void ResetDiscount()
+        {
+            if (InvokeRequired) { Invoke(new Action(ResetDiscount)); return; }
+            _txtDiscountId.Clear();
+            _cmbDiscountType.SelectedIndex = 0;
+        }
+
+        public void ShowReceipt(Transaction sale)
+        {
+            if (InvokeRequired) { Invoke(new Action<Transaction>(ShowReceipt), sale); return; }
+            StoreProfile? store = null;
+            try
+            {
+                var settings = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+                    .GetRequiredService<ISettingsService>(Program.ServiceProvider!);
+                // Run off the UI thread: blocking here on the UI context would deadlock the till.
+                store = Task.Run(settings.GetStoreProfileAsync).GetAwaiter().GetResult();
+            }
+            catch { /* receipt still prints without the store header */ }
+            using var receipt = new frmReceipt(sale, store);
+            receipt.ShowDialog(this);
+        }
+
+        public event EventHandler? DiscountChanged;
+
+        #endregion
 
         private void frmPOS_Load(object? sender, EventArgs e)
         {
             WireUpEventHandlers();
             ShowCashierIdentity();
             ApplyRolePermissions();
+            FormClosing += FrmPOS_FormClosing;
             FormLoaded?.Invoke(this, EventArgs.Empty);
             // Load recently sold via presenter already; additionally ensure focus and prompt
             SetFocusToSearch();
@@ -48,7 +156,7 @@ namespace InventoryAndSalesManagementSystem
                 if (!RolePolicy.CanCreateProduct(session.Role))
                 {
                     btnQuickAdd.Enabled = false;
-                    const string reason = "Adding products is restricted to administrators.";
+                    const string reason = "Cashiers can't add products. Ask a manager.";
                     _roleToolTip.SetToolTip(btnQuickAdd, reason);
                     // A disabled control never fires the mouse events SetToolTip relies on, so the
                     // tip above would never actually appear on hover. Attach the fallback that shows
@@ -73,7 +181,8 @@ namespace InventoryAndSalesManagementSystem
                 if (session.IsAuthenticated)
                 {
                     var role = string.IsNullOrWhiteSpace(session.Role) ? "" : $" ({session.Role})";
-                    lblCashierIdentity.Text = $"👤 {session.FullName}{role}";
+                    lblCashierIdentity.Text = $"{session.FullName}{role}";
+                    UpdateAvatar(session.FullName);
                 }
                 else
                 {
@@ -93,11 +202,13 @@ namespace InventoryAndSalesManagementSystem
             {
                 var inventory = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IInventoryService>(Program.ServiceProvider!);
                 var categories = await inventory.GetAllCategoriesAsync();
+                categories.Insert(0, new Category { CategoryID = 0, CategoryName = "All categories" });
                 cmbCategory.DataSource = categories;
                 cmbCategory.DisplayMember = "CategoryName";
                 cmbCategory.ValueMember = "CategoryID";
 
                 var suppliers = await inventory.GetAllSuppliersAsync();
+                suppliers.Insert(0, new Supplier { SupplierID = 0, SupplierName = "All suppliers" });
                 cmbSupplier.DataSource = suppliers;
                 cmbSupplier.DisplayMember = "SupplierName";
                 cmbSupplier.ValueMember = "SupplierID";
@@ -115,16 +226,28 @@ namespace InventoryAndSalesManagementSystem
             rbBarcode.CheckedChanged += RbSearchMode_CheckedChanged;
             rbCode.CheckedChanged += RbSearchMode_CheckedChanged;
 
+            // Keyboard-first checkout: scan/type + Enter, arrows to pick, +/- on the cart
+            txtBarcodeSearch.KeyDown += TxtBarcodeSearch_KeyDown;
+            dgvCart.KeyDown += DgvCart_KeyDown;
+            dgvProductTiles.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode != Keys.Enter || dgvProductTiles.CurrentRow?.Tag is not Product p) return;
+                e.Handled = e.SuppressKeyPress = true;
+                ProductSelected?.Invoke(this, p.ProductID);
+            };
+            _searchDebounce.Tick += (s, e) => { _searchDebounce.Stop(); RunSearchFromBox(); };
+            txtBarcodeSearch.PlaceholderText = "Scan or type, Enter to add  (5*code = qty)";
+
             // Filter events
             btnApplyFilters.Click += BtnApplyFilters_Click;
             btnResetFilters.Click += BtnResetFilters_Click;
 
             // Product grid events
             dgvProductTiles.CellClick += DgvProductTiles_CellClick;
-            dgvProductTiles.CellDoubleClick += DgvProductTiles_CellDoubleClick;
 
             // Recently sold events
-            lstRecentlySold.SelectedIndexChanged += LstRecentlySold_SelectedIndexChanged;
+            lstRecentlySold.MouseClick += (s, e) => AddRecentlySold(lstRecentlySold.IndexFromPoint(e.Location));
+            lstRecentlySold.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) AddRecentlySold(lstRecentlySold.SelectedIndex); };
             lstRecentlySold.DrawItem += LstRecentlySold_DrawItem;
 
             // Cart events
@@ -152,37 +275,122 @@ namespace InventoryAndSalesManagementSystem
         }
 
         #region Search Events
+        private readonly System.Windows.Forms.Timer _searchDebounce = new() { Interval = 250 };
+        private bool _rowPicked;   // user moved the highlight with the arrow keys since the last keystroke
+        private bool _filtered;    // product list currently shows search results
+
         private void TxtBarcodeSearch_TextChanged(object? sender, EventArgs e)
         {
-            if (txtBarcodeSearch.Text.Length >= 2)
+            _rowPicked = false;
+            _searchDebounce.Stop();
+            if (txtBarcodeSearch.Text.Length >= 2) _searchDebounce.Start(); // wait for a pause so fast scanner input doesn't race
+            else if (_filtered) { _filtered = false; _ = ExecuteAdvancedSearch(string.Empty, "Name"); }
+        }
+
+        private void RunSearchFromBox()
+        {
+            var text = txtBarcodeSearch.Text;
+            if (text.Length < 2) return;
+            // "5*soap" -> search for "soap"
+            var term = ScanInput.TryParse(text, out _, out var t) ? t : text;
+            var searchMode = rbName.Checked ? "Name" : rbBarcode.Checked ? "Barcode" : "Code";
+            _filtered = true;
+            _ = ExecuteAdvancedSearch(term, searchMode);
+        }
+
+        private void TxtBarcodeSearch_KeyDown(object? sender, KeyEventArgs e)
+        {
+            switch (e.KeyCode)
             {
-                var searchMode = rbName.Checked ? "Name" : rbBarcode.Checked ? "Barcode" : "Code";
-                _ = ExecuteAdvancedSearch(txtBarcodeSearch.Text, searchMode);
+                case Keys.Enter:
+                    e.SuppressKeyPress = e.Handled = true;
+                    _searchDebounce.Stop();
+                    SubmitSearchBox();
+                    break;
+                case Keys.Down:
+                case Keys.Up:
+                    e.SuppressKeyPress = e.Handled = true;
+                    MoveProductSelection(e.KeyCode == Keys.Down ? 1 : -1);
+                    break;
+                case Keys.Escape:
+                    e.SuppressKeyPress = e.Handled = true;
+                    ResetSearchBox();
+                    break;
             }
+        }
+
+        private void SubmitSearchBox()
+        {
+            var text = txtBarcodeSearch.Text.Trim();
+            // An arrow-picked row wins over the typed text ("soap" + Down + Enter adds the highlighted row).
+            if (_rowPicked && dgvProductTiles.CurrentRow?.Tag is Product picked)
+            {
+                ResetSearchBox();
+                ProductSelected?.Invoke(this, picked.ProductID);
+                return;
+            }
+            if (text.Length == 0)
+            {
+                // Empty box + Enter: add the highlighted row, if any.
+                if (dgvProductTiles.CurrentRow?.Tag is Product current) ProductSelected?.Invoke(this, current.ProductID);
+                return;
+            }
+            ResetSearchBox();
+            ScanSubmitted?.Invoke(this, text);
+        }
+
+        private void ResetSearchBox()
+        {
+            _searchDebounce.Stop();
+            txtBarcodeSearch.Clear();
+            _rowPicked = false;
+            if (_filtered) { _filtered = false; _ = ExecuteAdvancedSearch(string.Empty, "Name"); }
+            txtBarcodeSearch.Focus();
+        }
+
+        private void MoveProductSelection(int step)
+        {
+            if (dgvProductTiles.Rows.Count == 0) return;
+            int current = dgvProductTiles.CurrentRow?.Index ?? (step > 0 ? -1 : dgvProductTiles.Rows.Count);
+            int next = Math.Clamp(current + step, 0, dgvProductTiles.Rows.Count - 1);
+            dgvProductTiles.ClearSelection();
+            dgvProductTiles.Rows[next].Selected = true;
+            dgvProductTiles.CurrentCell = dgvProductTiles.Rows[next].Cells[0];
+            _rowPicked = true;
+        }
+
+        private void DgvCart_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (dgvCart.CurrentRow?.Tag is not CartItem item) return;
+            switch (e.KeyCode)
+            {
+                case Keys.Add: case Keys.Oemplus:
+                    e.Handled = true; ProductQuantityAdjusted?.Invoke(this, (item.ProductID, +1)); break;
+                case Keys.Subtract: case Keys.OemMinus:
+                    e.Handled = true; ProductQuantityAdjusted?.Invoke(this, (item.ProductID, -1)); break;
+                case Keys.Delete:
+                    e.Handled = true; ProductRemoved?.Invoke(this, item.ProductID); break;
+            }
+        }
+
+        /// <summary>Checkout shortcuts: F2 = back to the search box, F9 = Process Sale.</summary>
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.F2) { txtBarcodeSearch.Focus(); txtBarcodeSearch.SelectAll(); return true; }
+            if (keyData == Keys.F9 && btnProcessSale.Enabled) { btnProcessSale.PerformClick(); return true; }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private void BtnSearch_Click(object? sender, EventArgs e)
         {
-            if (!string.IsNullOrEmpty(txtBarcodeSearch.Text))
-            {
-                var searchMode = rbName.Checked ? "Name" : rbBarcode.Checked ? "Barcode" : "Code";
-                _ = ExecuteAdvancedSearch(txtBarcodeSearch.Text, searchMode);
-            }
+            if (!string.IsNullOrEmpty(txtBarcodeSearch.Text)) RunSearchFromBox();
         }
 
-        private void BtnClearSearch_Click(object? sender, EventArgs e)
-        {
-            txtBarcodeSearch.Clear();
-            ClearSearch();
-        }
+        private void BtnClearSearch_Click(object? sender, EventArgs e) => ClearSearch();
 
         private void RbSearchMode_CheckedChanged(object? sender, EventArgs e)
         {
-            if (txtBarcodeSearch.Text.Length >= 2)
-            {
-                var searchMode = rbName.Checked ? "Name" : rbBarcode.Checked ? "Barcode" : "Code";
-                _ = ExecuteAdvancedSearch(txtBarcodeSearch.Text, searchMode);
-            }
+            RunSearchFromBox();
         }
         #endregion
 
@@ -213,8 +421,9 @@ namespace InventoryAndSalesManagementSystem
         {
             try
             {
-                cmbCategory.SelectedIndex = 0;
-                cmbSupplier.SelectedIndex = 0;
+                txtBarcodeSearch.Clear();
+                if (cmbCategory.Items.Count > 0) cmbCategory.SelectedIndex = 0;
+                if (cmbSupplier.Items.Count > 0) cmbSupplier.SelectedIndex = 0;
                 SetLoading(true);
                 var posService = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IPOSService>(Program.ServiceProvider!);
                 var products = await posService.SearchProductsAdvancedAsync(string.Empty, "Name", null, null, null);
@@ -258,24 +467,13 @@ namespace InventoryAndSalesManagementSystem
                 ProductSelected?.Invoke(this, product.ProductID);
             }
         }
-
-        private void DgvProductTiles_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
-        {
-            if (e.RowIndex >= 0 && dgvProductTiles.Rows[e.RowIndex].Tag is Product product)
-            {
-                // TODO: Show quantity dialog
-                ProductSelected?.Invoke(this, product.ProductID);
-            }
-        }
         #endregion
 
         #region Recently Sold Events
-        private void LstRecentlySold_SelectedIndexChanged(object? sender, EventArgs e)
+        private void AddRecentlySold(int index)
         {
-            if (lstRecentlySold.SelectedItem is RecentlySoldEntry entry)
-            {
+            if (index >= 0 && index < lstRecentlySold.Items.Count && lstRecentlySold.Items[index] is RecentlySoldEntry entry)
                 ProductSelected?.Invoke(this, entry.Product.ProductID);
-            }
         }
 
         // Owner-draw each entry so it spans the full width of the (wide) panel: product name on the
@@ -289,9 +487,9 @@ namespace InventoryAndSalesManagementSystem
             if (lstRecentlySold.Items[e.Index] is RecentlySoldEntry entry)
             {
                 const int priceWidth = 120;
-                var nameRect = new Rectangle(e.Bounds.Left + 6, e.Bounds.Top,
-                    e.Bounds.Width - priceWidth - 12, e.Bounds.Height);
-                var priceRect = new Rectangle(e.Bounds.Right - priceWidth - 6, e.Bounds.Top,
+                var nameRect = new Rectangle(e.Bounds.Left + S(16), e.Bounds.Top,
+                    e.Bounds.Width - priceWidth - S(40), e.Bounds.Height);
+                var priceRect = new Rectangle(e.Bounds.Right - priceWidth - S(20), e.Bounds.Top,
                     priceWidth, e.Bounds.Height);
 
                 TextRenderer.DrawText(e.Graphics, entry.Product.ProductName, e.Font, nameRect, e.ForeColor,
@@ -306,27 +504,53 @@ namespace InventoryAndSalesManagementSystem
         #region Cart Events
         private void BtnClearCart_Click(object? sender, EventArgs e)
         {
-            if (MessageBox.Show("Are you sure you want to clear the cart?", "Clear Cart", 
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-                ClearCartRequested?.Invoke(this, EventArgs.Empty);
-            }
+            if (_cart.Count == 0) return;
+            if (Confirm("Remove all items from the cart?")) ClearCartRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void DgvCart_CellClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex >= 0 && dgvCart.Rows[e.RowIndex].Tag is CartItem item)
+            if (e.RowIndex < 0 || dgvCart.Rows[e.RowIndex].Tag is not CartItem item) return;
+            if (e.ColumnIndex == colCartRemove.Index)
             {
-                if (e.ColumnIndex == 4) // Remove button column
-                {
-                    ProductRemoved?.Invoke(this, item.ProductID);
-                }
-                else if (e.ColumnIndex == 2) // Quantity column
-                {
-                    // TODO: Show quantity edit dialog
-                    ProductQuantityChanged?.Invoke(this, item.ProductID);
-                }
+                ProductRemoved?.Invoke(this, item.ProductID);
             }
+            else if (e.ColumnIndex == colCartQty.Index)
+            {
+                int? quantity = PromptQuantity(item);
+                if (quantity is int q && q != item.Quantity)
+                    ProductQuantityAdjusted?.Invoke(this, (item.ProductID, q - item.Quantity));
+            }
+        }
+
+        private int? PromptQuantity(CartItem item)
+        {
+            using var f = new Form
+            {
+                Text = "Change quantity", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
+                StartPosition = FormStartPosition.CenterParent, ShowInTaskbar = false, BackColor = Color.White,
+                ClientSize = new Size(S(320), S(150)), Font = new Font("Segoe UI", 9F)
+            };
+            var label = new Label { Text = item.ProductName, AutoEllipsis = true, Font = new Font("Segoe UI Semibold", 10F) };
+            label.SetBounds(S(20), S(16), S(280), S(24));
+            var number = new NumericUpDown { Minimum = 0, Maximum = ScanInput.MaxQuantity, Value = Math.Min(item.Quantity, ScanInput.MaxQuantity), Font = new Font("Segoe UI", 12F) };
+            number.SetBounds(S(20), S(48), S(280), S(32));
+            var ok = new Button { Text = "Update", DialogResult = DialogResult.OK };
+            ok.SetBounds(S(112), S(102), S(90), S(34));
+            var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
+            cancel.SetBounds(S(210), S(102), S(90), S(34));
+            f.Controls.AddRange(new Control[] { label, number, ok, cancel });
+            f.AcceptButton = ok; f.CancelButton = cancel;
+            ModernTheme.MakePrimary(ok); ModernTheme.MakeSecondary(cancel);
+            f.Shown += (s, e) => { number.Focus(); number.Select(0, number.Text.Length); };
+            return f.ShowDialog(this) == DialogResult.OK ? (int)number.Value : null;
+        }
+
+        private void FrmPOS_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            if (_cart.Count > 0 && e.CloseReason == CloseReason.UserClosing
+                && !Confirm("The cart still has items that haven't been paid for or suspended. Discard them and leave?"))
+                e.Cancel = true;
         }
         #endregion
 
@@ -443,13 +667,14 @@ namespace InventoryAndSalesManagementSystem
                     product.CategoryName);
 
                 // Color coding for stock levels
-                if (product.CurrentStock < 10)
+                if (product.CurrentStock <= product.ReorderLevel)
                 {
-                    row.Cells[0].Style.ForeColor = Color.Red;
-                }
-                else if (product.CurrentStock < 20)
-                {
-                    row.DefaultCellStyle.BackColor = Color.Orange;
+                    var low = new Font(dgvProductTiles.DefaultCellStyle.Font ?? Font, FontStyle.Bold);
+                    foreach (int i in new[] { 0, 1, 2 })
+                    {
+                        row.Cells[i].Style.ForeColor = ModernTheme.DangerText;
+                        if (i != 1) row.Cells[i].Style.Font = low;
+                    }
                 }
 
                 dgvProductTiles.Rows.Add(row);
@@ -517,8 +742,18 @@ namespace InventoryAndSalesManagementSystem
                 return;
             }
 
-            txtBarcodeSearch.Clear();
-            dgvProductTiles.Rows.Clear();
+            _filtered = true; // force a reload even if nothing was typed
+            ResetSearchBox();
+        }
+
+        public void ReapplyFilters()
+        {
+            bool filtering = txtBarcodeSearch.Text.Trim().Length >= 2
+                             || (cmbCategory.SelectedValue is int c && c > 0)
+                             || (cmbSupplier.SelectedValue is int s && s > 0);
+            if (!filtering) return;
+            var mode = rbName.Checked ? "Name" : rbBarcode.Checked ? "Barcode" : "Code";
+            _ = ExecuteAdvancedSearch(txtBarcodeSearch.Text.Trim(), mode);
         }
 
         public void DisplayCart(List<CartItem> cartItems)
@@ -529,6 +764,8 @@ namespace InventoryAndSalesManagementSystem
                 return;
             }
 
+            // Keep the same line highlighted so +/- keeps working on it after the redraw.
+            int? selectedId = (dgvCart.CurrentRow?.Tag as CartItem)?.ProductID;
             _cart = cartItems;
             dgvCart.Rows.Clear();
 
@@ -542,10 +779,13 @@ namespace InventoryAndSalesManagementSystem
                     item.Quantity,
                     CurrencyFormatter.Format(item.Subtotal));
 
-                dgvCart.Rows.Add(row);
+                int index = dgvCart.Rows.Add(row);
+                if (item.ProductID == selectedId) dgvCart.CurrentCell = dgvCart.Rows[index].Cells[0];
             }
 
-            lblItemCount.Text = $"{cartItems.Count} items";
+            int units = cartItems.Sum(i => i.Quantity);
+            lblItemCount.Text = units == 1 ? "1 item" : $"{units} items";
+            pnlCartEmpty.Visible = cartItems.Count == 0;
         }
 
         public void UpdateCartSummary(decimal subtotal, decimal discount, decimal tax, decimal total)
@@ -557,10 +797,10 @@ namespace InventoryAndSalesManagementSystem
             }
 
             _currentTotal = total;
-            lblSubtotal.Text = $"Subtotal: {CurrencyFormatter.Format(subtotal)}";
-            lblDiscountAmount.Text = $"Discount (-): {CurrencyFormatter.Format(discount)}";
-            lblTax.Text = $"Tax: {CurrencyFormatter.Format(tax)}";
-            lblTotal.Text = $"TOTAL: {CurrencyFormatter.Format(total)}";
+            lblSubtotal.Text = CurrencyFormatter.Format(subtotal);
+            lblDiscountAmount.Text = CurrencyFormatter.Format(discount);
+            lblTax.Text = CurrencyFormatter.Format(tax);
+            lblTotal.Text = CurrencyFormatter.Format(total);
 
             // Keep the live "Change:" display in sync when the cart (and thus the total) changes
             // after an amount has already been entered — otherwise the change stays stale until the
@@ -581,10 +821,11 @@ namespace InventoryAndSalesManagementSystem
 
             dgvCart.Rows.Clear();
             lblItemCount.Text = "0 items";
-            lblSubtotal.Text = $"Subtotal: {CurrencyFormatter.Format(0m)}";
-            lblDiscountAmount.Text = $"Discount (-): {CurrencyFormatter.Format(0m)}";
-            lblTax.Text = $"Tax: {CurrencyFormatter.Format(0m)}";
-            lblTotal.Text = $"TOTAL: {CurrencyFormatter.Format(0m)}";
+            pnlCartEmpty.Visible = true;
+            lblSubtotal.Text = CurrencyFormatter.Format(0m);
+            lblDiscountAmount.Text = CurrencyFormatter.Format(0m);
+            lblTax.Text = CurrencyFormatter.Format(0m);
+            lblTotal.Text = CurrencyFormatter.Format(0m);
         }
 
         public void ShowCartMessage(string message)
@@ -617,7 +858,17 @@ namespace InventoryAndSalesManagementSystem
                 return;
             }
 
-            lblChange.Text = $"Change: {CurrencyFormatter.Format(change)}";
+            // A negative "change" means the customer still owes money - say so instead of showing "-₱24.15".
+            if (change < 0)
+            {
+                lblChange.Text = $"Balance due: {CurrencyFormatter.Format(-change)}";
+                lblChange.ForeColor = ModernTheme.DangerText;
+            }
+            else
+            {
+                lblChange.Text = $"Change: {CurrencyFormatter.Format(change)}";
+                lblChange.ForeColor = ModernTheme.SuccessGreen;
+            }
         }
 
         public void ClearPaymentFields()
@@ -659,6 +910,40 @@ namespace InventoryAndSalesManagementSystem
                 MessageBoxButtons.OK, isError ? MessageBoxIcon.Error : MessageBoxIcon.Information);
         }
 
+        public bool Confirm(string question) =>
+            MessageBox.Show(this, question, "Please confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+
+        private readonly Label _toast = new() { AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Visible = false, Font = new Font("Segoe UI Semibold", 10F) };
+        private readonly System.Windows.Forms.Timer _toastTimer = new() { Interval = 2500 };
+
+        public void ShowToast(string message, bool isError = false)
+        {
+            if (InvokeRequired) { Invoke(new Action<string, bool>(ShowToast), message, isError); return; }
+
+            if (_toast.Parent == null)
+            {
+                pnlPosHeader.Controls.Add(_toast);
+                _toast.Height = 34;
+                _toastTimer.Tick += (s, e) => { _toastTimer.Stop(); _toast.Visible = false; };
+                pnlPosHeader.SizeChanged += (s, e) => PlaceToast();
+            }
+            _toast.Text = message;
+            _toast.BackColor = isError ? ModernTheme.DangerLight : ModernTheme.PrimaryLight;
+            _toast.ForeColor = isError ? ModernTheme.DangerText : ModernTheme.PrimaryDark;
+            PlaceToast();
+            _toast.Visible = true;
+            _toast.BringToFront();
+            _toastTimer.Stop(); _toastTimer.Start();
+            if (isError) System.Media.SystemSounds.Beep.Play();
+        }
+
+        private void PlaceToast()
+        {
+            int w = Math.Min(560, Math.Max(240, pnlPosHeader.Width / 3));
+            _toast.Width = w;
+            _toast.Location = new Point((pnlPosHeader.Width - w) / 2, (pnlPosHeader.Height - _toast.Height) / 2);
+        }
+
         public void SetFocusToSearch()
         {
             if (InvokeRequired)
@@ -676,6 +961,8 @@ namespace InventoryAndSalesManagementSystem
         public event EventHandler<int>? ProductSelected;
         public event EventHandler<int>? ProductQuantityChanged;
         public event EventHandler<int>? ProductRemoved;
+        public event EventHandler<string>? ScanSubmitted;
+        public event EventHandler<(int ProductId, int Delta)>? ProductQuantityAdjusted;
         public event EventHandler? ClearCartRequested;
         public event EventHandler? ProcessSaleRequested;
         public event EventHandler? SuspendSaleRequested;

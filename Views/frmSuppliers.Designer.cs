@@ -68,7 +68,7 @@ namespace InventoryAndSalesManagementSystem
             this.btnAdd.Size = new Size(72, 29);
             this.btnAdd.Text = "Add";
             this.btnAdd.FlatStyle = FlatStyle.Flat;
-            this.btnAdd.BackColor = Color.FromArgb(40, 167, 69);
+            this.btnAdd.BackColor = Color.FromArgb(21, 128, 61);
             this.btnAdd.ForeColor = Color.White;
             this.btnAdd.UseVisualStyleBackColor = false;
 
@@ -76,7 +76,7 @@ namespace InventoryAndSalesManagementSystem
             this.btnEdit.Size = new Size(72, 29);
             this.btnEdit.Text = "Edit";
             this.btnEdit.FlatStyle = FlatStyle.Flat;
-            this.btnEdit.BackColor = Color.FromArgb(0, 120, 212);
+            this.btnEdit.BackColor = Color.FromArgb(15, 118, 110);
             this.btnEdit.ForeColor = Color.White;
             this.btnEdit.UseVisualStyleBackColor = false;
 
@@ -84,7 +84,7 @@ namespace InventoryAndSalesManagementSystem
             this.btnDelete.Size = new Size(72, 29);
             this.btnDelete.Text = "Delete";
             this.btnDelete.FlatStyle = FlatStyle.Flat;
-            this.btnDelete.BackColor = Color.FromArgb(220, 53, 69);
+            this.btnDelete.BackColor = Color.FromArgb(185, 28, 28);
             this.btnDelete.ForeColor = Color.White;
             this.btnDelete.UseVisualStyleBackColor = false;
 

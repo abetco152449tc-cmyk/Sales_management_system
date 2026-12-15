@@ -58,7 +58,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // picLogo
             // 
-            picLogo.BackColor = Color.FromArgb(0, 120, 212);
+            picLogo.BackColor = Color.FromArgb(15, 118, 110);
             picLogo.Location = new Point(211, 53);
             picLogo.Margin = new Padding(3, 4, 3, 4);
             picLogo.Name = "picLogo";
@@ -70,7 +70,7 @@ namespace InventoryAndSalesManagementSystem
             // lblSystemTitle1
             // 
             lblSystemTitle1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblSystemTitle1.ForeColor = Color.FromArgb(0, 120, 212);
+            lblSystemTitle1.ForeColor = Color.FromArgb(15, 118, 110);
             lblSystemTitle1.Location = new Point(91, 173);
             lblSystemTitle1.Name = "lblSystemTitle1";
             lblSystemTitle1.Size = new Size(331, 27);
@@ -81,7 +81,7 @@ namespace InventoryAndSalesManagementSystem
             // lblSystemTitle2
             // 
             lblSystemTitle2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblSystemTitle2.ForeColor = Color.FromArgb(0, 120, 212);
+            lblSystemTitle2.ForeColor = Color.FromArgb(15, 118, 110);
             lblSystemTitle2.Location = new Point(91, 200);
             lblSystemTitle2.Name = "lblSystemTitle2";
             lblSystemTitle2.Size = new Size(331, 27);
@@ -163,7 +163,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnLogin
             // 
-            btnLogin.BackColor = Color.FromArgb(0, 120, 212);
+            btnLogin.BackColor = Color.FromArgb(15, 118, 110);
             btnLogin.Cursor = Cursors.Hand;
             btnLogin.FlatAppearance.BorderSize = 0;
             btnLogin.FlatStyle = FlatStyle.Flat;
@@ -191,7 +191,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // pnlRoleSelection
             // 
-            pnlRoleSelection.BackColor = Color.FromArgb(243, 249, 253);
+            pnlRoleSelection.BackColor = Color.FromArgb(240, 247, 246);
             pnlRoleSelection.BorderStyle = BorderStyle.FixedSingle;
             pnlRoleSelection.Controls.Add(rbCashier);
             pnlRoleSelection.Controls.Add(rbAdmin);
@@ -244,7 +244,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             lblRoleRequired.AutoSize = true;
             lblRoleRequired.Font = new Font("Segoe UI", 9F);
-            lblRoleRequired.ForeColor = Color.FromArgb(209, 52, 56);
+            lblRoleRequired.ForeColor = Color.FromArgb(185, 28, 28);
             lblRoleRequired.Location = new Point(78, 153);
             lblRoleRequired.Name = "lblRoleRequired";
             lblRoleRequired.Size = new Size(15, 20);
@@ -267,14 +267,14 @@ namespace InventoryAndSalesManagementSystem
             btnShowPassword.Cursor = Cursors.Hand;
             btnShowPassword.FlatAppearance.BorderColor = Color.FromArgb(200, 200, 200);
             btnShowPassword.FlatStyle = FlatStyle.Flat;
-            btnShowPassword.Font = new Font("Segoe UI", 10F);
+            btnShowPassword.Font = new Font("Segoe UI", 8F);
             btnShowPassword.Location = new Point(371, 92);
             btnShowPassword.Margin = new Padding(3, 4, 3, 4);
             btnShowPassword.Name = "btnShowPassword";
             btnShowPassword.Size = new Size(34, 31);
             btnShowPassword.TabIndex = 8;
             btnShowPassword.TabStop = false;
-            btnShowPassword.Text = "👁";
+            btnShowPassword.Text = "Show";
             btnShowPassword.UseVisualStyleBackColor = false;
             btnShowPassword.Click += btnShowPassword_Click_1;
             // 
@@ -296,7 +296,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             lblPasswordRequired.AutoSize = true;
             lblPasswordRequired.Font = new Font("Segoe UI", 9F);
-            lblPasswordRequired.ForeColor = Color.FromArgb(209, 52, 56);
+            lblPasswordRequired.ForeColor = Color.FromArgb(185, 28, 28);
             lblPasswordRequired.Location = new Point(82, 96);
             lblPasswordRequired.Name = "lblPasswordRequired";
             lblPasswordRequired.Size = new Size(15, 20);
@@ -330,7 +330,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             lblUsernameRequired.AutoSize = true;
             lblUsernameRequired.Font = new Font("Segoe UI", 9F);
-            lblUsernameRequired.ForeColor = Color.FromArgb(209, 52, 56);
+            lblUsernameRequired.ForeColor = Color.FromArgb(185, 28, 28);
             lblUsernameRequired.Location = new Point(86, 47);
             lblUsernameRequired.Name = "lblUsernameRequired";
             lblUsernameRequired.Size = new Size(15, 20);
@@ -351,7 +351,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             lnkForgotPassword.AutoSize = true;
             lnkForgotPassword.Font = new Font("Segoe UI", 8F);
-            lnkForgotPassword.LinkColor = Color.FromArgb(0, 120, 212);
+            lnkForgotPassword.LinkColor = Color.FromArgb(15, 118, 110);
             lnkForgotPassword.Location = new Point(137, 687);
             lnkForgotPassword.Name = "lnkForgotPassword";
             lnkForgotPassword.Size = new Size(118, 19);
@@ -374,7 +374,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             lnkNeedHelp.AutoSize = true;
             lnkNeedHelp.Font = new Font("Segoe UI", 8F);
-            lnkNeedHelp.LinkColor = Color.FromArgb(0, 120, 212);
+            lnkNeedHelp.LinkColor = Color.FromArgb(15, 118, 110);
             lnkNeedHelp.Location = new Point(280, 687);
             lnkNeedHelp.Name = "lnkNeedHelp";
             lnkNeedHelp.Size = new Size(79, 19);
@@ -390,7 +390,7 @@ namespace InventoryAndSalesManagementSystem
             lblVersion.Name = "lblVersion";
             lblVersion.Size = new Size(240, 20);
             lblVersion.TabIndex = 11;
-            lblVersion.Text = "Version 1.0.0 | © 2025 KNUST IT Project";
+            lblVersion.Text = "Version 1.0.0 | © 2026 Gen IT Project";
             lblVersion.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // frmLogin
@@ -414,7 +414,7 @@ namespace InventoryAndSalesManagementSystem
             MaximizeBox = false;
             Name = "frmLogin";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Inventory and Sales Management System - Login";
+            Text = "Sales Management System - Login";
             ((System.ComponentModel.ISupportInitialize)picLogo).EndInit();
             grpLogin.ResumeLayout(false);
             grpLogin.PerformLayout();

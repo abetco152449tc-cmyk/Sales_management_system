@@ -19,6 +19,9 @@ namespace InventoryAndSalesManagementSystem
         public frmSuspendedSales(IPOSService posService, ICurrentUserSession session)
         {
             InitializeComponent();
+            InventoryAndSalesManagementSystem.Common.ModernTheme.Apply(this);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakePrimary(btnResume);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakeDanger(btnDelete);
             _posService = posService;
             _session = session;
 

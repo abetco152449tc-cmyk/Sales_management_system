@@ -20,5 +20,14 @@ namespace InventoryAndSalesManagementSystem.Common
         /// </summary>
         public static decimal ComputeChange(decimal amountReceived, decimal total)
             => amountReceived - total;
+
+        /// <summary>
+        /// What to give back for one line: its share of what the customer actually paid, so tax and
+        /// any discount on the original sale are refunded in the same proportion.
+        /// </summary>
+        public static decimal ComputeRefund(decimal lineSubtotal, decimal saleSubtotal, decimal saleTotal)
+            => saleSubtotal <= 0
+                ? lineSubtotal
+                : System.Math.Round(lineSubtotal * saleTotal / saleSubtotal, 2, System.MidpointRounding.AwayFromZero);
     }
 }

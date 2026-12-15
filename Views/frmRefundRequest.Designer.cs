@@ -19,8 +19,6 @@ namespace InventoryAndSalesManagementSystem
             this.lblTransactionID = new Label();
             this.txtTransactionID = new TextBox();
             this.btnLoadTransaction = new Button();
-            this.btnSearchByReceipt = new Button();
-            this.lblTransactionInfo = new Label();
             this.lblTransactionDate = new Label();
             this.lblTransactionCashier = new Label();
             this.lblTransactionTotal = new Label();
@@ -29,184 +27,178 @@ namespace InventoryAndSalesManagementSystem
             this.colQty = new DataGridViewTextBoxColumn();
             this.colPrice = new DataGridViewTextBoxColumn();
             this.colSubtotal = new DataGridViewTextBoxColumn();
+            this.colReturned = new DataGridViewTextBoxColumn();
             this.colRefund = new DataGridViewCheckBoxColumn();
-            this.lblRefundInfo = new Label();
-            this.lblRefundAmount = new Label();
-            this.numRefundAmount = new NumericUpDown();
             this.lblRefundReason = new Label();
+            this._cmbReason = new ComboBox();
             this.txtRefundReason = new TextBox();
             this.lblCustomerName = new Label();
             this.txtCustomerName = new TextBox();
             this.lblCustomerContact = new Label();
             this.txtCustomerContact = new TextBox();
+            this.lblRefundAmount = new Label();
+            this.numRefundAmount = new NumericUpDown();
+            this._lblApproval = new Label();
             this.btnSubmitRequest = new Button();
             this.btnCancel = new Button();
 
             this.SuspendLayout();
 
-            // Form setup
-            this.AutoScaleDimensions = new SizeF(8F, 20F);
-            this.AutoScaleMode = AutoScaleMode.Font;
-            this.ClientSize = new Size(800, 700);
+            // Coordinates below are for 96 DPI; WinForms scales them to the actual display.
+            this.AutoScaleDimensions = new SizeF(96F, 96F);
+            this.AutoScaleMode = AutoScaleMode.Dpi;
+            this.ClientSize = new Size(760, 604);
             this.Text = "Refund Request";
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
+            this.AcceptButton = this.btnLoadTransaction;
+            this.CancelButton = this.btnCancel;
 
-            // Title
-            this.lblTitle.Location = new Point(20, 20);
-            this.lblTitle.Size = new Size(760, 30);
-            this.lblTitle.Text = "Initiate Return/Refund";
-            this.lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            this.lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+            this.lblTitle.AutoSize = true;
+            this.lblTitle.Location = new Point(20, 14);
+            this.lblTitle.Text = "Return / Refund";
+            this.lblTitle.Font = new Font("Segoe UI Semibold", 15F);
 
-            // Transaction Search
-            this.lblTransactionID.Location = new Point(20, 70);
-            this.lblTransactionID.Size = new Size(100, 20);
-            this.lblTransactionID.Text = "Transaction ID:";
-            this.lblTransactionID.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblTransactionID.AutoSize = true;
+            this.lblTransactionID.Location = new Point(21, 54);
+            this.lblTransactionID.Text = "Sale code (from the receipt)";
 
-            this.txtTransactionID.Location = new Point(130, 67);
-            this.txtTransactionID.Size = new Size(200, 25);
-            this.txtTransactionID.PlaceholderText = "Transaction code or ID";
+            this.txtTransactionID.Location = new Point(24, 77);
+            this.txtTransactionID.Size = new Size(320, 25);
+            this.txtTransactionID.PlaceholderText = "e.g. TRX-20260131-101500123";
 
-            this.btnLoadTransaction.Location = new Point(340, 65);
-            this.btnLoadTransaction.Size = new Size(100, 30);
-            this.btnLoadTransaction.Text = "Load Transaction";
+            this.btnLoadTransaction.Location = new Point(356, 74);
+            this.btnLoadTransaction.Size = new Size(110, 31);
+            this.btnLoadTransaction.Text = "Load sale";
 
-            this.btnSearchByReceipt.Location = new Point(450, 65);
-            this.btnSearchByReceipt.Size = new Size(120, 30);
-            this.btnSearchByReceipt.Text = "Search by Receipt";
-
-            // Transaction Info
-            this.lblTransactionInfo.Location = new Point(20, 110);
-            this.lblTransactionInfo.Size = new Size(100, 20);
-            this.lblTransactionInfo.Text = "Transaction Details:";
-            this.lblTransactionInfo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-
-            this.lblTransactionDate.Location = new Point(20, 135);
-            this.lblTransactionDate.Size = new Size(200, 20);
+            this.lblTransactionDate.Location = new Point(21, 116);
+            this.lblTransactionDate.Size = new Size(240, 20);
             this.lblTransactionDate.Text = "Date: -";
 
-            this.lblTransactionCashier.Location = new Point(20, 155);
-            this.lblTransactionCashier.Size = new Size(200, 20);
+            this.lblTransactionCashier.Location = new Point(270, 116);
+            this.lblTransactionCashier.Size = new Size(260, 20);
             this.lblTransactionCashier.Text = "Cashier: -";
 
-            this.lblTransactionTotal.Location = new Point(20, 175);
+            this.lblTransactionTotal.Location = new Point(536, 116);
             this.lblTransactionTotal.Size = new Size(200, 20);
-            this.lblTransactionTotal.Text = "Total: -";
+            this.lblTransactionTotal.TextAlign = ContentAlignment.TopRight;
+            this.lblTransactionTotal.Font = new Font("Segoe UI Semibold", 9F);
+            this.lblTransactionTotal.Text = "Total paid: -";
 
-            // Transaction Items Grid
-            this.dgvTransactionItems.Location = new Point(20, 210);
-            this.dgvTransactionItems.Size = new Size(750, 200);
+            this.dgvTransactionItems.Location = new Point(24, 142);
+            this.dgvTransactionItems.Size = new Size(712, 212);
             this.dgvTransactionItems.AllowUserToAddRows = false;
             this.dgvTransactionItems.AllowUserToDeleteRows = false;
+            this.dgvTransactionItems.AllowUserToResizeRows = false;
+            this.dgvTransactionItems.RowHeadersVisible = false;
+            this.dgvTransactionItems.MultiSelect = false;
             this.dgvTransactionItems.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            this.dgvTransactionItems.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvTransactionItems.Columns.AddRange(new DataGridViewColumn[] {
-                this.colProduct, this.colQty, this.colPrice, this.colSubtotal, this.colRefund
+                this.colProduct, this.colQty, this.colPrice, this.colSubtotal, this.colReturned, this.colRefund
             });
 
             this.colProduct.HeaderText = "Product";
             this.colProduct.Name = "colProduct";
-            this.colProduct.Width = 200;
+            this.colProduct.FillWeight = 250;
             this.colProduct.ReadOnly = true;
 
             this.colQty.HeaderText = "Qty";
             this.colQty.Name = "colQty";
-            this.colQty.Width = 60;
+            this.colQty.FillWeight = 60;
             this.colQty.ReadOnly = true;
 
             this.colPrice.HeaderText = "Price";
             this.colPrice.Name = "colPrice";
-            this.colPrice.Width = 80;
+            this.colPrice.FillWeight = 100;
             this.colPrice.ReadOnly = true;
 
             this.colSubtotal.HeaderText = "Subtotal";
             this.colSubtotal.Name = "colSubtotal";
-            this.colSubtotal.Width = 80;
+            this.colSubtotal.FillWeight = 100;
             this.colSubtotal.ReadOnly = true;
+
+            this.colReturned.HeaderText = "Returned";
+            this.colReturned.Name = "colReturned";
+            this.colReturned.FillWeight = 90;
+            this.colReturned.ReadOnly = true;
 
             this.colRefund.HeaderText = "Refund";
             this.colRefund.Name = "colRefund";
-            this.colRefund.Width = 60;
+            this.colRefund.FillWeight = 70;
 
-            // Refund Info
-            this.lblRefundInfo.Location = new Point(20, 430);
-            this.lblRefundInfo.Size = new Size(200, 20);
-            this.lblRefundInfo.Text = "Refund Information:";
-            this.lblRefundInfo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblRefundReason.AutoSize = true;
+            this.lblRefundReason.Location = new Point(21, 368);
+            this.lblRefundReason.Text = "Refund reason *";
 
-            this.lblRefundAmount.Location = new Point(20, 460);
-            this.lblRefundAmount.Size = new Size(130, 20);
-            this.lblRefundAmount.Text = "Refund Amount:";
+            this._cmbReason.Location = new Point(24, 390);
+            this._cmbReason.Size = new Size(220, 25);
+            this._cmbReason.DropDownStyle = ComboBoxStyle.DropDownList;
+
+            this.txtRefundReason.Location = new Point(256, 390);
+            this.txtRefundReason.Size = new Size(480, 25);
+            this.txtRefundReason.PlaceholderText = "Notes (optional)";
+            this.txtRefundReason.MaxLength = 200;
+
+            this.lblCustomerName.AutoSize = true;
+            this.lblCustomerName.Location = new Point(21, 428);
+            this.lblCustomerName.Text = "Customer name (optional)";
+
+            this.txtCustomerName.Location = new Point(24, 450);
+            this.txtCustomerName.Size = new Size(350, 25);
+            this.txtCustomerName.MaxLength = 100;
+
+            this.lblCustomerContact.AutoSize = true;
+            this.lblCustomerContact.Location = new Point(383, 428);
+            this.lblCustomerContact.Text = "Customer phone (optional)";
+
+            this.txtCustomerContact.Location = new Point(386, 450);
+            this.txtCustomerContact.Size = new Size(350, 25);
+            this.txtCustomerContact.MaxLength = 30;
+
+            this.lblRefundAmount.AutoSize = true;
+            this.lblRefundAmount.Location = new Point(21, 490);
+            this.lblRefundAmount.Text = "Amount to return";
 
             // Read-only: the amount is computed from the ticked line items, so it can't be mistyped.
-            this.numRefundAmount.Location = new Point(155, 457);
-            this.numRefundAmount.Size = new Size(130, 25);
+            this.numRefundAmount.Location = new Point(24, 511);
+            this.numRefundAmount.Size = new Size(160, 29);
+            this.numRefundAmount.Font = new Font("Segoe UI Semibold", 11F);
             this.numRefundAmount.DecimalPlaces = 2;
-            this.numRefundAmount.Maximum = 100000;
+            this.numRefundAmount.ThousandsSeparator = true;
+            this.numRefundAmount.Maximum = 10000000;
             this.numRefundAmount.ReadOnly = true;
+            this.numRefundAmount.InterceptArrowKeys = false;
+            this.numRefundAmount.Increment = 0;
 
-            this.lblRefundReason.Location = new Point(20, 495);
-            this.lblRefundReason.Size = new Size(130, 20);
-            this.lblRefundReason.Text = "Refund Reason*:";
-            this.lblRefundReason.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this._lblApproval.Location = new Point(200, 502);
+            this._lblApproval.Size = new Size(536, 40);
+            this._lblApproval.TextAlign = ContentAlignment.MiddleLeft;
+            this._lblApproval.ForeColor = Color.FromArgb(120, 53, 15);
+            this._lblApproval.BackColor = Color.FromArgb(254, 243, 199);
 
-            this.txtRefundReason.Location = new Point(155, 492);
-            this.txtRefundReason.Size = new Size(400, 25);
-
-            this.lblCustomerName.Location = new Point(20, 530);
-            this.lblCustomerName.Size = new Size(130, 20);
-            this.lblCustomerName.Text = "Customer Name:";
-
-            this.txtCustomerName.Location = new Point(155, 527);
-            this.txtCustomerName.Size = new Size(180, 25);
-
-            this.lblCustomerContact.Location = new Point(350, 530);
-            this.lblCustomerContact.Size = new Size(120, 20);
-            this.lblCustomerContact.Text = "Customer Phone:";
-
-            this.txtCustomerContact.Location = new Point(475, 527);
-            this.txtCustomerContact.Size = new Size(200, 25);
-
-            // Buttons
-            this.btnSubmitRequest.Location = new Point(500, 570);
-            this.btnSubmitRequest.Size = new Size(120, 35);
-            this.btnSubmitRequest.Text = "Submit Request";
-            this.btnSubmitRequest.BackColor = Color.Blue;
-            this.btnSubmitRequest.ForeColor = Color.White;
-            this.btnSubmitRequest.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-
-            this.btnCancel.Location = new Point(630, 570);
-            this.btnCancel.Size = new Size(100, 35);
+            this.btnCancel.Location = new Point(494, 554);
+            this.btnCancel.Size = new Size(100, 34);
             this.btnCancel.Text = "Cancel";
             this.btnCancel.DialogResult = DialogResult.Cancel;
 
-            // Add controls to form
-            this.Controls.Add(this.lblTitle);
-            this.Controls.Add(this.lblTransactionID);
-            this.Controls.Add(this.txtTransactionID);
-            this.Controls.Add(this.btnLoadTransaction);
-            this.Controls.Add(this.btnSearchByReceipt);
-            this.Controls.Add(this.lblTransactionInfo);
-            this.Controls.Add(this.lblTransactionDate);
-            this.Controls.Add(this.lblTransactionCashier);
-            this.Controls.Add(this.lblTransactionTotal);
-            this.Controls.Add(this.dgvTransactionItems);
-            this.Controls.Add(this.lblRefundInfo);
-            this.Controls.Add(this.lblRefundAmount);
-            this.Controls.Add(this.numRefundAmount);
-            this.Controls.Add(this.lblRefundReason);
-            this.Controls.Add(this.txtRefundReason);
-            this.Controls.Add(this.lblCustomerName);
-            this.Controls.Add(this.txtCustomerName);
-            this.Controls.Add(this.lblCustomerContact);
-            this.Controls.Add(this.txtCustomerContact);
-            this.Controls.Add(this.btnSubmitRequest);
-            this.Controls.Add(this.btnCancel);
+            this.btnSubmitRequest.Location = new Point(604, 554);
+            this.btnSubmitRequest.Size = new Size(132, 34);
+            this.btnSubmitRequest.Text = "Submit Refund";
+
+            this.Controls.AddRange(new Control[] {
+                this.lblTitle, this.lblTransactionID, this.txtTransactionID, this.btnLoadTransaction,
+                this.lblTransactionDate, this.lblTransactionCashier, this.lblTransactionTotal,
+                this.dgvTransactionItems, this.lblRefundReason, this._cmbReason, this.txtRefundReason,
+                this.lblCustomerName, this.txtCustomerName, this.lblCustomerContact, this.txtCustomerContact,
+                this.lblRefundAmount, this.numRefundAmount, this._lblApproval,
+                this.btnCancel, this.btnSubmitRequest
+            });
 
             this.ResumeLayout(false);
+            this.PerformLayout();
         }
 
         // Controls
@@ -214,8 +206,6 @@ namespace InventoryAndSalesManagementSystem
         private Label lblTransactionID;
         private TextBox txtTransactionID;
         private Button btnLoadTransaction;
-        private Button btnSearchByReceipt;
-        private Label lblTransactionInfo;
         private Label lblTransactionDate;
         private Label lblTransactionCashier;
         private Label lblTransactionTotal;
@@ -224,16 +214,18 @@ namespace InventoryAndSalesManagementSystem
         private DataGridViewTextBoxColumn colQty;
         private DataGridViewTextBoxColumn colPrice;
         private DataGridViewTextBoxColumn colSubtotal;
+        private DataGridViewTextBoxColumn colReturned;
         private DataGridViewCheckBoxColumn colRefund;
-        private Label lblRefundInfo;
-        private Label lblRefundAmount;
-        private NumericUpDown numRefundAmount;
         private Label lblRefundReason;
+        private ComboBox _cmbReason;
         private TextBox txtRefundReason;
         private Label lblCustomerName;
         private TextBox txtCustomerName;
         private Label lblCustomerContact;
         private TextBox txtCustomerContact;
+        private Label lblRefundAmount;
+        private NumericUpDown numRefundAmount;
+        private Label _lblApproval;
         private Button btnSubmitRequest;
         private Button btnCancel;
     }

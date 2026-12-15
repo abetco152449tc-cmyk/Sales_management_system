@@ -1,4 +1,4 @@
-using InventoryAndSalesManagementSystem.Common;
+﻿using InventoryAndSalesManagementSystem.Common;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Presenters.Interfaces;
 using InventoryAndSalesManagementSystem.Services.Interfaces;
@@ -14,8 +14,9 @@ namespace InventoryAndSalesManagementSystem.Presenters
         private IPOSView? _view;
         private List<Product> _products = new();
         private List<CartItem> _cart = new();
-        private decimal _discountAmount = 0;
+        private decimal _discountAmount = 0; // recomputed from the Senior/PWD selection on every cart change
         private decimal _taxRate = 0.15m; // 15% VAT
+        private bool _busy; // a sale or suspend is being written; ignore repeat clicks / F9
 
         public POSPresenter(IPOSService posService, IDataAccessService dataService, ICurrentUserSession session)
         {
@@ -39,16 +40,20 @@ namespace InventoryAndSalesManagementSystem.Presenters
             _view.ProductSelected += OnProductSelected;
             _view.ProductQuantityChanged += OnProductQuantityChanged;
             _view.ProductRemoved += OnProductRemoved;
+            _view.ScanSubmitted += OnScanSubmitted;
+            _view.ProductQuantityAdjusted += OnProductQuantityAdjusted;
             _view.ClearCartRequested += OnClearCartRequested;
             _view.ProcessSaleRequested += OnProcessSaleRequested;
             _view.SuspendSaleRequested += OnSuspendSaleRequested;
             _view.QuickAddRequested += OnQuickAddRequested;
             _view.ViewSuspendedSalesRequested += OnViewSuspendedSalesRequested;
             _view.RefundRequested += OnRefundRequested;
+            _view.DiscountChanged += (s, e) => UpdateCartDisplay();
         }
 
         private async void OnFormLoaded(object? sender, EventArgs e)
         {
+            _view?.UpdateCartSummary(0, 0, 0, 0);
             await LoadDataAsync();
         }
 
@@ -66,6 +71,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
                 var products = await _posService.GetProductsByCategoryAsync(null);
                 _view?.DisplayProducts(products);
                 _products = products;
+                _view?.ReapplyFilters();
             }
             catch (Exception ex)
             {
@@ -108,32 +114,44 @@ namespace InventoryAndSalesManagementSystem.Presenters
 
         public async Task AddProductToCartAsync(int productId, int quantity)
         {
+            var product = _products.FirstOrDefault(p => p.ProductID == productId);
+            if (product == null)
+            {
+                // Added since the list was loaded (e.g. Quick Add): refresh once and look again.
+                _products = await _posService.GetProductsByCategoryAsync(null);
+                product = _products.FirstOrDefault(p => p.ProductID == productId);
+            }
+            if (product == null)
+            {
+                _view?.ShowMessage("Product not found", true);
+                return;
+            }
+            await AddProductAsync(product, quantity);
+        }
+
+        /// <summary>Adds <paramref name="quantity"/> of a product, checking stock against what is already in the cart.</summary>
+        private async Task<bool> AddProductAsync(Product product, int quantity)
+        {
             try
             {
-                // Check stock availability
-                var hasStock = await _posService.CheckStockAsync(productId, quantity);
-                if (!hasStock)
+                var existingItem = _cart.FirstOrDefault(item => item.ProductID == product.ProductID);
+                int wanted = (existingItem?.Quantity ?? 0) + quantity;
+
+                if (!await _posService.CheckStockAsync(product.ProductID, wanted))
                 {
-                    _view?.ShowMessage("Insufficient stock for this product", true);
-                    return;
+                    _view?.ShowToast(existingItem == null
+                        ? $"Insufficient stock for {product.ProductName}"
+                        : $"Insufficient stock for {product.ProductName} ({existingItem.Quantity} already in cart)", true);
+                    return false;
                 }
 
-                var product = _products.FirstOrDefault(p => p.ProductID == productId);
-                if (product == null)
-                {
-                    _view?.ShowMessage("Product not found", true);
-                    return;
-                }
-
-                // Check if product already in cart
-                var existingItem = _cart.FirstOrDefault(item => item.ProductID == productId);
                 if (existingItem != null)
                 {
-                    existingItem.Quantity += quantity;
+                    existingItem.Quantity = wanted;
                 }
                 else
                 {
-                    var cartItem = new CartItem
+                    _cart.Add(new CartItem
                     {
                         ProductID = product.ProductID,
                         ProductName = product.ProductName,
@@ -143,16 +161,66 @@ namespace InventoryAndSalesManagementSystem.Presenters
                         AvailableStock = product.CurrentStock,
                         CategoryName = product.CategoryName,
                         Barcode = product.Barcode
-                    };
-                    _cart.Add(cartItem);
+                    });
                 }
 
                 UpdateCartDisplay();
+                return true;
             }
             catch (Exception ex)
             {
                 _view?.ShowMessage($"Error adding product to cart: {ex.Message}", true);
+                return false;
             }
+        }
+
+        /// <summary>Scan / type + Enter: finds the product by barcode, code or name and adds it.</summary>
+        private async void OnScanSubmitted(object? sender, string raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return;
+            try
+            {
+                if (!ScanInput.TryParse(raw, out int quantity, out string term))
+                {
+                    _view?.ShowToast("Type a code or name, or quantity*code (e.g. 5*6001234567890)", true);
+                    return;
+                }
+
+                Product? match = null;
+                int ambiguous = 0;
+                foreach (var mode in new[] { "Barcode", "Code", "Name" })
+                {
+                    var found = await _posService.SearchProductsAsync(term, mode);
+                    match = ScanInput.Resolve(found, term);
+                    if (match != null) break;
+                    ambiguous = Math.Max(ambiguous, found.Count);
+                }
+
+                if (match == null)
+                {
+                    _view?.ShowToast(ambiguous > 1
+                        ? $"{ambiguous} products match \"{term}\" - type more, or pick one from the list"
+                        : $"No product found for \"{term}\"", true);
+                    return;
+                }
+
+                if (await AddProductAsync(match, quantity))
+                    _view?.ShowToast($"Added {quantity} x {match.ProductName}");
+            }
+            catch (Exception ex)
+            {
+                _view?.ShowToast($"Error adding product: {ex.Message}", true);
+            }
+            finally
+            {
+                _view?.SetFocusToSearch();
+            }
+        }
+
+        private async void OnProductQuantityAdjusted(object? sender, (int ProductId, int Delta) e)
+        {
+            var item = _cart.FirstOrDefault(i => i.ProductID == e.ProductId);
+            if (item != null) await UpdateCartItemQuantityAsync(e.ProductId, item.Quantity + e.Delta);
         }
 
         private async void OnProductQuantityChanged(object? sender, int productId)
@@ -178,7 +246,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
                 var hasStock = await _posService.CheckStockAsync(productId, quantity);
                 if (!hasStock)
                 {
-                    _view?.ShowMessage("Insufficient stock for this quantity", true);
+                    _view?.ShowToast("Insufficient stock for this quantity", true);
                     return;
                 }
 
@@ -221,6 +289,8 @@ namespace InventoryAndSalesManagementSystem.Presenters
         private void OnClearCartRequested(object? sender, EventArgs e)
         {
             _cart.Clear();
+            _view?.ResetDiscount();
+            _view?.ClearPaymentFields();
             UpdateCartDisplay();
         }
 
@@ -229,6 +299,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
             _view?.DisplayCart(_cart);
 
             var subtotal = _cart.Sum(item => item.Subtotal);
+            _discountAmount = StatutoryDiscount.Compute(_view?.DiscountType, subtotal);
             var tax = SaleCalculator.ComputeTax(subtotal, _taxRate);
             var total = SaleCalculator.ComputeTotal(subtotal, _discountAmount, tax);
 
@@ -245,7 +316,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
             try
             {
                 var view = _view;
-                if (view == null) return;
+                if (view == null || _busy) return;
 
                 if (!_cart.Any())
                 {
@@ -253,8 +324,18 @@ namespace InventoryAndSalesManagementSystem.Presenters
                     return;
                 }
 
+                // Senior Citizen / PWD discount needs the customer's ID number.
+                var discountType = StatutoryDiscount.IsStatutory(view.DiscountType) ? view.DiscountType : string.Empty;
+                var idError = StatutoryDiscount.ValidateIdNumber(discountType, view.DiscountIdNumber);
+                if (idError != null)
+                {
+                    view.ShowMessage(idError, true);
+                    return;
+                }
+
                 // Read what the UI actually shows, instead of hardcoding it.
                 var subtotal = _cart.Sum(item => item.Subtotal);
+                _discountAmount = StatutoryDiscount.Compute(discountType, subtotal);
                 var tax = SaleCalculator.ComputeTax(subtotal, _taxRate);
                 var total = SaleCalculator.ComputeTotal(subtotal, _discountAmount, tax);
                 var paymentMethod = view.SelectedPaymentMethod;
@@ -282,7 +363,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
 
                 var transaction = new Transaction
                 {
-                    TransactionNumber = $"TXN-{DateTime.Now:yyyyMMdd-HHmmss}",
+                    TransactionNumber = $"TXN-{DateTime.Now:yyyyMMdd-HHmmssfff}",
                     TransactionDate = DateTime.Now,
                     CashierID = _session.UserId,
                     CashierName = _session.FullName,
@@ -296,19 +377,27 @@ namespace InventoryAndSalesManagementSystem.Presenters
                     ChangeGiven = change,
                     Status = "Completed",
                     Items = _cart.ToList(),
-                    Notes = ""
+                    Notes = "",
+                    DiscountType = discountType,
+                    DiscountIdNumber = discountType.Length > 0 ? view.DiscountIdNumber.Trim() : string.Empty
                 };
 
-                var success = await _posService.ProcessTransactionAsync(transaction);
+                _busy = true;
+                bool success;
+                try { success = await _posService.ProcessTransactionAsync(transaction); }
+                finally { _busy = false; }
+
                 if (success)
                 {
-                    view.ShowMessage(
-                        $"Sale processed successfully! Transaction: {transaction.TransactionNumber}\n" +
-                        $"Change: {CurrencyFormatter.Format(change)}");
                     view.ShowChangeAmount(change);
                     _cart.Clear();
+                    view.ResetDiscount();
                     UpdateCartDisplay();
                     view.ClearPaymentFields();
+                    // Show the receipt (with View / Print) instead of a bare "success" message.
+                    view.ShowReceipt(transaction);
+                    await LoadDataAsync(); // stock levels and recently-sold have changed
+                    view.SetFocusToSearch();
                 }
                 else
                 {
@@ -330,22 +419,25 @@ namespace InventoryAndSalesManagementSystem.Presenters
         {
             try
             {
+                if (_busy) return;
                 if (!_cart.Any())
                 {
                     _view?.ShowMessage("Cart is empty", true);
                     return;
                 }
 
+                // A held sale is stored without discount; it is chosen again when the sale is resumed.
+                var subtotal = _cart.Sum(item => item.Subtotal);
+                var tax = SaleCalculator.ComputeTax(subtotal, _taxRate);
                 var transaction = new Transaction
                 {
-                    TransactionNumber = $"SUSP-{DateTime.Now:yyyyMMdd-HHmmss}",
+                    TransactionNumber = $"SUSP-{DateTime.Now:yyyyMMdd-HHmmssfff}",
                     TransactionDate = DateTime.Now,
                     CashierID = _session.UserId,
                     CashierName = _session.FullName,
-                    Subtotal = _cart.Sum(item => item.Subtotal),
-                    DiscountAmount = _discountAmount,
-                    TaxAmount = SaleCalculator.ComputeTax(_cart.Sum(item => item.Subtotal), _taxRate),
-                    TotalAmount = SaleCalculator.ComputeTotal(_cart.Sum(item => item.Subtotal), _discountAmount, SaleCalculator.ComputeTax(_cart.Sum(item => item.Subtotal), _taxRate)),
+                    Subtotal = subtotal,
+                    TaxAmount = tax,
+                    TotalAmount = SaleCalculator.ComputeTotal(subtotal, 0m, tax),
                     // A suspended sale isn't paid yet, but Sales.PaymentMethod is NOT NULL with a
                     // CHECK constraint, so record the currently-selected tender as a placeholder.
                     PaymentMethod = _view?.SelectedPaymentMethod ?? "Cash",
@@ -354,12 +446,18 @@ namespace InventoryAndSalesManagementSystem.Presenters
                     Notes = "Suspended sale"
                 };
 
-                var success = await _posService.SuspendTransactionAsync(transaction);
+                _busy = true;
+                bool success;
+                try { success = await _posService.SuspendTransactionAsync(transaction); }
+                finally { _busy = false; }
+
                 if (success)
                 {
-                    _view?.ShowMessage("Sale suspended successfully");
                     _cart.Clear();
+                    _view?.ResetDiscount();
+                    _view?.ClearPaymentFields();
                     UpdateCartDisplay();
+                    _view?.ShowToast("Sale suspended");
                 }
                 else
                 {
@@ -377,26 +475,22 @@ namespace InventoryAndSalesManagementSystem.Presenters
             await ShowQuickAddDialogAsync();
         }
 
-        public Task ShowQuickAddDialogAsync()
+        public async Task ShowQuickAddDialogAsync()
         {
             try
             {
-                var quickAddForm = new frmQuickAdd(
+                using var quickAddForm = new frmQuickAdd(
                     Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IInventoryService>(Program.ServiceProvider!),
                     _posService,
                     _session
                 );
-                
-                if (quickAddForm.ShowDialog() == DialogResult.OK)
-                {
-                    _view?.ShowMessage("Product added successfully!");
-                }
+
+                if (quickAddForm.ShowDialog() == DialogResult.OK) await LoadDataAsync();
             }
             catch (Exception ex)
             {
                 _view?.ShowMessage($"Error opening Quick Add dialog: {ex.Message}", true);
             }
-            return Task.CompletedTask;
         }
 
         private async void OnViewSuspendedSalesRequested(object? sender, EventArgs e)
@@ -408,7 +502,11 @@ namespace InventoryAndSalesManagementSystem.Presenters
         {
             try
             {
-                var suspendedSalesForm = new frmSuspendedSales(_posService, _session);
+                // Resuming replaces the cart and consumes the held sale, so don't silently drop items.
+                if (_cart.Count > 0 && _view?.Confirm("Resuming a held sale replaces the items now in the cart. Continue?") == false)
+                    return Task.CompletedTask;
+
+                using var suspendedSalesForm = new frmSuspendedSales(_posService, _session);
                 if (suspendedSalesForm.ShowDialog() == DialogResult.OK
                     && suspendedSalesForm.ResumedTransaction != null)
                 {
@@ -416,9 +514,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
                     // so the resumed sale reappears exactly as it was suspended.
                     _cart = suspendedSalesForm.ResumedTransaction.Items;
                     UpdateCartDisplay();
-                    _view?.ShowMessage(
-                        $"Resumed sale {suspendedSalesForm.ResumedTransaction.TransactionNumber} — " +
-                        $"{_cart.Count} item(s) restored to the cart.");
+                    _view?.ShowToast($"Resumed held sale - {_cart.Count} item(s) in the cart");
                 }
             }
             catch (Exception ex)
@@ -433,18 +529,18 @@ namespace InventoryAndSalesManagementSystem.Presenters
             await ShowRefundDialogAsync();
         }
 
-        public Task ShowRefundDialogAsync()
+        public async Task ShowRefundDialogAsync()
         {
             try
             {
-                var refundForm = new frmRefundRequest(_posService, _session);
-                refundForm.ShowDialog();
+                using var refundForm = new frmRefundRequest(_posService, _session);
+                if (refundForm.ShowDialog() == DialogResult.OK) await LoadDataAsync();
             }
             catch (Exception ex)
             {
                 _view?.ShowMessage($"Error opening Refund Request dialog: {ex.Message}", true);
             }
-            return Task.CompletedTask;
         }
     }
 }
+

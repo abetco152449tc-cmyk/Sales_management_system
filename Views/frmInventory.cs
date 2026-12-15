@@ -10,9 +10,11 @@ namespace InventoryAndSalesManagementSystem
     {
         private readonly IInventoryPresenter _presenter;
 
-        // Cache of the products currently shown in the grid, so selecting a row can populate the
-        // read-only detail card without another DB round-trip.
+        // Every product as last loaded; the grid shows the ones that pass the search box and filters,
+        // and the detail card reads from here without another DB round-trip.
         private List<Product> _currentProducts = new();
+        private bool _binding; // filter combos are being refilled; don't re-filter on each change
+        private readonly System.Windows.Forms.Timer _messageTimer = new() { Interval = 5000 };
 
         // Read-only "Product Details" card (replaces the old empty six-tab placeholder panel).
         private Label _lblDetailHint = null!;
@@ -27,6 +29,108 @@ namespace InventoryAndSalesManagementSystem
             _presenter = presenter;
             _presenter.SetView(this);
             InitializeForm();
+            AddStockButtonAndRoleAccess();
+            ModernTheme.Apply(this);
+            StyleInventoryModern();
+        }
+
+
+        // Same look as the dashboard: white header, navy sidebar with a teal pill, teal primary actions.
+        private void StyleInventoryModern()
+        {
+            menuStrip.Visible = false;
+            pnlHeader.Height = 72;
+            lblPageTitle.Text = "Inventory";
+            lblPageTitle.Font = new Font("Segoe UI Semibold", 15F);
+            lblPageTitle.Location = new Point(24, 10);
+            lblPageSubtitle.Font = new Font("Segoe UI", 9.5F);
+            lblPageSubtitle.Location = new Point(26, 42);
+            ModernTheme.WhitenHeader(pnlHeader, lblPageTitle, lblPageSubtitle);
+            lblPageSubtitle.ForeColor = ModernTheme.TextSecondary;
+
+            pnlSidebar.Width = 230;
+            pnlSidebar.Padding = new Padding(0, 14, 0, 0);
+            var items = new (Button b, string glyph)[]
+            {
+                (btnSidebarProducts, ""), (btnSidebarCategories, ""), (btnSidebarSuppliers, ""),
+                (btnSidebarBatches, ""), (btnSidebarReports, ""), (btnSidebarSettings, "")
+            };
+            foreach (var (b, glyph) in items) { ModernTheme.AttachSidebarItem(b, glyph); b.Height = 46; }
+
+            pnlMainContent.BackColor = ModernTheme.PageBackground;
+            foreach (var p in new Control[] { pnlSearch, pnlActions, pnlProductList, pnlProductDetails, pnlPagination })
+                p.BackColor = ModernTheme.PageBackground;
+            pnlFooter.BackColor = Color.White;
+
+            foreach (var b in new[] { btnSearch, btnApplyFilters, btnAddProduct, _btnStock }) ModernTheme.MakePrimary(b);
+            foreach (var b in new[] { btnAdvancedSearch, btnClearFilters, btnEditProduct, btnBulkImport, btnExport, btnPrintBarcodes,
+                                      btnRefresh, btnPrevPage, btnNextPage, btnDuplicate }) ModernTheme.MakeSecondary(b);
+            ModernTheme.MakeDanger(btnDeleteProduct); ModernTheme.MakeDanger(btnCancel);
+            ApplyReferenceLayout();
+        }
+
+        private readonly Button _btnStock = new() { Text = "Stock In / Write-off", Size = new Size(230, 47) };
+
+        // Stock In / Write-off lives next to Duplicate; the old "Batch Management" stub becomes the
+        // real Audit Report; Settings is Administrator-only.
+        private void AddStockButtonAndRoleAccess()
+        {
+            // Let the product table use all spare height instead of leaving a blank gap:
+            // search on top, details + actions pinned to the bottom, table fills the middle.
+            pnlProductDetails.Dock = DockStyle.Bottom;
+            pnlProductDetails.Height = 150;
+            pnlActions.Dock = DockStyle.Bottom;
+            pnlProductList.Dock = DockStyle.Fill;
+            pnlMainContent.Controls.SetChildIndex(pnlProductDetails, 0);
+            pnlMainContent.Controls.SetChildIndex(pnlActions, 0);
+            pnlMainContent.Controls.SetChildIndex(pnlProductList, 0);
+
+            // Header: keep title and subtitle apart.
+            pnlHeader.Height = 84;
+            lblPageTitle.Font = new Font("Segoe UI Semibold", 16F);
+            lblPageTitle.Location = new Point(23, 10);
+            lblPageSubtitle.Location = new Point(25, 50);
+
+            _btnStock.Click += BtnStock_Click;
+
+            btnSidebarBatches.Text = "Audit Report";
+            menuToolsBatch.Text = "Audit Report";
+            menuToolsBatch.Click += BtnSidebarBatches_Click;
+
+            var session = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions
+                .GetService<ICurrentUserSession>(Program.ServiceProvider!);
+            if (session != null && !RolePolicy.CanAccessSettings(session.Role))
+            {
+                btnSidebarSettings.Visible = false;
+                menuToolsSettings.Visible = false;
+            }
+        }
+
+        private async void BtnStock_Click(object? sender, EventArgs e)
+        {
+            if (dgvProducts.SelectedRows.Count == 0 || (dgvProducts.SelectedRows[0].Tag as int? ?? 0) <= 0)
+            {
+                ShowMessage("Select a product first, then click Stock In / Write-off.", MessageType.Info);
+                return;
+            }
+            try
+            {
+                int productId = (int)dgvProducts.SelectedRows[0].Tag!;
+                var inventory = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IInventoryService>(Program.ServiceProvider!);
+                var session = Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<ICurrentUserSession>(Program.ServiceProvider!);
+                var product = await inventory.GetProductByIdAsync(productId);
+                if (product == null) { ShowMessage("Product not found.", MessageType.Error); return; }
+                using var dlg = new frmStockAdjust(inventory, session, product);
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    RefreshRequested?.Invoke(this, EventArgs.Empty);
+                    ShowMessage("Stock updated and recorded in the Audit Report.", MessageType.Success);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage($"Error updating stock: {ex.Message}", MessageType.Error);
+            }
         }
 
         #region IInventoryView Implementation
@@ -48,41 +152,10 @@ namespace InventoryAndSalesManagementSystem
             }
 
             _currentProducts = products;
-            dgvProducts.Rows.Clear();
-
-            foreach (var product in products)
-            {
-                var row = dgvProducts.Rows.Add(
-                    product.ProductCode,
-                    product.ProductName,
-                    product.CategoryName,
-                    product.CurrentStock,
-                    CurrencyFormatter.Format(product.SellingPrice),
-                    product.IsActive ? "Active" : "Inactive"
-                );
-
-                // Color coding based on stock status
-                var rowObj = dgvProducts.Rows[row];
-                if (product.CurrentStock <= 0)
-                {
-                    rowObj.DefaultCellStyle.ForeColor = Color.Red;
-                }
-                else if (product.CurrentStock <= product.ReorderLevel)
-                {
-                    rowObj.DefaultCellStyle.ForeColor = Color.Orange;
-                }
-                else if (product.IsFlaggedForReview)
-                {
-                    rowObj.DefaultCellStyle.BackColor = Color.LightBlue;
-                }
-
-                // Store ProductID in Tag for later reference
-                rowObj.Tag = product.ProductID;
-            }
-
-            // Reflect the real row count. Pagination isn't implemented yet (single page),
-            // so this stays "Page 1 of 1" but no longer hardcodes "(0 items)".
-            lblPageInfo.Text = $"Page 1 of 1 ({products.Count} items)";
+            var suppliers = products.Select(p => p.SupplierName).Where(n => !string.IsNullOrWhiteSpace(n))
+                                    .Distinct().OrderBy(n => n).Cast<object>().ToArray();
+            Refill(cmbSupplier, "All Suppliers", suppliers);
+            ApplyFilters();
         }
 
         public void DisplayCategories(List<Category> categories)
@@ -93,32 +166,66 @@ namespace InventoryAndSalesManagementSystem
                 return;
             }
 
-            cmbCategory.Items.Clear();
-            // Category has no ToString() override, so without a DisplayMember the combo would
-            // render each Category object as its fully-qualified type name
-            // ("InventoryAndSalesManagementSystem.Models.Category"). Bind to CategoryName so the
-            // real names show; the "All Categories" string falls back to its own text.
+            // Category has no ToString() override, so bind to CategoryName to show real names.
             cmbCategory.DisplayMember = "CategoryName";
-            cmbCategory.ValueMember = "CategoryID";
-            cmbCategory.Items.Add("All Categories");
-            cmbCategory.SelectedIndex = 0;
+            Refill(cmbCategory, "All Categories", categories.Cast<object>().ToArray());
+        }
 
-            foreach (var category in categories)
+        // Replaces a filter's choices while keeping whatever the user had selected.
+        private void Refill(ComboBox combo, string all, object[] items)
+        {
+            var previous = combo.SelectedIndex > 0 ? combo.Text : null;
+            _binding = true;
+            combo.Items.Clear();
+            combo.Items.Add(all);
+            combo.Items.AddRange(items);
+            int index = previous == null ? -1 : combo.FindStringExact(previous);
+            combo.SelectedIndex = index > 0 ? index : 0;
+            _binding = false;
+        }
+
+        private void ApplyFilters()
+        {
+            if (_binding) return;
+
+            var term = txtSearch.Text.Trim();
+            var category = cmbCategory.SelectedIndex > 0 ? cmbCategory.Text : null;
+            var supplier = cmbSupplier.SelectedIndex > 0 ? cmbSupplier.Text : null;
+            var status = cmbStatus.SelectedIndex > 0 ? cmbStatus.Text : null;
+            bool Has(string? value) => value?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;
+
+            var shown = _currentProducts.Where(p =>
+                    (term.Length == 0 || Has(p.ProductName) || Has(p.ProductCode) || Has(p.Barcode))
+                    && (category == null || p.CategoryName == category)
+                    && (supplier == null || p.SupplierName == supplier)
+                    && (status == null || p.IsActive == (status == "Active"))
+                    && (!chkLowStock.Checked || p.CurrentStock <= p.ReorderLevel)
+                    && (!chkFlaggedForReview.Checked || p.IsFlaggedForReview))
+                .ToList();
+
+            int? selectedId = dgvProducts.SelectedRows.Count > 0 ? dgvProducts.SelectedRows[0].Tag as int? : null;
+            dgvProducts.Rows.Clear();
+            foreach (var product in shown)
             {
-                cmbCategory.Items.Add(category);
+                var row = dgvProducts.Rows.Add(
+                    product.ProductCode,
+                    product.ProductName,
+                    product.CategoryName,
+                    product.CurrentStock,
+                    CurrencyFormatter.Format(product.SellingPrice),
+                    product.IsActive ? "Active" : "Inactive"
+                );
+
+                // Store ProductID in Tag for later reference
+                dgvProducts.Rows[row].Tag = product.ProductID;
+                if (product.ProductID == selectedId) dgvProducts.CurrentCell = dgvProducts.Rows[row].Cells[0];
             }
+            if (selectedId == null) dgvProducts.ClearSelection();
+            DgvProducts_SelectionChanged(this, EventArgs.Empty);
 
-            // Initialize supplier dropdown (placeholder for now)
-            cmbSupplier.Items.Clear();
-            cmbSupplier.Items.Add("All Suppliers");
-            cmbSupplier.SelectedIndex = 0;
-
-            // Initialize status dropdown
-            cmbStatus.Items.Clear();
-            cmbStatus.Items.Add("All");
-            cmbStatus.Items.Add("Active");
-            cmbStatus.Items.Add("Inactive");
-            cmbStatus.SelectedIndex = 0;
+            lblPageInfo.Text = shown.Count == _currentProducts.Count
+                ? $"{shown.Count} products"
+                : $"Showing {shown.Count} of {_currentProducts.Count} products";
         }
 
         public void ShowMessage(string message, MessageType type)
@@ -131,6 +238,9 @@ namespace InventoryAndSalesManagementSystem
 
             lblMessage.Text = message;
             pnlMessage.Visible = true;
+            pnlMessage.BringToFront();
+            _messageTimer.Stop();
+            _messageTimer.Start();
 
             Bitmap iconBitmap = new Bitmap(16, 16);
             using (Graphics g = Graphics.FromImage(iconBitmap))
@@ -201,38 +311,19 @@ namespace InventoryAndSalesManagementSystem
             this.MaximizeBox = true;
             this.MinimizeBox = true;
             this.WindowState = FormWindowState.Maximized;
-            this.Text = "Inventory and Sales Management System";
+            this.Text = "Closewise - Inventory";
 
             WireUpEventHandlers();
             InitializeDataGridView();
             BuildProductDetailCard();
-            DisableUnimplementedControls();
+
+            cmbStatus.Items.Clear();
+            cmbStatus.Items.AddRange(new object[] { "All", "Active", "Inactive" });
+            cmbStatus.SelectedIndex = 1; // deactivated products stay out of the way until asked for
+            _messageTimer.Tick += (s, e) => { _messageTimer.Stop(); HideMessage(); };
 
             // Trigger form loaded event
             this.Load += (s, e) => FormLoaded?.Invoke(this, EventArgs.Empty);
-        }
-
-        // Phase 6 (honesty pass): gracefully disable the buttons that have no working
-        // implementation yet so they don't read as broken when clicked. Product editor was wired in
-        // Phase 7; Export was implemented in Phase 9 (CSV). Left disabled here are the genuinely
-        // unbuilt items (advanced search, barcode printing, pagination) — documented future scope.
-        // Left enabled: Search, Import, Refresh, Delete-selected, Export, Cancel — all functional.
-        private void DisableUnimplementedControls()
-        {
-            // Toolbar actions with no implementation
-            btnAdvancedSearch.Enabled = false;
-            btnPrintBarcodes.Enabled = false;
-
-            // Pagination is not implemented (the list shows a single page)
-            btnPrevPage.Enabled = false;
-            btnNextPage.Enabled = false;
-            numPageSize.Enabled = false;
-
-            // btnDuplicate opens the editor in Duplicate mode; it starts disabled and is enabled
-            // only when a product row is selected (see DgvProducts_SelectionChanged). The old
-            // Save/Save&New/Reset/Delete footer buttons (an inline editor that was never built) have
-            // been removed entirely, so the footer now shows only working actions.
-            btnDuplicate.Enabled = false;
         }
 
         private void WireUpEventHandlers()
@@ -245,7 +336,7 @@ namespace InventoryAndSalesManagementSystem
             this.menuEditDelete.Click += (s, e) => BtnDeleteProduct_Click(s, e);
             this.menuViewRefresh.Click += (s, e) => BtnRefresh_Click(s, e);
             this.menuViewFullScreen.Click += MenuViewFullScreen_Click;
-            this.menuHelpAbout.Click += (s, e) => MessageBox.Show("Inventory and Sales Management System v1.0", "About");
+            this.menuHelpAbout.Click += (s, e) => MessageBox.Show("Sales Management System v1.0", "About");
 
             // Sidebar events
             this.btnSidebarProducts.Click += BtnSidebarProducts_Click;
@@ -257,10 +348,12 @@ namespace InventoryAndSalesManagementSystem
 
             // Search and filter events
             btnSearch.Click += BtnSearch_Click;
-            btnAdvancedSearch.Click += BtnAdvancedSearch_Click;
-            btnApplyFilters.Click += BtnApplyFilters_Click;
             btnClearFilters.Click += BtnClearFilters_Click;
             txtSearch.TextChanged += TxtSearch_TextChanged;
+            txtSearch.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; ApplyFilters(); } };
+            foreach (var combo in new[] { cmbCategory, cmbSupplier, cmbStatus }) combo.SelectedIndexChanged += (s, e) => ApplyFilters();
+            chkLowStock.CheckedChanged += (s, e) => ApplyFilters();
+            chkFlaggedForReview.CheckedChanged += (s, e) => ApplyFilters();
 
             // Product management events
             btnAddProduct.Click += BtnAddProduct_Click;
@@ -269,12 +362,6 @@ namespace InventoryAndSalesManagementSystem
             btnDeleteProduct.Click += BtnDeleteProduct_Click;
             btnBulkImport.Click += BtnBulkImport_Click;
             btnExport.Click += BtnExport_Click;
-            btnPrintBarcodes.Click += BtnPrintBarcodes_Click;
-
-            // Pagination events
-            btnPrevPage.Click += BtnPrevPage_Click;
-            btnNextPage.Click += BtnNextPage_Click;
-            numPageSize.ValueChanged += NumPageSize_ValueChanged;
 
             // Footer action events (the footer was streamlined to just Duplicate + Close; the old
             // Save/Save&New/Reset/Delete belonged to a never-built inline editor and were removed).
@@ -328,34 +415,23 @@ namespace InventoryAndSalesManagementSystem
             SearchRequested?.Invoke(this, EventArgs.Empty);
         }
 
-        // These controls stay disabled (see DisableUnimplementedControls) — advanced search, barcode
-        // printing and pagination are documented future scope. The handlers are kept honest (not the
-        // old bare "coming soon!" boxes) in case a control is ever re-enabled.
-        private void BtnAdvancedSearch_Click(object? sender, EventArgs e)
-        {
-            ShowComingSoon("Advanced Search");
-        }
-
-        private void BtnApplyFilters_Click(object? sender, EventArgs e)
-        {
-            SearchRequested?.Invoke(this, EventArgs.Empty);
-        }
-
         private void BtnClearFilters_Click(object? sender, EventArgs e)
         {
+            _binding = true;
             txtSearch.Clear();
             cmbCategory.SelectedIndex = 0;
             cmbSupplier.SelectedIndex = 0;
-            cmbStatus.SelectedIndex = 0;
+            cmbStatus.SelectedIndex = 1;
             chkLowStock.Checked = false;
-            chkExpiringSoon.Checked = false;
             chkFlaggedForReview.Checked = false;
-            SearchRequested?.Invoke(this, EventArgs.Empty);
+            _binding = false;
+            ApplyFilters();
         }
 
         private void TxtSearch_TextChanged(object? sender, EventArgs e)
         {
             HideMessage();
+            ApplyFilters();
         }
 
         private void BtnAddProduct_Click(object? sender, EventArgs e)
@@ -377,11 +453,10 @@ namespace InventoryAndSalesManagementSystem
                     Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<ICurrentUserSession>(Program.ServiceProvider!)
                 );
                 
-                if (bulkImportForm.ShowDialog() == DialogResult.OK)
+                if (bulkImportForm.ShowDialog(this) == DialogResult.OK)
                 {
+                    RefreshRequested?.Invoke(this, EventArgs.Empty);
                     ShowMessage("Products imported successfully!", MessageType.Success);
-                    // Refresh the product list
-                    // TODO: Refresh product list
                 }
             }
             catch (Exception ex)
@@ -410,12 +485,12 @@ namespace InventoryAndSalesManagementSystem
 
             try
             {
-                var headers = dgvProducts.Columns.Cast<DataGridViewColumn>().Select(c => c.HeaderText);
+                var headers = dgvProducts.Columns.Cast<DataGridViewColumn>().Select(c => System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(c.HeaderText.ToLower()));
                 var rows = dataRows.Select(r =>
                     r.Cells.Cast<DataGridViewCell>().Select(c => c.Value?.ToString() ?? string.Empty));
 
                 var csv = CsvExporter.BuildCsv(headers, rows);
-                File.WriteAllText(dialog.FileName, csv);
+                File.WriteAllText(dialog.FileName, csv, System.Text.Encoding.UTF8);
 
                 ShowMessage($"Exported {dataRows.Count} product(s) to {dialog.FileName}", MessageType.Success);
             }
@@ -425,29 +500,12 @@ namespace InventoryAndSalesManagementSystem
             }
         }
 
-        private void BtnPrintBarcodes_Click(object? sender, EventArgs e)
-        {
-            ShowComingSoon("Barcode Printing");
-        }
-
-        private void BtnPrevPage_Click(object? sender, EventArgs e)
-        {
-            ShowComingSoon("Pagination");
-        }
-
-        private void BtnNextPage_Click(object? sender, EventArgs e)
-        {
-            ShowComingSoon("Pagination");
-        }
-
-        private void NumPageSize_ValueChanged(object? sender, EventArgs e)
-        {
-            ShowComingSoon("Pagination");
-        }
-
         private void BtnCancel_Click(object? sender, EventArgs e)
         {
-            this.Close();
+            // Opened from the dashboard this goes back there; an analyst is signing out.
+            if (Application.OpenForms.OfType<frmAdminDashboard>().Any()
+                || MessageBox.Show("Are you sure you want to logout?", "Logout", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                this.Close();
         }
 
         private void BtnDuplicate_Click(object? sender, EventArgs e)
@@ -486,13 +544,14 @@ namespace InventoryAndSalesManagementSystem
                 var form = new frmCategories(
                     Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IInventoryService>(Program.ServiceProvider!)
                 );
-                form.ShowDialog();
+                form.ShowDialog(this);
+                RefreshRequested?.Invoke(this, EventArgs.Empty);
             }
             catch (Exception ex)
             {
                 ShowMessage($"Error opening categories: {ex.Message}", MessageType.Error);
             }
-            UpdateSidebarSelection(btnSidebarCategories);
+            UpdateSidebarSelection(btnSidebarProducts);
         }
 
         private void BtnSidebarSuppliers_Click(object? sender, EventArgs e)
@@ -502,35 +561,35 @@ namespace InventoryAndSalesManagementSystem
                 var form = new frmSuppliers(
                     Microsoft.Extensions.DependencyInjection.ServiceProviderServiceExtensions.GetRequiredService<IInventoryService>(Program.ServiceProvider!)
                 );
-                form.ShowDialog();
+                form.ShowDialog(this);
+                RefreshRequested?.Invoke(this, EventArgs.Empty);
             }
             catch (Exception ex)
             {
                 ShowMessage($"Error opening suppliers: {ex.Message}", MessageType.Error);
             }
-            UpdateSidebarSelection(btnSidebarSuppliers);
+            UpdateSidebarSelection(btnSidebarProducts);
         }
 
-        // Phase 6/9: Batch Management is genuine future scope (no batch/expiry tracking is built), so
-        // it stays an honest coming-soon and does NOT highlight the sidebar button — that would imply
-        // navigation to a screen that can't be shown. Reports and Settings became real in Phase 9.
         private void BtnSidebarBatches_Click(object? sender, EventArgs e)
         {
-            ShowComingSoon("Batch Management");
+            // Stock history + activity log (replaces the old "Batch Management" coming-soon stub).
+            OpenModule<frmAuditReport>();
+            UpdateSidebarSelection(btnSidebarProducts);
         }
 
         private void BtnSidebarReports_Click(object? sender, EventArgs e)
         {
             // Phase 9: opens the real Sales report / completed-sale history.
             OpenModule<frmReports>();
-            UpdateSidebarSelection(btnSidebarReports);
+            UpdateSidebarSelection(btnSidebarProducts);
         }
 
         private void BtnSidebarSettings_Click(object? sender, EventArgs e)
         {
             // Phase 9: opens the real Settings / store-profile screen.
             OpenModule<frmSettings>();
-            UpdateSidebarSelection(btnSidebarSettings);
+            UpdateSidebarSelection(btnSidebarProducts);
         }
 
         // Resolves a module form from the DI container and shows it modally.
@@ -547,32 +606,24 @@ namespace InventoryAndSalesManagementSystem
             }
         }
 
-        // Phase 6: honest, consistent message for actions whose backing module isn't built yet.
-        private void ShowComingSoon(string moduleName)
-        {
-            MessageBox.Show(
-                $"The {moduleName} module isn't available in this version yet — it's planned for a later phase.",
-                "Not Yet Available", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
         private void UpdateSidebarSelection(Button selectedButton)
         {
             // Reset all buttons
-            btnSidebarProducts.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarProducts.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarProducts.Font = new Font("Segoe UI", 10F);
-            btnSidebarCategories.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarCategories.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarCategories.Font = new Font("Segoe UI", 10F);
-            btnSidebarSuppliers.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarSuppliers.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarSuppliers.Font = new Font("Segoe UI", 10F);
-            btnSidebarBatches.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarBatches.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarBatches.Font = new Font("Segoe UI", 10F);
-            btnSidebarReports.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarReports.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarReports.Font = new Font("Segoe UI", 10F);
-            btnSidebarSettings.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarSettings.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarSettings.Font = new Font("Segoe UI", 10F);
 
             // Highlight selected
-            selectedButton.BackColor = Color.FromArgb(0, 120, 212);
+            selectedButton.BackColor = Color.FromArgb(15, 118, 110);
             selectedButton.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         }
 
@@ -661,9 +712,9 @@ namespace InventoryAndSalesManagementSystem
 
             var header = new Label
             {
-                Text = "📋 Product Details",
+                Text = "Product Details",
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(0, 120, 212),
+                ForeColor = Color.FromArgb(15, 118, 110),
                 AutoSize = true,
                 Location = new Point(16, 10)
             };
@@ -672,7 +723,7 @@ namespace InventoryAndSalesManagementSystem
             {
                 Text = "Select a product above to view its full details.",
                 Font = new Font("Segoe UI", 10F, FontStyle.Italic),
-                ForeColor = Color.FromArgb(108, 117, 125),
+                ForeColor = Color.FromArgb(75, 85, 99),
                 AutoSize = true,
                 Location = new Point(20, 48)
             };
@@ -684,26 +735,26 @@ namespace InventoryAndSalesManagementSystem
                 Visible = false
             };
 
-            // Three columns of "Caption: value" pairs.
-            const int col1L = 0, col1V = 120;
-            const int col2L = 380, col2V = 500;
-            const int col3L = 760, col3V = 880;
-            int[] rowY = { 0, 30, 60, 90 };
+            // Four columns of "Caption: value" pairs, three rows.
+            int[] colL = { 0, S(300), S(600), S(880) };
+            int[] rowY = { 0, S(22), S(44) };
+            int Vx(int l) => l + S(100);
 
-            _dvCode     = AddDetailRow("Code:",          col1L, col1V, rowY[0]);
-            _dvName     = AddDetailRow("Name:",          col1L, col1V, rowY[1]);
-            _dvCategory = AddDetailRow("Category:",      col1L, col1V, rowY[2]);
-            _dvSupplier = AddDetailRow("Supplier:",      col1L, col1V, rowY[3]);
+            _dvCode     = AddDetailRow("Code:",          colL[0], Vx(colL[0]), rowY[0]);
+            _dvName     = AddDetailRow("Name:",          colL[0], Vx(colL[0]), rowY[1]);
+            _dvCategory = AddDetailRow("Category:",      colL[0], Vx(colL[0]), rowY[2]);
 
-            _dvSelling  = AddDetailRow("Selling Price:", col2L, col2V, rowY[0]);
-            _dvCost     = AddDetailRow("Cost Price:",    col2L, col2V, rowY[1]);
-            _dvMargin   = AddDetailRow("Gross Margin:",  col2L, col2V, rowY[2]);
-            _dvStatus   = AddDetailRow("Status:",        col2L, col2V, rowY[3]);
+            _dvSupplier = AddDetailRow("Supplier:",      colL[1], Vx(colL[1]), rowY[0]);
+            _dvSelling  = AddDetailRow("Selling Price:", colL[1], Vx(colL[1]), rowY[1]);
+            _dvCost     = AddDetailRow("Cost Price:",    colL[1], Vx(colL[1]), rowY[2]);
 
-            _dvStock    = AddDetailRow("Current Stock:", col3L, col3V, rowY[0]);
-            _dvReorder  = AddDetailRow("Reorder Level:", col3L, col3V, rowY[1]);
-            _dvUnit     = AddDetailRow("Unit:",          col3L, col3V, rowY[2]);
-            _dvBarcode  = AddDetailRow("Barcode:",       col3L, col3V, rowY[3]);
+            _dvMargin   = AddDetailRow("Gross Margin:",  colL[2], Vx(colL[2]), rowY[0]);
+            _dvStatus   = AddDetailRow("Status:",        colL[2], Vx(colL[2]), rowY[1]);
+            _dvStock    = AddDetailRow("Current Stock:", colL[2], Vx(colL[2]), rowY[2]);
+
+            _dvReorder  = AddDetailRow("Reorder Level:", colL[3], Vx(colL[3]), rowY[0]);
+            _dvUnit     = AddDetailRow("Unit:",          colL[3], Vx(colL[3]), rowY[1]);
+            _dvBarcode  = AddDetailRow("Barcode:",       colL[3], Vx(colL[3]), rowY[2]);
 
             card.Controls.Add(_detailValuesPanel);
             card.Controls.Add(_lblDetailHint);
@@ -726,8 +777,10 @@ namespace InventoryAndSalesManagementSystem
                 Text = "—",
                 Font = new Font("Segoe UI", 9.5F),
                 ForeColor = Color.FromArgb(30, 30, 30),
-                AutoSize = true,
-                MaximumSize = new Size(250, 0),
+                AutoSize = false,
+                AutoEllipsis = true,
+                UseMnemonic = false,
+                Size = new Size(S(180), S(20)),
                 Location = new Point(valueX, y + 2)
             };
             _detailValuesPanel.Controls.Add(lbl);
@@ -761,7 +814,7 @@ namespace InventoryAndSalesManagementSystem
             _dvBarcode.Text = string.IsNullOrWhiteSpace(p.Barcode) ? "—" : p.Barcode;
 
             // Colour the stock figure by health so the card reads at a glance.
-            _dvStock.ForeColor = p.CurrentStock <= 0 ? Color.FromArgb(220, 53, 69)
+            _dvStock.ForeColor = p.CurrentStock <= 0 ? Color.FromArgb(185, 28, 28)
                 : p.CurrentStock <= p.ReorderLevel ? Color.FromArgb(255, 140, 0)
                 : Color.FromArgb(30, 30, 30);
         }

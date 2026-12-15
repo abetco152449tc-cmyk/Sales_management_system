@@ -8,7 +8,7 @@ namespace InventoryAndSalesManagementSystem
     /// Phase 9 (Task 4): a small Settings screen. The store name/address/phone are genuinely stored
     /// and editable (persisted via <see cref="ISettingsService"/> in the <c>AppSettings</c> table) —
     /// not a hardcoded string. The old hardcoded "Asante Pharmacy" dashboard header was removed as a
-    /// fake in Phase 5b; this is its honest, editable home. Currency is fixed to Ghana Cedi for this
+    /// fake in Phase 5b; this is its honest, editable home. Currency is fixed to Philippine Peso for this
     /// deployment and is shown read-only.
     /// </summary>
     public partial class frmSettings : Form
@@ -18,9 +18,14 @@ namespace InventoryAndSalesManagementSystem
         public frmSettings(ISettingsService settingsService)
         {
             InitializeComponent();
+            InventoryAndSalesManagementSystem.Common.ModernTheme.Apply(this);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakePrimary(btnSave);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakeSecondary(btnClose);
             _settingsService = settingsService;
+            CancelButton = btnClose;
+            AcceptButton = btnSave;
 
-            lblCurrency.Text = $"Ghana Cedi  ({CurrencyFormatter.Symbol} / GHS)  —  fixed for this deployment";
+            lblCurrency.Text = $"Philippine Peso  ({CurrencyFormatter.Symbol} / PHP)  —  fixed for this deployment";
 
             this.Load += FrmSettings_Load;
             btnSave.Click += BtnSave_Click;

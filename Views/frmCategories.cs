@@ -10,6 +10,8 @@ namespace InventoryAndSalesManagementSystem
         public frmCategories(IInventoryService inventoryService)
         {
             InitializeComponent();
+            InventoryAndSalesManagementSystem.Common.ModernTheme.Apply(this);
+            ApplyReferenceLayout();
             _inventoryService = inventoryService;
             this.Load += FrmCategories_Load;
             this.btnAdd.Click += BtnAdd_Click;
@@ -38,7 +40,7 @@ namespace InventoryAndSalesManagementSystem
         {
             try
             {
-                var categories = await _inventoryService.GetAllCategoriesAsync();
+                var categories = await _inventoryService.GetAllCategoriesAsync(includeInactive: true);
                 dgvCategories.Rows.Clear();
                 foreach (var c in categories)
                 {
@@ -54,11 +56,26 @@ namespace InventoryAndSalesManagementSystem
             }
         }
 
+        private bool NameTaken(string name, int exceptId)
+        {
+            bool taken = dgvCategories.Rows.Cast<DataGridViewRow>().Any(r => r.Tag is int rowId && rowId != exceptId &&
+                string.Equals(r.Cells[1].Value?.ToString()?.Trim(), name.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (taken)
+                MessageBox.Show($"A category called \"{name.Trim()}\" already exists.", "Category",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return taken;
+        }
+
         private async void BtnAdd_Click(object? sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtCategoryName.Text)) return;
+            if (string.IsNullOrWhiteSpace(txtCategoryName.Text))
+            {
+                MessageBox.Show("Enter a category name.", "Category", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
             try
             {
+                if (NameTaken(txtCategoryName.Text, exceptId: 0)) return;
                 await _inventoryService.CreateCategoryAsync(txtCategoryName.Text.Trim(), txtDescription.Text.Trim(), chkActive.Checked);
                 txtCategoryName.Clear();
                 txtDescription.Clear();
@@ -78,6 +95,7 @@ namespace InventoryAndSalesManagementSystem
             if (dgvCategories.SelectedRows[0].Tag is not int id) return;
             try
             {
+                if (NameTaken(txtCategoryName.Text, exceptId: id)) return;
                 await _inventoryService.UpdateCategoryAsync(id, txtCategoryName.Text.Trim(), txtDescription.Text.Trim(), chkActive.Checked);
                 await LoadCategoriesAsync();
             }
@@ -97,6 +115,11 @@ namespace InventoryAndSalesManagementSystem
                 {
                     await _inventoryService.DeleteCategoryAsync(id);
                     await LoadCategoriesAsync();
+                }
+                catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                {
+                    MessageBox.Show("This category still has products, so it can't be deleted.\n\nMove the products to another category, or untick Active and choose Edit.",
+                        "Category In Use", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {

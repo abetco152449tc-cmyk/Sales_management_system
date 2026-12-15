@@ -18,5 +18,17 @@ namespace InventoryAndSalesManagementSystem.Models
         public string Status { get; set; } = string.Empty; // Completed, Suspended, Refunded
         public List<CartItem> Items { get; set; } = new List<CartItem>();
         public string Notes { get; set; } = string.Empty;
+
+        // Senior Citizen / PWD discount. DiscountType is "" (none), "Senior Citizen" or "PWD".
+        // A statutory discount is only valid with the customer's ID number, recorded here.
+        public string DiscountType { get; set; } = string.Empty;
+        public string DiscountIdNumber { get; set; } = string.Empty;
+        public string DiscountHolderName { get; set; } = string.Empty;
+
+        // Refunds only: why the item came back and who approved it.
+        public string RefundReason { get; set; } = string.Empty;
+        public int? ApprovedByUserID { get; set; }
+        public string ApprovedByName { get; set; } = string.Empty;
+        public int? OriginalSaleID { get; set; }
     }
 }

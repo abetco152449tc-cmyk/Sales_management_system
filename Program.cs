@@ -20,9 +20,19 @@ namespace InventoryAndSalesManagementSystem
         {
             ApplicationConfiguration.Initialize();
 
+            // An unexpected error in any screen is logged and reported; the till keeps running.
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (s, e) =>
+            {
+                Log.Error(e.Exception, "Unhandled error.");
+                MessageBox.Show($"Something went wrong: {e.Exception.Message}\n\nThe details were written to the log.",
+                    "Unexpected Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            };
+
             // Build configuration
             var configuration = new ConfigurationBuilder()
-                .SetBasePath(Directory.GetCurrentDirectory())
+                // Next to the program, so a shortcut with a different working folder still starts.
+                .SetBasePath(AppContext.BaseDirectory)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
                 .Build();
 
@@ -35,12 +45,12 @@ namespace InventoryAndSalesManagementSystem
                 .MinimumLevel.Information()
                 .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
                 .Enrich.FromLogContext()
-                .WriteTo.File(logPath, rollingInterval: rollingInterval)
+                .WriteTo.File(Path.Combine(AppContext.BaseDirectory, logPath), rollingInterval: rollingInterval)
                 .CreateLogger();
 
             try
             {
-                Log.Information("Application starting - Inventory and Sales Management System v{Version}",
+                Log.Information("Application starting - Sales Management System v{Version}",
                     configuration["AppSettings:Version"] ?? "1.0.0");
 
                 // Setup DI Container
@@ -62,6 +72,9 @@ namespace InventoryAndSalesManagementSystem
                         MessageBoxIcon.Error);
                     return;
                 }
+
+                // Bring older databases up to the current schema (roles, discounts, stock history).
+                DatabaseUpgrader.EnsureAsync(configuration.GetConnectionString("DefaultConnection")!).GetAwaiter().GetResult();
 
                 Log.Information("Database connection OK. Launching login form.");
 
@@ -98,6 +111,8 @@ namespace InventoryAndSalesManagementSystem
             services.AddSingleton<IBulkOperationsService, BulkOperationsService>();
             services.AddSingleton<IExpenseService, ExpenseService>();
             services.AddSingleton<ISettingsService, SettingsService>();
+            services.AddSingleton<IAuditReportService, AuditReportService>();
+            services.AddSingleton<IUserAdminService, UserAdminService>();
 
             // Register Presenters
             services.AddTransient<ILoginPresenter, LoginPresenter>();
@@ -116,6 +131,7 @@ namespace InventoryAndSalesManagementSystem
             services.AddTransient<frmUsers>();
             services.AddTransient<frmReports>();
             services.AddTransient<frmSettings>();
+            services.AddTransient<frmAuditReport>();
         }
     }
 

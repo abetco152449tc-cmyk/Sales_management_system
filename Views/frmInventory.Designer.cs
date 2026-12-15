@@ -319,7 +319,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = Color.FromArgb(0, 120, 212);
+            pnlHeader.BackColor = Color.FromArgb(15, 118, 110);
             pnlHeader.Controls.Add(lblPageTitle);
             pnlHeader.Controls.Add(lblPageSubtitle);
             pnlHeader.Dock = DockStyle.Top;
@@ -338,7 +338,7 @@ namespace InventoryAndSalesManagementSystem
             lblPageTitle.Name = "lblPageTitle";
             lblPageTitle.Size = new Size(366, 37);
             lblPageTitle.TabIndex = 0;
-            lblPageTitle.Text = "📦 Inventory and Sales Management System";
+            lblPageTitle.Text = "Sales Management System";
             // 
             // lblPageSubtitle
             // 
@@ -353,7 +353,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // pnlSidebar
             // 
-            pnlSidebar.BackColor = Color.FromArgb(45, 45, 48);
+            pnlSidebar.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             pnlSidebar.Controls.Add(btnSidebarSettings);
             pnlSidebar.Controls.Add(btnSidebarReports);
             pnlSidebar.Controls.Add(btnSidebarBatches);
@@ -369,7 +369,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarSettings
             // 
-            btnSidebarSettings.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarSettings.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarSettings.Dock = DockStyle.Top;
             btnSidebarSettings.FlatAppearance.BorderSize = 0;
             btnSidebarSettings.FlatStyle = FlatStyle.Flat;
@@ -387,7 +387,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarReports
             // 
-            btnSidebarReports.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarReports.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarReports.Dock = DockStyle.Top;
             btnSidebarReports.FlatAppearance.BorderSize = 0;
             btnSidebarReports.FlatStyle = FlatStyle.Flat;
@@ -405,7 +405,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarBatches
             // 
-            btnSidebarBatches.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarBatches.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarBatches.Dock = DockStyle.Top;
             btnSidebarBatches.FlatAppearance.BorderSize = 0;
             btnSidebarBatches.FlatStyle = FlatStyle.Flat;
@@ -423,7 +423,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarSuppliers
             // 
-            btnSidebarSuppliers.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarSuppliers.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarSuppliers.Dock = DockStyle.Top;
             btnSidebarSuppliers.FlatAppearance.BorderSize = 0;
             btnSidebarSuppliers.FlatStyle = FlatStyle.Flat;
@@ -441,7 +441,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarCategories
             // 
-            btnSidebarCategories.BackColor = Color.FromArgb(45, 45, 48);
+            btnSidebarCategories.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             btnSidebarCategories.Dock = DockStyle.Top;
             btnSidebarCategories.FlatAppearance.BorderSize = 0;
             btnSidebarCategories.FlatStyle = FlatStyle.Flat;
@@ -459,7 +459,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarProducts
             // 
-            btnSidebarProducts.BackColor = Color.FromArgb(0, 120, 212);
+            btnSidebarProducts.BackColor = Color.FromArgb(15, 118, 110);
             btnSidebarProducts.Dock = DockStyle.Top;
             btnSidebarProducts.FlatAppearance.BorderSize = 0;
             btnSidebarProducts.FlatStyle = FlatStyle.Flat;
@@ -821,7 +821,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnAddProduct
             // 
-            btnAddProduct.BackColor = Color.FromArgb(40, 167, 69);
+            btnAddProduct.BackColor = Color.FromArgb(21, 128, 61);
             btnAddProduct.FlatStyle = FlatStyle.Flat;
             btnAddProduct.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnAddProduct.ForeColor = Color.White;
@@ -835,7 +835,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnEditProduct
             // 
-            btnEditProduct.BackColor = Color.FromArgb(0, 120, 212);
+            btnEditProduct.BackColor = Color.FromArgb(15, 118, 110);
             btnEditProduct.Enabled = false;
             btnEditProduct.FlatStyle = FlatStyle.Flat;
             btnEditProduct.Font = new Font("Segoe UI", 10F);
@@ -845,12 +845,12 @@ namespace InventoryAndSalesManagementSystem
             btnEditProduct.Name = "btnEditProduct";
             btnEditProduct.Size = new Size(120, 47);
             btnEditProduct.TabIndex = 1;
-            btnEditProduct.Text = "✏️ Edit";
+            btnEditProduct.Text = "✏ Edit";
             btnEditProduct.UseVisualStyleBackColor = false;
             // 
             // btnDeleteProduct
             // 
-            btnDeleteProduct.BackColor = Color.FromArgb(220, 53, 69);
+            btnDeleteProduct.BackColor = Color.FromArgb(185, 28, 28);
             btnDeleteProduct.Enabled = false;
             btnDeleteProduct.FlatStyle = FlatStyle.Flat;
             btnDeleteProduct.Font = new Font("Segoe UI", 10F);
@@ -860,12 +860,12 @@ namespace InventoryAndSalesManagementSystem
             btnDeleteProduct.Name = "btnDeleteProduct";
             btnDeleteProduct.Size = new Size(114, 47);
             btnDeleteProduct.TabIndex = 2;
-            btnDeleteProduct.Text = "🗑️ Delete";
+            btnDeleteProduct.Text = "Delete";
             btnDeleteProduct.UseVisualStyleBackColor = false;
             // 
             // btnBulkImport
             // 
-            btnBulkImport.BackColor = Color.FromArgb(255, 193, 7);
+            btnBulkImport.BackColor = Color.FromArgb(180, 83, 9);
             btnBulkImport.FlatStyle = FlatStyle.Flat;
             btnBulkImport.Font = new Font("Segoe UI", 10F);
             btnBulkImport.ForeColor = Color.White;
@@ -874,7 +874,7 @@ namespace InventoryAndSalesManagementSystem
             btnBulkImport.Name = "btnBulkImport";
             btnBulkImport.Size = new Size(137, 47);
             btnBulkImport.TabIndex = 3;
-            btnBulkImport.Text = "📥 Import";
+            btnBulkImport.Text = "Import";
             btnBulkImport.UseVisualStyleBackColor = false;
             // 
             // btnExport
@@ -888,7 +888,7 @@ namespace InventoryAndSalesManagementSystem
             btnExport.Name = "btnExport";
             btnExport.Size = new Size(120, 47);
             btnExport.TabIndex = 4;
-            btnExport.Text = "📤 Export";
+            btnExport.Text = "Export";
             btnExport.UseVisualStyleBackColor = false;
             // 
             // btnPrintBarcodes
@@ -902,12 +902,12 @@ namespace InventoryAndSalesManagementSystem
             btnPrintBarcodes.Name = "btnPrintBarcodes";
             btnPrintBarcodes.Size = new Size(126, 47);
             btnPrintBarcodes.TabIndex = 5;
-            btnPrintBarcodes.Text = "🏷️ Print";
+            btnPrintBarcodes.Text = "Print";
             btnPrintBarcodes.UseVisualStyleBackColor = false;
             // 
             // btnRefresh
             // 
-            btnRefresh.BackColor = Color.FromArgb(108, 117, 125);
+            btnRefresh.BackColor = Color.FromArgb(75, 85, 99);
             btnRefresh.FlatStyle = FlatStyle.Flat;
             btnRefresh.Font = new Font("Segoe UI", 10F);
             btnRefresh.ForeColor = Color.White;
@@ -916,7 +916,7 @@ namespace InventoryAndSalesManagementSystem
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Size = new Size(114, 47);
             btnRefresh.TabIndex = 6;
-            btnRefresh.Text = "🔄 Refresh";
+            btnRefresh.Text = "Refresh";
             btnRefresh.UseVisualStyleBackColor = false;
             // 
             // pnlProductList
@@ -1000,7 +1000,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnPrevPage
             // 
-            btnPrevPage.BackColor = Color.FromArgb(108, 117, 125);
+            btnPrevPage.BackColor = Color.FromArgb(75, 85, 99);
             btnPrevPage.FlatStyle = FlatStyle.Flat;
             btnPrevPage.Font = new Font("Segoe UI", 9F);
             btnPrevPage.ForeColor = Color.White;
@@ -1024,7 +1024,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnNextPage
             // 
-            btnNextPage.BackColor = Color.FromArgb(108, 117, 125);
+            btnNextPage.BackColor = Color.FromArgb(75, 85, 99);
             btnNextPage.FlatStyle = FlatStyle.Flat;
             btnNextPage.Font = new Font("Segoe UI", 9F);
             btnNextPage.ForeColor = Color.White;
@@ -1086,7 +1086,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSearch
             // 
-            btnSearch.BackColor = Color.FromArgb(0, 120, 212);
+            btnSearch.BackColor = Color.FromArgb(15, 118, 110);
             btnSearch.FlatStyle = FlatStyle.Flat;
             btnSearch.Font = new Font("Segoe UI", 9F);
             btnSearch.ForeColor = Color.White;
@@ -1100,7 +1100,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnAdvancedSearch
             // 
-            btnAdvancedSearch.BackColor = Color.FromArgb(108, 117, 125);
+            btnAdvancedSearch.BackColor = Color.FromArgb(75, 85, 99);
             btnAdvancedSearch.FlatStyle = FlatStyle.Flat;
             btnAdvancedSearch.Font = new Font("Segoe UI", 9F);
             btnAdvancedSearch.ForeColor = Color.White;
@@ -1214,7 +1214,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnApplyFilters
             // 
-            btnApplyFilters.BackColor = Color.FromArgb(40, 167, 69);
+            btnApplyFilters.BackColor = Color.FromArgb(21, 128, 61);
             btnApplyFilters.FlatStyle = FlatStyle.Flat;
             btnApplyFilters.Font = new Font("Segoe UI", 9F);
             btnApplyFilters.ForeColor = Color.White;
@@ -1228,7 +1228,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnClearFilters
             // 
-            btnClearFilters.BackColor = Color.FromArgb(108, 117, 125);
+            btnClearFilters.BackColor = Color.FromArgb(75, 85, 99);
             btnClearFilters.FlatStyle = FlatStyle.Flat;
             btnClearFilters.Font = new Font("Segoe UI", 9F);
             btnClearFilters.ForeColor = Color.White;
@@ -1255,7 +1255,7 @@ namespace InventoryAndSalesManagementSystem
             //
             // btnDuplicate
             //
-            btnDuplicate.BackColor = Color.FromArgb(255, 193, 7);
+            btnDuplicate.BackColor = Color.FromArgb(180, 83, 9);
             btnDuplicate.FlatStyle = FlatStyle.Flat;
             btnDuplicate.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnDuplicate.ForeColor = Color.White;
@@ -1264,27 +1264,27 @@ namespace InventoryAndSalesManagementSystem
             btnDuplicate.Name = "btnDuplicate";
             btnDuplicate.Size = new Size(200, 47);
             btnDuplicate.TabIndex = 0;
-            btnDuplicate.Text = "📋 Duplicate Selected";
+            btnDuplicate.Text = "Duplicate Selected";
             btnDuplicate.UseVisualStyleBackColor = false;
             //
             // btnCancel
             //
             btnCancel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnCancel.BackColor = Color.FromArgb(108, 117, 125);
+            btnCancel.BackColor = Color.FromArgb(254, 242, 242);
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.Font = new Font("Segoe UI", 10F);
-            btnCancel.ForeColor = Color.White;
+            btnCancel.ForeColor = Color.FromArgb(185, 28, 28);
             btnCancel.Location = new Point(1215, 20);
             btnCancel.Margin = new Padding(3, 4, 3, 4);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(130, 47);
             btnCancel.TabIndex = 1;
-            btnCancel.Text = "✖ Close";
+            btnCancel.Text = "Logout";
             btnCancel.UseVisualStyleBackColor = false;
             // 
             // pnlMessage
             // 
-            pnlMessage.BackColor = Color.FromArgb(243, 249, 253);
+            pnlMessage.BackColor = Color.FromArgb(240, 247, 246);
             pnlMessage.BorderStyle = BorderStyle.FixedSingle;
             pnlMessage.Controls.Add(picMessageIcon);
             pnlMessage.Controls.Add(lblMessage);
@@ -1341,7 +1341,7 @@ namespace InventoryAndSalesManagementSystem
             // window ran off the bottom, putting the footer out of reach. Maximize so the whole frame
             // sits on screen; pnlMainContent scrolls (below) if the content is taller than the viewport.
             WindowState = FormWindowState.Maximized;
-            Text = "Inventory and Sales Management System";
+            Text = "Closewise - Inventory";
             menuStrip.ResumeLayout(false);
             menuStrip.PerformLayout();
             pnlHeader.ResumeLayout(false);

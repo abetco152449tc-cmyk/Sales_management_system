@@ -7,15 +7,15 @@ namespace InventoryAndSalesManagementSystem.Common
     {
         public static class Colors
         {
-            public static readonly Color PrimaryBlue = Color.FromArgb(0, 120, 212);
-            public static readonly Color PrimaryBlueHover = Color.FromArgb(16, 110, 190);
-            public static readonly Color AdminBackground = Color.FromArgb(243, 249, 253);
+            public static readonly Color PrimaryBlue = Color.FromArgb(15, 118, 110);
+            public static readonly Color PrimaryBlueHover = Color.FromArgb(13, 98, 92);
+            public static readonly Color AdminBackground = Color.FromArgb(240, 247, 246);
             public static readonly Color CashierBackground = Color.FromArgb(255, 254, 243);
             public static readonly Color ErrorBackground = Color.FromArgb(254, 246, 246);
             public static readonly Color ErrorText = Color.FromArgb(68, 39, 38);
             public static readonly Color SuccessBackground = Color.FromArgb(241, 250, 241);
             public static readonly Color SuccessText = Color.FromArgb(19, 64, 29);
-            public static readonly Color InfoBackground = Color.FromArgb(243, 249, 253);
+            public static readonly Color InfoBackground = Color.FromArgb(240, 247, 246);
             public static readonly Color InfoText = Color.FromArgb(0, 62, 107);
             public static readonly Color LightGray = Color.FromArgb(245, 245, 245);
             public static readonly Color BorderGray = Color.FromArgb(200, 200, 200);

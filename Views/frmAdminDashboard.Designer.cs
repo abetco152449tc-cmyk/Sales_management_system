@@ -719,7 +719,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // pnlTopNav
             // 
-            this.pnlTopNav.BackColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.pnlTopNav.BackColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.pnlTopNav.Controls.Add(this.btnLogout);
             this.pnlTopNav.Controls.Add(this.lblUserInfo);
             this.pnlTopNav.Controls.Add(this.lblSystemName);
@@ -751,7 +751,7 @@ namespace InventoryAndSalesManagementSystem
             this.lblSystemName.Name = "lblSystemName";
             this.lblSystemName.Size = new System.Drawing.Size(340, 21);
             this.lblSystemName.TabIndex = 1;
-            this.lblSystemName.Text = "Inventory and Sales Management System";
+            this.lblSystemName.Text = "Sales Management System";
 
             // 
             // lblUserInfo
@@ -785,7 +785,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // pnlSidebar
             // 
-            this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
+            this.pnlSidebar.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             this.pnlSidebar.Controls.Add(this.btnSidebarSettings);
             this.pnlSidebar.Controls.Add(this.btnSidebarReports);
             this.pnlSidebar.Controls.Add(this.btnSidebarUsers);
@@ -802,7 +802,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarDashboard
             // 
-            this.btnSidebarDashboard.BackColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.btnSidebarDashboard.BackColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.btnSidebarDashboard.Dock = System.Windows.Forms.DockStyle.Top;
             this.btnSidebarDashboard.FlatAppearance.BorderSize = 0;
             this.btnSidebarDashboard.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -820,7 +820,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarSales
             // 
-            this.btnSidebarSales.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
+            this.btnSidebarSales.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             this.btnSidebarSales.Dock = System.Windows.Forms.DockStyle.Top;
             this.btnSidebarSales.FlatAppearance.BorderSize = 0;
             this.btnSidebarSales.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -838,7 +838,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarInventory
             // 
-            this.btnSidebarInventory.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
+            this.btnSidebarInventory.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             this.btnSidebarInventory.Dock = System.Windows.Forms.DockStyle.Top;
             this.btnSidebarInventory.FlatAppearance.BorderSize = 0;
             this.btnSidebarInventory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -856,7 +856,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarExpenses
             // 
-            this.btnSidebarExpenses.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
+            this.btnSidebarExpenses.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             this.btnSidebarExpenses.Dock = System.Windows.Forms.DockStyle.Top;
             this.btnSidebarExpenses.FlatAppearance.BorderSize = 0;
             this.btnSidebarExpenses.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -874,7 +874,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarUsers
             // 
-            this.btnSidebarUsers.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
+            this.btnSidebarUsers.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             this.btnSidebarUsers.Dock = System.Windows.Forms.DockStyle.Top;
             this.btnSidebarUsers.FlatAppearance.BorderSize = 0;
             this.btnSidebarUsers.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -892,7 +892,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarReports
             // 
-            this.btnSidebarReports.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
+            this.btnSidebarReports.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             this.btnSidebarReports.Dock = System.Windows.Forms.DockStyle.Top;
             this.btnSidebarReports.FlatAppearance.BorderSize = 0;
             this.btnSidebarReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -910,7 +910,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             // btnSidebarSettings
             // 
-            this.btnSidebarSettings.BackColor = System.Drawing.Color.FromArgb(45, 45, 48);
+            this.btnSidebarSettings.BackColor = InventoryAndSalesManagementSystem.Common.ModernTheme.SidebarBackground;
             this.btnSidebarSettings.Dock = System.Windows.Forms.DockStyle.Top;
             this.btnSidebarSettings.FlatAppearance.BorderSize = 0;
             this.btnSidebarSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -947,7 +947,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             this.lblPageTitle.Dock = System.Windows.Forms.DockStyle.Top;
             this.lblPageTitle.Font = new System.Drawing.Font("Segoe UI", 22F, System.Drawing.FontStyle.Bold);
-            this.lblPageTitle.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.lblPageTitle.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.lblPageTitle.Location = new System.Drawing.Point(32, 32);
             this.lblPageTitle.Name = "lblPageTitle";
             this.lblPageTitle.Size = new System.Drawing.Size(1116, 50);
@@ -1015,12 +1015,12 @@ namespace InventoryAndSalesManagementSystem
             // 
             this.lblKPISalesValue.AutoSize = true;
             this.lblKPISalesValue.Font = new System.Drawing.Font("Segoe UI", 28F, System.Drawing.FontStyle.Bold);
-            this.lblKPISalesValue.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.lblKPISalesValue.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.lblKPISalesValue.Location = new System.Drawing.Point(10, 45);
             this.lblKPISalesValue.Name = "lblKPISalesValue";
             this.lblKPISalesValue.Size = new System.Drawing.Size(151, 51);
             this.lblKPISalesValue.TabIndex = 1;
-            this.lblKPISalesValue.Text = "₵2,450";
+            this.lblKPISalesValue.Text = "₱2,450";
 
             // 
             // lblKPISalesTrend
@@ -1079,12 +1079,12 @@ namespace InventoryAndSalesManagementSystem
             // 
             this.lblKPIProfitValue.AutoSize = true;
             this.lblKPIProfitValue.Font = new System.Drawing.Font("Segoe UI", 28F, System.Drawing.FontStyle.Bold);
-            this.lblKPIProfitValue.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.lblKPIProfitValue.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.lblKPIProfitValue.Location = new System.Drawing.Point(10, 45);
             this.lblKPIProfitValue.Name = "lblKPIProfitValue";
             this.lblKPIProfitValue.Size = new System.Drawing.Size(182, 51);
             this.lblKPIProfitValue.TabIndex = 1;
-            this.lblKPIProfitValue.Text = "₵15,680";
+            this.lblKPIProfitValue.Text = "₱15,680";
 
             // 
             // lblKPIProfitTrend
@@ -1143,7 +1143,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             this.lblKPITransactionsValue.AutoSize = true;
             this.lblKPITransactionsValue.Font = new System.Drawing.Font("Segoe UI", 28F, System.Drawing.FontStyle.Bold);
-            this.lblKPITransactionsValue.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.lblKPITransactionsValue.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.lblKPITransactionsValue.Location = new System.Drawing.Point(10, 45);
             this.lblKPITransactionsValue.Name = "lblKPITransactionsValue";
             this.lblKPITransactionsValue.Size = new System.Drawing.Size(67, 51);
@@ -1344,7 +1344,7 @@ namespace InventoryAndSalesManagementSystem
             // 
             this.lblKPILowStockValue.AutoSize = true;
             this.lblKPILowStockValue.Font = new System.Drawing.Font("Segoe UI", 28F, System.Drawing.FontStyle.Bold);
-            this.lblKPILowStockValue.ForeColor = System.Drawing.Color.FromArgb(244, 67, 54);
+            this.lblKPILowStockValue.ForeColor = System.Drawing.Color.FromArgb(220, 38, 38);
             this.lblKPILowStockValue.Location = new System.Drawing.Point(10, 45);
             this.lblKPILowStockValue.Name = "lblKPILowStockValue";
             this.lblKPILowStockValue.Size = new System.Drawing.Size(45, 51);
@@ -1417,12 +1417,12 @@ namespace InventoryAndSalesManagementSystem
             // 
             this.lblAlertsRefresh.AutoSize = true;
             this.lblAlertsRefresh.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.lblAlertsRefresh.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.lblAlertsRefresh.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.lblAlertsRefresh.Location = new System.Drawing.Point(130, 13);
             this.lblAlertsRefresh.Name = "lblAlertsRefresh";
             this.lblAlertsRefresh.Size = new System.Drawing.Size(130, 13);
             this.lblAlertsRefresh.TabIndex = 1;
-            this.lblAlertsRefresh.Text = "🔄 Refreshes every 30s";
+            this.lblAlertsRefresh.Text = "Refreshes every 30s";
 
             // 
             // btnViewAllAlerts
@@ -1432,12 +1432,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnViewAllAlerts.FlatAppearance.BorderSize = 0;
             this.btnViewAllAlerts.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnViewAllAlerts.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.btnViewAllAlerts.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.btnViewAllAlerts.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.btnViewAllAlerts.Location = new System.Drawing.Point(290, 8);
             this.btnViewAllAlerts.Name = "btnViewAllAlerts";
             this.btnViewAllAlerts.Size = new System.Drawing.Size(75, 24);
             this.btnViewAllAlerts.TabIndex = 2;
-            this.btnViewAllAlerts.Text = "🔔 View All";
+            this.btnViewAllAlerts.Text = "View All";
             this.btnViewAllAlerts.UseVisualStyleBackColor = false;
 
             // 
@@ -1448,12 +1448,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnDismissAllAlerts.FlatAppearance.BorderSize = 0;
             this.btnDismissAllAlerts.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnDismissAllAlerts.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.btnDismissAllAlerts.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.btnDismissAllAlerts.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.btnDismissAllAlerts.Location = new System.Drawing.Point(370, 8);
             this.btnDismissAllAlerts.Name = "btnDismissAllAlerts";
             this.btnDismissAllAlerts.Size = new System.Drawing.Size(75, 24);
             this.btnDismissAllAlerts.TabIndex = 3;
-            this.btnDismissAllAlerts.Text = "🚫 Dismiss All";
+            this.btnDismissAllAlerts.Text = "Dismiss All";
             this.btnDismissAllAlerts.UseVisualStyleBackColor = false;
 
             // 
@@ -1464,12 +1464,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnAlertSettings.FlatAppearance.BorderSize = 0;
             this.btnAlertSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAlertSettings.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.btnAlertSettings.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.btnAlertSettings.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.btnAlertSettings.Location = new System.Drawing.Point(450, 8);
             this.btnAlertSettings.Name = "btnAlertSettings";
             this.btnAlertSettings.Size = new System.Drawing.Size(75, 24);
             this.btnAlertSettings.TabIndex = 4;
-            this.btnAlertSettings.Text = "⚙️ Settings";
+            this.btnAlertSettings.Text = "Settings";
             this.btnAlertSettings.UseVisualStyleBackColor = false;
 
             // 
@@ -1539,12 +1539,12 @@ namespace InventoryAndSalesManagementSystem
             // 
             this.lblActivityRefresh.AutoSize = true;
             this.lblActivityRefresh.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.lblActivityRefresh.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.lblActivityRefresh.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.lblActivityRefresh.Location = new System.Drawing.Point(145, 13);
             this.lblActivityRefresh.Name = "lblActivityRefresh";
             this.lblActivityRefresh.Size = new System.Drawing.Size(130, 13);
             this.lblActivityRefresh.TabIndex = 1;
-            this.lblActivityRefresh.Text = "🔄 Refreshes every 60s";
+            this.lblActivityRefresh.Text = "Refreshes every 30s";
 
             // 
             // btnViewAllActivity
@@ -1554,12 +1554,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnViewAllActivity.FlatAppearance.BorderSize = 0;
             this.btnViewAllActivity.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnViewAllActivity.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.btnViewAllActivity.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.btnViewAllActivity.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.btnViewAllActivity.Location = new System.Drawing.Point(300, 8);
             this.btnViewAllActivity.Name = "btnViewAllActivity";
             this.btnViewAllActivity.Size = new System.Drawing.Size(75, 24);
             this.btnViewAllActivity.TabIndex = 2;
-            this.btnViewAllActivity.Text = "📋 View All";
+            this.btnViewAllActivity.Text = "View All";
             this.btnViewAllActivity.UseVisualStyleBackColor = false;
 
             // 
@@ -1570,12 +1570,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnClearActivity.FlatAppearance.BorderSize = 0;
             this.btnClearActivity.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnClearActivity.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.btnClearActivity.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.btnClearActivity.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.btnClearActivity.Location = new System.Drawing.Point(380, 8);
             this.btnClearActivity.Name = "btnClearActivity";
             this.btnClearActivity.Size = new System.Drawing.Size(75, 24);
             this.btnClearActivity.TabIndex = 3;
-            this.btnClearActivity.Text = "🗑️ Clear";
+            this.btnClearActivity.Text = "Clear";
             this.btnClearActivity.UseVisualStyleBackColor = false;
 
             // 
@@ -1586,12 +1586,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnActivityFilter.FlatAppearance.BorderSize = 0;
             this.btnActivityFilter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnActivityFilter.Font = new System.Drawing.Font("Segoe UI", 8F);
-            this.btnActivityFilter.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.btnActivityFilter.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.btnActivityFilter.Location = new System.Drawing.Point(460, 8);
             this.btnActivityFilter.Name = "btnActivityFilter";
             this.btnActivityFilter.Size = new System.Drawing.Size(70, 24);
             this.btnActivityFilter.TabIndex = 4;
-            this.btnActivityFilter.Text = "🔍 Filter";
+            this.btnActivityFilter.Text = "Filter";
             this.btnActivityFilter.UseVisualStyleBackColor = false;
 
             // 
@@ -1662,12 +1662,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnActionViewSales.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnActionViewSales.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(232, 236, 241);
             this.btnActionViewSales.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnActionViewSales.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnActionViewSales.Font = new System.Drawing.Font("Segoe UI Semibold", 11F);
             this.btnActionViewSales.Location = new System.Drawing.Point(5, 5);
             this.btnActionViewSales.Name = "btnActionViewSales";
             this.btnActionViewSales.Size = new System.Drawing.Size(175, 100);
             this.btnActionViewSales.TabIndex = 0;
-            this.btnActionViewSales.Text = "📊\r\n\r\nView Sales";
+            this.btnActionViewSales.Text = "View Sales";
             this.btnActionViewSales.UseVisualStyleBackColor = false;
 
             // 
@@ -1677,12 +1677,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnActionAddProduct.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnActionAddProduct.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(232, 236, 241);
             this.btnActionAddProduct.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnActionAddProduct.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnActionAddProduct.Font = new System.Drawing.Font("Segoe UI Semibold", 11F);
             this.btnActionAddProduct.Location = new System.Drawing.Point(190, 5);
             this.btnActionAddProduct.Name = "btnActionAddProduct";
             this.btnActionAddProduct.Size = new System.Drawing.Size(175, 100);
             this.btnActionAddProduct.TabIndex = 1;
-            this.btnActionAddProduct.Text = "➕\r\n\r\nAdd Product";
+            this.btnActionAddProduct.Text = "Add Product";
             this.btnActionAddProduct.UseVisualStyleBackColor = false;
 
             // 
@@ -1692,12 +1692,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnActionViewInventory.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnActionViewInventory.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(232, 236, 241);
             this.btnActionViewInventory.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnActionViewInventory.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnActionViewInventory.Font = new System.Drawing.Font("Segoe UI Semibold", 11F);
             this.btnActionViewInventory.Location = new System.Drawing.Point(375, 5);
             this.btnActionViewInventory.Name = "btnActionViewInventory";
             this.btnActionViewInventory.Size = new System.Drawing.Size(175, 100);
             this.btnActionViewInventory.TabIndex = 2;
-            this.btnActionViewInventory.Text = "📦\r\n\r\nView Inventory";
+            this.btnActionViewInventory.Text = "View Inventory";
             this.btnActionViewInventory.UseVisualStyleBackColor = false;
 
             // 
@@ -1707,12 +1707,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnActionGenerateReport.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnActionGenerateReport.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(232, 236, 241);
             this.btnActionGenerateReport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnActionGenerateReport.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnActionGenerateReport.Font = new System.Drawing.Font("Segoe UI Semibold", 11F);
             this.btnActionGenerateReport.Location = new System.Drawing.Point(560, 5);
             this.btnActionGenerateReport.Name = "btnActionGenerateReport";
             this.btnActionGenerateReport.Size = new System.Drawing.Size(175, 100);
             this.btnActionGenerateReport.TabIndex = 3;
-            this.btnActionGenerateReport.Text = "📈\r\n\r\nGenerate Report";
+            this.btnActionGenerateReport.Text = "Generate Report";
             this.btnActionGenerateReport.UseVisualStyleBackColor = false;
 
             // 
@@ -1722,12 +1722,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnActionManageExpenses.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnActionManageExpenses.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(232, 236, 241);
             this.btnActionManageExpenses.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnActionManageExpenses.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnActionManageExpenses.Font = new System.Drawing.Font("Segoe UI Semibold", 11F);
             this.btnActionManageExpenses.Location = new System.Drawing.Point(745, 5);
             this.btnActionManageExpenses.Name = "btnActionManageExpenses";
             this.btnActionManageExpenses.Size = new System.Drawing.Size(175, 100);
             this.btnActionManageExpenses.TabIndex = 4;
-            this.btnActionManageExpenses.Text = "💳\r\n\r\nManage Expenses";
+            this.btnActionManageExpenses.Text = "Manage Expenses";
             this.btnActionManageExpenses.UseVisualStyleBackColor = false;
 
             // 
@@ -1737,12 +1737,12 @@ namespace InventoryAndSalesManagementSystem
             this.btnActionManageUsers.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnActionManageUsers.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(232, 236, 241);
             this.btnActionManageUsers.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnActionManageUsers.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+            this.btnActionManageUsers.Font = new System.Drawing.Font("Segoe UI Semibold", 11F);
             this.btnActionManageUsers.Location = new System.Drawing.Point(930, 5);
             this.btnActionManageUsers.Name = "btnActionManageUsers";
             this.btnActionManageUsers.Size = new System.Drawing.Size(175, 100);
             this.btnActionManageUsers.TabIndex = 5;
-            this.btnActionManageUsers.Text = "👥\r\n\r\nManage Users";
+            this.btnActionManageUsers.Text = "Manage Users";
             this.btnActionManageUsers.UseVisualStyleBackColor = false;
 
             // 
@@ -1762,10 +1762,10 @@ namespace InventoryAndSalesManagementSystem
             // statusLabelLive
             // 
             this.statusLabelLive.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
-            this.statusLabelLive.ForeColor = System.Drawing.Color.FromArgb(0, 120, 212);
+            this.statusLabelLive.ForeColor = System.Drawing.Color.FromArgb(15, 118, 110);
             this.statusLabelLive.Name = "statusLabelLive";
             this.statusLabelLive.Size = new System.Drawing.Size(190, 17);
-            this.statusLabelLive.Text = "🟢 Live - Last Update: 10:15:32 AM";
+            this.statusLabelLive.Text = "Live - Last Update: 10:15:32 AM";
 
             // 
             // statusLabelRefresh
@@ -1773,7 +1773,7 @@ namespace InventoryAndSalesManagementSystem
             this.statusLabelRefresh.Name = "statusLabelRefresh";
             this.statusLabelRefresh.Size = new System.Drawing.Size(320, 17);
             this.statusLabelRefresh.Spring = true;
-            this.statusLabelRefresh.Text = "KPIs: Auto-refresh 5s | Alerts: 30s | Activity: 60s";
+            this.statusLabelRefresh.Text = "Figures refresh every 30 seconds";
             this.statusLabelRefresh.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
 
             // 
@@ -1800,7 +1800,7 @@ namespace InventoryAndSalesManagementSystem
             this.MinimumSize = new System.Drawing.Size(1200, 700);
             this.Name = "frmAdminDashboard";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Inventory and Sales Management System";
+            this.Text = "Closewise - Dashboard";
 
             this.menuStrip.ResumeLayout(false);
             this.menuStrip.PerformLayout();

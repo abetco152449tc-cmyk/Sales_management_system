@@ -1,6 +1,6 @@
 # System Design & Architecture
 
-**Inventory and Sales Management System** — KNUST Diploma in IT final-year project.
+**Sales Management System** — KNUST Diploma in IT final-year project.
 
 This document is the design centrepiece of the project. It describes the architecture as
 **built**, maps it to the actual codebase, presents the data model, explains the role-based
@@ -80,7 +80,7 @@ InventoryAndSalesManagementSystem/
 | `FinanceRealtimeService` | Dashboard KPIs, alerts, recent activity |
 | `AuditService` | Writes `AuditLogs` entries |
 | `CurrentUserSession` | Holds the logged-in identity for the session (singleton) |
-| `BulkOperationsService` | Bulk import/update helpers |
+| `BulkOperationsService` | CSV product import: adds new products, updates by product code, reports skipped rows |
 
 **Key `Common` helpers (pure, tested)**
 
@@ -121,7 +121,7 @@ sequenceDiagram
 
 ## 4. Data model
 
-The transactional database `PharmacyInventoryDB` has eleven tables. Products hang off Categories
+The transactional database `InventoryDB` has eleven tables. Products hang off Categories
 and Suppliers; Sales belong to a cashier (a User) and own their SaleItems; Expenses are
 categorized and attributed to a User; AuditLogs, BackupHistory, and the `AppSettings` key/value
 store round out the system.

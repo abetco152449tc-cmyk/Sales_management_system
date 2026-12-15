@@ -67,8 +67,8 @@ namespace InventoryAndSalesManagementSystem
             this.SuspendLayout();
 
             // Form
-            this.AutoScaleDimensions = new SizeF(8F, 20F);
-            this.AutoScaleMode = AutoScaleMode.Font;
+            this.AutoScaleDimensions = new SizeF(96F, 96F);
+            this.AutoScaleMode = AutoScaleMode.Dpi;
             this.ClientSize = new Size(580, 636);
             this.Text = "Product Editor";
             this.StartPosition = FormStartPosition.CenterParent;
@@ -127,7 +127,7 @@ namespace InventoryAndSalesManagementSystem
             this.lblCat.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 
             this.cmbCategory.Location = new Point(145, 99);
-            this.cmbCategory.Size = new Size(240, 25);
+            this.cmbCategory.Size = new Size(175, 25);
             this.cmbCategory.DropDownStyle = ComboBoxStyle.DropDownList;
             this.cmbCategory.Font = new Font("Segoe UI", 9F);
 
@@ -148,9 +148,9 @@ namespace InventoryAndSalesManagementSystem
 
             this.cmbUnit.Location = new Point(145, 171);
             this.cmbUnit.Size = new Size(150, 25);
-            this.cmbUnit.DropDownStyle = ComboBoxStyle.DropDown;
+            this.cmbUnit.DropDownStyle = ComboBoxStyle.DropDownList;
             this.cmbUnit.Font = new Font("Segoe UI", 9F);
-            this.cmbUnit.Items.AddRange(new object[] { "Pieces", "Boxes", "Bottles", "Packets", "Tubes", "Vials", "Sachets", "Strips" });
+            this.cmbUnit.Items.AddRange(new object[] { "Bottle", "Sachet", "Tablet", "Capsule", "Piece", "Box", "Pack", "Strip", "Tube", "Vial", "Unit" });
 
             this.chkActive.Location = new Point(320, 172);
             this.chkActive.Size = new Size(120, 24);
@@ -190,7 +190,7 @@ namespace InventoryAndSalesManagementSystem
 
             this.lblCost.Location = new Point(18, 30);
             this.lblCost.Size = new Size(120, 20);
-            this.lblCost.Text = "Cost Price (₵):";
+            this.lblCost.Text = "Cost Price (₱):";
             this.lblCost.Font = new Font("Segoe UI", 9F);
 
             this.numCost.Location = new Point(145, 27);
@@ -202,7 +202,7 @@ namespace InventoryAndSalesManagementSystem
 
             this.lblSelling.Location = new Point(18, 66);
             this.lblSelling.Size = new Size(120, 20);
-            this.lblSelling.Text = "Selling Price (₵): *";
+            this.lblSelling.Text = "Selling Price (₱): *";
             this.lblSelling.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 
             this.numSelling.Location = new Point(145, 63);
@@ -221,7 +221,7 @@ namespace InventoryAndSalesManagementSystem
             this.lblMargin.Size = new Size(210, 30);
             this.lblMargin.Text = "0.0%";
             this.lblMargin.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            this.lblMargin.ForeColor = Color.FromArgb(0, 120, 212);
+            this.lblMargin.ForeColor = Color.FromArgb(15, 118, 110);
 
             this.grpPricing.Controls.Add(this.lblCost);
             this.grpPricing.Controls.Add(this.numCost);
@@ -291,7 +291,7 @@ namespace InventoryAndSalesManagementSystem
             this.btnSave.Location = new Point(20, 580);
             this.btnSave.Size = new Size(120, 38);
             this.btnSave.Text = "Save";
-            this.btnSave.BackColor = Color.FromArgb(40, 167, 69);
+            this.btnSave.BackColor = Color.FromArgb(21, 128, 61);
             this.btnSave.ForeColor = Color.White;
             this.btnSave.FlatStyle = FlatStyle.Flat;
             this.btnSave.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -299,7 +299,7 @@ namespace InventoryAndSalesManagementSystem
             this.btnSaveAndNew.Location = new Point(150, 580);
             this.btnSaveAndNew.Size = new Size(130, 38);
             this.btnSaveAndNew.Text = "Save && New";
-            this.btnSaveAndNew.BackColor = Color.FromArgb(0, 120, 212);
+            this.btnSaveAndNew.BackColor = Color.FromArgb(15, 118, 110);
             this.btnSaveAndNew.ForeColor = Color.White;
             this.btnSaveAndNew.FlatStyle = FlatStyle.Flat;
             this.btnSaveAndNew.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -307,7 +307,7 @@ namespace InventoryAndSalesManagementSystem
             this.btnReset.Location = new Point(290, 580);
             this.btnReset.Size = new Size(100, 38);
             this.btnReset.Text = "Reset";
-            this.btnReset.BackColor = Color.FromArgb(108, 117, 125);
+            this.btnReset.BackColor = Color.FromArgb(75, 85, 99);
             this.btnReset.ForeColor = Color.White;
             this.btnReset.FlatStyle = FlatStyle.Flat;
             this.btnReset.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -341,6 +341,7 @@ namespace InventoryAndSalesManagementSystem
             ((System.ComponentModel.ISupportInitialize)(this.numReorderLevel)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numMaxStock)).EndInit();
             this.ResumeLayout(false);
+            this.PerformLayout();
         }
 
         private Label lblTitle;

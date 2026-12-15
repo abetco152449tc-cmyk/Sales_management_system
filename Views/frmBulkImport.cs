@@ -12,6 +12,8 @@ namespace InventoryAndSalesManagementSystem
         public frmBulkImport(IBulkOperationsService bulkService, ICurrentUserSession session)
         {
             InitializeComponent();
+            InventoryAndSalesManagementSystem.Common.ModernTheme.Apply(this);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakePrimary(btnImport);
             _bulkService = bulkService;
             _session = session;
             WireUpEventHandlers();
@@ -37,19 +39,20 @@ namespace InventoryAndSalesManagementSystem
         {
             using var openFileDialog = new OpenFileDialog
             {
-                Filter = "Excel Files (*.xlsx;*.xls)|*.xlsx;*.xls|CSV Files (*.csv)|*.csv",
+                Filter = "CSV files (*.csv)|*.csv",
                 Title = "Select Import File"
             };
 
-            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            if (openFileDialog.ShowDialog(this) == DialogResult.OK)
             {
                 _selectedFilePath = openFileDialog.FileName;
                 lblSelectedFile.Text = Path.GetFileName(_selectedFilePath);
+                lblStatus.Text = string.Empty;
                 btnImport.Enabled = true;
-                
+
                 // Show file info
                 var fileInfo = new FileInfo(_selectedFilePath);
-                lblFileInfo.Text = $"Size: {fileInfo.Length / 1024} KB | Modified: {fileInfo.LastWriteTime:yyyy-MM-dd HH:mm}";
+                lblFileInfo.Text = $"Size: {Math.Max(1, fileInfo.Length / 1024)} KB  |  Modified: {fileInfo.LastWriteTime:yyyy-MM-dd HH:mm}";
             }
         }
 
@@ -68,30 +71,30 @@ namespace InventoryAndSalesManagementSystem
                 progressBar.Visible = true;
                 lblStatus.Text = "Importing products...";
 
-                var importedBy = string.IsNullOrWhiteSpace(_session.FullName) ? _session.Username : _session.FullName;
-                var result = await _bulkService.ImportProductsFromFileAsync(_selectedFilePath, importedBy);
+                var result = await _bulkService.ImportProductsFromFileAsync(_selectedFilePath, _session.UserId);
 
                 progressBar.Visible = false;
                 btnImport.Enabled = true;
 
-                // Show results
-                var message = $"Import completed!\n\n" +
-                    $"Total Rows: {result.TotalRows}\n" +
-                    $"Successful: {result.SuccessCount}\n" +
-                    $"Failed: {result.FailedCount}\n" +
-                    $"Status: {result.Status}";
+                lblStatus.Text = string.Empty;
 
-                if (result.FailedCount > 0)
+                // Show results
+                var message = (result.Status == "Failed" ? "Nothing was imported." : "Import finished.") +
+                    Environment.NewLine + Environment.NewLine +
+                    $"Rows in file: {result.TotalRows}" + Environment.NewLine +
+                    $"Saved: {result.SuccessCount}" + Environment.NewLine +
+                    $"Skipped: {result.FailedCount}";
+
+                if (result.ErrorMessages.Count > 0)
                 {
-                    message += $"\n\nErrors:\n{string.Join("\n", result.ErrorMessages.Take(5))}";
-                    if (result.ErrorMessages.Count > 5)
-                    {
-                        message += $"\n... and {result.ErrorMessages.Count - 5} more errors.";
-                    }
+                    var shown = string.Join(Environment.NewLine, result.ErrorMessages.Take(8));
+                    message += Environment.NewLine + Environment.NewLine + "Problems:" + Environment.NewLine + shown;
+                    if (result.ErrorMessages.Count > 8)
+                        message += Environment.NewLine + $"... and {result.ErrorMessages.Count - 8} more.";
                 }
 
-                MessageBox.Show(message, "Import Results", MessageBoxButtons.OK, 
-                    result.FailedCount > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+                MessageBox.Show(message, "Import Results", MessageBoxButtons.OK,
+                    result.ErrorMessages.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
 
                 if (result.SuccessCount > 0)
                 {
@@ -118,57 +121,22 @@ namespace InventoryAndSalesManagementSystem
         {
             try
             {
-                // Create template data
-                var templateProducts = new List<Product>
-                {
-                    new Product
-                    {
-                        ProductName = "Sample Product 1",
-                        ProductCode = "SP001",
-                        CategoryID = 1,
-                        SupplierID = 1,
-                        CostPrice = 10.00m,
-                        SellingPrice = 15.00m,
-                        CurrentStock = 100,
-                        UnitOfMeasure = "Pieces",
-                        Barcode = "1234567890123",
-                        IsActive = true
-                    },
-                    new Product
-                    {
-                        ProductName = "Sample Product 2",
-                        ProductCode = "SP002",
-                        CategoryID = 1,
-                        SupplierID = 1,
-                        CostPrice = 20.00m,
-                        SellingPrice = 30.00m,
-                        CurrentStock = 50,
-                        UnitOfMeasure = "Boxes",
-                        Barcode = "1234567890124",
-                        IsActive = true
-                    }
-                };
-
-                // Export template
-                var templateBytes = _bulkService.ExportProductsAsync("Excel", true, true, false).Result;
-                
                 using var saveFileDialog = new SaveFileDialog
                 {
-                    Filter = "Excel Files (*.xlsx)|*.xlsx",
-                    FileName = "Product_Import_Template.xlsx",
+                    Filter = "CSV files (*.csv)|*.csv",
+                    FileName = "Product_Import_Template.csv",
                     Title = "Save Template"
                 };
 
-                if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                if (saveFileDialog.ShowDialog(this) == DialogResult.OK)
                 {
-                    File.WriteAllBytes(saveFileDialog.FileName, templateBytes);
-                    MessageBox.Show("Template downloaded successfully!", "Success", 
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    File.WriteAllText(saveFileDialog.FileName, _bulkService.BuildTemplate(), System.Text.Encoding.UTF8);
+                    lblStatus.Text = "Template saved.";
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error downloading template: {ex.Message}", "Error", 
+                MessageBox.Show($"Error downloading template: {ex.Message}", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

@@ -16,16 +16,15 @@ namespace InventoryAndSalesManagementSystem
         private void InitializeComponent()
         {
             this.lblTitle = new Label();
+            this.lblHint = new Label();
             this.lblProductName = new Label();
             this.txtProductName = new TextBox();
             this.lblPrice = new Label();
             this.numPrice = new NumericUpDown();
-            this.lblCategory = new Label();
-            this.cmbCategory = new ComboBox();
             this.lblUnit = new Label();
             this.cmbUnit = new ComboBox();
-            this.lblNotes = new Label();
-            this.txtNotes = new TextBox();
+            this.lblCategory = new Label();
+            this.cmbCategory = new ComboBox();
             this.lblDuplicateWarning = new Label();
             this.btnViewSimilar = new Button();
             this.btnAddAndSell = new Button();
@@ -33,135 +32,106 @@ namespace InventoryAndSalesManagementSystem
 
             this.SuspendLayout();
 
-            // Form setup
-            this.AutoScaleDimensions = new SizeF(8F, 20F);
-            this.AutoScaleMode = AutoScaleMode.Font;
-            this.ClientSize = new Size(500, 400);
+            // Coordinates below are for 96 DPI; WinForms scales them to the actual display.
+            this.AutoScaleDimensions = new SizeF(96F, 96F);
+            this.AutoScaleMode = AutoScaleMode.Dpi;
+            this.ClientSize = new Size(480, 392);
             this.Text = "Quick Add Product";
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
+            this.AcceptButton = this.btnAddAndSell;
+            this.CancelButton = this.btnCancel;
 
-            // Title
-            this.lblTitle.Location = new Point(20, 20);
-            this.lblTitle.Size = new Size(460, 30);
+            this.lblTitle.AutoSize = true;
+            this.lblTitle.Location = new Point(20, 14);
             this.lblTitle.Text = "Add Missing Product";
-            this.lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            this.lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+            this.lblTitle.Font = new Font("Segoe UI Semibold", 15F);
 
-            // Product Name
-            this.lblProductName.Location = new Point(20, 70);
-            this.lblProductName.Size = new Size(100, 20);
-            this.lblProductName.Text = "Product Name*:";
-            this.lblProductName.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblHint.Location = new Point(21, 50);
+            this.lblHint.Size = new Size(440, 40);
+            this.lblHint.ForeColor = Color.FromArgb(107, 114, 128);
+            this.lblHint.Text = "The product starts with no stock and is flagged for review. Receive stock in Inventory before selling it.";
 
-            this.txtProductName.Location = new Point(130, 67);
-            this.txtProductName.Size = new Size(320, 25);
-            this.txtProductName.PlaceholderText = "Enter product name";
+            this.lblProductName.AutoSize = true;
+            this.lblProductName.Location = new Point(21, 100);
+            this.lblProductName.Text = "Product name *";
 
-            // Price
-            this.lblPrice.Location = new Point(20, 110);
-            this.lblPrice.Size = new Size(100, 20);
-            this.lblPrice.Text = "Price (GHS)*:";
-            this.lblPrice.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.txtProductName.Location = new Point(24, 122);
+            this.txtProductName.Size = new Size(432, 25);
+            this.txtProductName.MaxLength = 200;
+            this.txtProductName.PlaceholderText = "e.g. Paracetamol 500mg";
 
-            this.numPrice.Location = new Point(130, 107);
-            this.numPrice.Size = new Size(120, 25);
+            this.lblPrice.AutoSize = true;
+            this.lblPrice.Location = new Point(21, 160);
+            this.lblPrice.Text = "Selling price (₱) *";
+
+            this.numPrice.Location = new Point(24, 182);
+            this.numPrice.Size = new Size(208, 25);
             this.numPrice.DecimalPlaces = 2;
-            this.numPrice.Maximum = 10000;
+            this.numPrice.ThousandsSeparator = true;
+            this.numPrice.Maximum = 1000000;
 
-            // Category
-            this.lblCategory.Location = new Point(20, 150);
-            this.lblCategory.Size = new Size(100, 20);
-            this.lblCategory.Text = "Category:";
-            this.lblCategory.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblUnit.AutoSize = true;
+            this.lblUnit.Location = new Point(245, 160);
+            this.lblUnit.Text = "Unit of measure *";
 
-            this.cmbCategory.Location = new Point(130, 147);
-            this.cmbCategory.Size = new Size(200, 25);
-            this.cmbCategory.DropDownStyle = ComboBoxStyle.DropDownList;
-
-            // Unit
-            this.lblUnit.Location = new Point(20, 190);
-            this.lblUnit.Size = new Size(100, 20);
-            this.lblUnit.Text = "Unit:";
-            this.lblUnit.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-
-            this.cmbUnit.Location = new Point(130, 187);
-            this.cmbUnit.Size = new Size(120, 25);
+            this.cmbUnit.Location = new Point(248, 182);
+            this.cmbUnit.Size = new Size(208, 25);
             this.cmbUnit.DropDownStyle = ComboBoxStyle.DropDownList;
             this.cmbUnit.Items.AddRange(new object[] { "Pieces", "Boxes", "Bottles", "Packets", "Tubes" });
             this.cmbUnit.SelectedIndex = 0;
 
-            // Notes
-            this.lblNotes.Location = new Point(20, 230);
-            this.lblNotes.Size = new Size(100, 20);
-            this.lblNotes.Text = "Notes:";
-            this.lblNotes.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblCategory.AutoSize = true;
+            this.lblCategory.Location = new Point(21, 220);
+            this.lblCategory.Text = "Category";
 
-            this.txtNotes.Location = new Point(130, 227);
-            this.txtNotes.Size = new Size(320, 60);
-            this.txtNotes.Multiline = true;
-            this.txtNotes.ScrollBars = ScrollBars.Vertical;
-            this.txtNotes.PlaceholderText = "Why adding this product?";
+            this.cmbCategory.Location = new Point(24, 242);
+            this.cmbCategory.Size = new Size(432, 25);
+            this.cmbCategory.DropDownStyle = ComboBoxStyle.DropDownList;
 
-            // Duplicate Warning
-            this.lblDuplicateWarning.Location = new Point(20, 300);
-            this.lblDuplicateWarning.Size = new Size(300, 20);
-            this.lblDuplicateWarning.ForeColor = Color.Orange;
-            this.lblDuplicateWarning.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            this.lblDuplicateWarning.Location = new Point(24, 282);
+            this.lblDuplicateWarning.Size = new Size(344, 40);
+            this.lblDuplicateWarning.AutoEllipsis = true;
+            this.lblDuplicateWarning.ForeColor = Color.FromArgb(180, 83, 9);
             this.lblDuplicateWarning.Visible = false;
 
-            this.btnViewSimilar.Location = new Point(330, 297);
-            this.btnViewSimilar.Size = new Size(80, 25);
+            this.btnViewSimilar.Location = new Point(376, 280);
+            this.btnViewSimilar.Size = new Size(80, 30);
             this.btnViewSimilar.Text = "View";
             this.btnViewSimilar.Visible = false;
 
-            // Buttons
-            this.btnAddAndSell.Location = new Point(200, 340);
-            this.btnAddAndSell.Size = new Size(100, 35);
-            this.btnAddAndSell.Text = "Add & Sell";
-            this.btnAddAndSell.BackColor = Color.Green;
-            this.btnAddAndSell.ForeColor = Color.White;
-            this.btnAddAndSell.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-
-            this.btnCancel.Location = new Point(310, 340);
-            this.btnCancel.Size = new Size(80, 35);
+            this.btnCancel.Location = new Point(214, 340);
+            this.btnCancel.Size = new Size(100, 34);
             this.btnCancel.Text = "Cancel";
             this.btnCancel.DialogResult = DialogResult.Cancel;
 
-            // Add controls to form
-            this.Controls.Add(this.lblTitle);
-            this.Controls.Add(this.lblProductName);
-            this.Controls.Add(this.txtProductName);
-            this.Controls.Add(this.lblPrice);
-            this.Controls.Add(this.numPrice);
-            this.Controls.Add(this.lblCategory);
-            this.Controls.Add(this.cmbCategory);
-            this.Controls.Add(this.lblUnit);
-            this.Controls.Add(this.cmbUnit);
-            this.Controls.Add(this.lblNotes);
-            this.Controls.Add(this.txtNotes);
-            this.Controls.Add(this.lblDuplicateWarning);
-            this.Controls.Add(this.btnViewSimilar);
-            this.Controls.Add(this.btnAddAndSell);
-            this.Controls.Add(this.btnCancel);
+            this.btnAddAndSell.Location = new Point(324, 340);
+            this.btnAddAndSell.Size = new Size(132, 34);
+            this.btnAddAndSell.Text = "Add Product";
+
+            this.Controls.AddRange(new Control[] {
+                this.lblTitle, this.lblHint, this.lblProductName, this.txtProductName, this.lblPrice, this.numPrice,
+                this.lblUnit, this.cmbUnit, this.lblCategory, this.cmbCategory, this.lblDuplicateWarning,
+                this.btnViewSimilar, this.btnCancel, this.btnAddAndSell
+            });
 
             this.ResumeLayout(false);
+            this.PerformLayout();
         }
 
         // Controls
         private Label lblTitle;
+        private Label lblHint;
         private Label lblProductName;
         private TextBox txtProductName;
         private Label lblPrice;
         private NumericUpDown numPrice;
-        private Label lblCategory;
-        private ComboBox cmbCategory;
         private Label lblUnit;
         private ComboBox cmbUnit;
-        private Label lblNotes;
-        private TextBox txtNotes;
+        private Label lblCategory;
+        private ComboBox cmbCategory;
         private Label lblDuplicateWarning;
         private Button btnViewSimilar;
         private Button btnAddAndSell;

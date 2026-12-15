@@ -105,6 +105,13 @@ namespace InventoryAndSalesManagementSystem.Services
             
             product.CreatedBy = userId;
             var rows = await connection.ExecuteAsync(query, product);
+            if (rows > 0 && product.CurrentStock > 0)
+            {
+                await connection.ExecuteAsync(@"
+                    INSERT INTO StockMovements (ProductID, MovementType, Quantity, BalanceAfter, Reason, Reference, UserID)
+                    SELECT ProductID, 'Stock In', CurrentStock, CurrentStock, 'Opening stock (new product)', ProductCode, @UserId
+                    FROM Products WHERE ProductCode = @ProductCode", new { UserId = userId, product.ProductCode });
+            }
             return rows > 0;
         }
 
@@ -116,7 +123,7 @@ namespace InventoryAndSalesManagementSystem.Services
                     ProductName = @ProductName, CategoryID = @CategoryID, SupplierID = @SupplierID,
                     CostPrice = @CostPrice, SellingPrice = @SellingPrice, ReorderLevel = @ReorderLevel,
                     MaxStockLevel = @MaxStockLevel, UnitOfMeasure = @UnitOfMeasure, Barcode = @Barcode,
-                    IsActive = @IsActive, ModifiedDate = GETDATE(), ModifiedBy = @ModifiedBy
+                    IsActive = @IsActive, IsFlaggedForReview = @IsFlaggedForReview, ModifiedDate = GETDATE(), ModifiedBy = @ModifiedBy
                 WHERE ProductID = @ProductID";
             
             product.ModifiedBy = userId;
@@ -132,19 +139,50 @@ namespace InventoryAndSalesManagementSystem.Services
             return rows > 0;
         }
 
-        public async Task<List<Category>> GetAllCategoriesAsync()
+        public async Task<List<Category>> GetAllCategoriesAsync(bool includeInactive = false)
         {
             using var connection = new SqlConnection(_connectionString);
-            var categories = await connection.QueryAsync<Category>("SELECT * FROM Categories WHERE IsActive = 1 ORDER BY CategoryName");
+            var categories = await connection.QueryAsync<Category>("SELECT * FROM Categories WHERE IsActive = 1 OR @includeInactive = 1 ORDER BY CategoryName",
+                new { includeInactive });
             return categories.ToList();
         }
 
-        public async Task<bool> StockInAsync(int productId, int quantity, int userId)
+        public async Task<bool> StockInAsync(int productId, int quantity, int userId, string reason = "Stock received", string reference = "")
+        {
+            if (quantity <= 0) return false;
+            return await ApplyStockChangeAsync(productId, quantity, "Stock In", reason, reference, userId);
+        }
+
+        public async Task<bool> AdjustStockAsync(int productId, int quantity, string movementType, string reason, int userId)
+        {
+            // Damaged / Expired / Adjustment remove stock; the caller passes a positive quantity.
+            if (quantity <= 0) return false;
+            return await ApplyStockChangeAsync(productId, -quantity, movementType, reason, string.Empty, userId);
+        }
+
+        private async Task<bool> ApplyStockChangeAsync(int productId, int signedQty, string type, string reason, string reference, int userId)
         {
             using var connection = new SqlConnection(_connectionString);
-            var query = "UPDATE Products SET CurrentStock = CurrentStock + @Quantity WHERE ProductID = @ProductId";
-            var rows = await connection.ExecuteAsync(query, new { ProductId = productId, Quantity = quantity });
-            return rows > 0;
+            await connection.OpenAsync();
+            using var tx = connection.BeginTransaction();
+            try
+            {
+                // Never let a removal take stock below zero.
+                var rows = await connection.ExecuteAsync(
+                    "UPDATE Products SET CurrentStock = CurrentStock + @Qty, ModifiedDate = GETDATE(), ModifiedBy = @UserId " +
+                    "WHERE ProductID = @ProductId AND CurrentStock + @Qty >= 0",
+                    new { ProductId = productId, Qty = signedQty, UserId = userId }, tx);
+                if (rows == 0) { tx.Rollback(); return false; }
+
+                await POSService.LogStockMovementAsync(connection, tx, productId, type, signedQty, reason, reference, userId);
+                tx.Commit();
+                return true;
+            }
+            catch
+            {
+                tx.Rollback();
+                throw;
+            }
         }
     }
 }

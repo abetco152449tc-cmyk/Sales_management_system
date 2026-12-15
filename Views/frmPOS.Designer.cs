@@ -125,7 +125,7 @@ namespace InventoryAndSalesManagementSystem
             //
             // pnlPosHeader
             //
-            pnlPosHeader.BackColor = Color.FromArgb(0, 120, 212);
+            pnlPosHeader.BackColor = Color.FromArgb(15, 118, 110);
             pnlPosHeader.Controls.Add(lblPosHeading);
             pnlPosHeader.Controls.Add(lblCashierIdentity);
             pnlPosHeader.Dock = DockStyle.Top;
@@ -143,7 +143,7 @@ namespace InventoryAndSalesManagementSystem
             lblPosHeading.Name = "lblPosHeading";
             lblPosHeading.Size = new Size(160, 30);
             lblPosHeading.TabIndex = 0;
-            lblPosHeading.Text = "🏥 Point of Sale";
+            lblPosHeading.Text = "Point of Sale";
             //
             // lblCashierIdentity
             //
@@ -525,7 +525,7 @@ namespace InventoryAndSalesManagementSystem
             //
             // btnProcessSale
             //
-            btnProcessSale.BackColor = Color.FromArgb(40, 167, 69);
+            btnProcessSale.BackColor = Color.FromArgb(21, 128, 61);
             btnProcessSale.FlatStyle = FlatStyle.Flat;
             btnProcessSale.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnProcessSale.ForeColor = Color.White;
@@ -631,17 +631,17 @@ namespace InventoryAndSalesManagementSystem
             // lblChange
             //
             // AutoSize is the actual fix for "change not displaying": the amount handler always set
-            // the correct text (e.g. "Change: ₵29.20"), but the old fixed 118px label truncated the
+            // the correct text (e.g. "Change: ₱29.20"), but the old fixed 118px label truncated the
             // value on screen — worse at higher DPI, where it clipped down to just "Change:". Letting
             // the label grow to fit its text (and giving it room by shrinking the amount box) keeps
             // the whole value visible at any scaling.
             lblChange.AutoSize = true;
             lblChange.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblChange.ForeColor = Color.FromArgb(40, 167, 69);
+            lblChange.ForeColor = Color.FromArgb(21, 128, 61);
             lblChange.Location = new Point(216, 12);
             lblChange.Name = "lblChange";
             lblChange.TabIndex = 2;
-            lblChange.Text = "Change: ₵0.00";
+            lblChange.Text = "Change: ₱0.00";
             //
             // btnQuick20
             //
@@ -649,7 +649,7 @@ namespace InventoryAndSalesManagementSystem
             btnQuick20.Name = "btnQuick20";
             btnQuick20.Size = new Size(56, 30);
             btnQuick20.TabIndex = 3;
-            btnQuick20.Text = "₵20";
+            btnQuick20.Text = "₱20";
             //
             // btnQuick50
             //
@@ -657,7 +657,7 @@ namespace InventoryAndSalesManagementSystem
             btnQuick50.Name = "btnQuick50";
             btnQuick50.Size = new Size(56, 30);
             btnQuick50.TabIndex = 4;
-            btnQuick50.Text = "₵50";
+            btnQuick50.Text = "₱50";
             //
             // btnQuick100
             //
@@ -665,7 +665,7 @@ namespace InventoryAndSalesManagementSystem
             btnQuick100.Name = "btnQuick100";
             btnQuick100.Size = new Size(60, 30);
             btnQuick100.TabIndex = 5;
-            btnQuick100.Text = "₵100";
+            btnQuick100.Text = "₱100";
             //
             // pnlMoMoPayment
             //
@@ -774,7 +774,7 @@ namespace InventoryAndSalesManagementSystem
             lblSubtotal.Name = "lblSubtotal";
             lblSubtotal.Size = new Size(250, 20);
             lblSubtotal.TabIndex = 0;
-            lblSubtotal.Text = "Subtotal: ₵0.00";
+            lblSubtotal.Text = "Subtotal: ₱0.00";
             //
             // lblDiscountAmount
             //
@@ -783,7 +783,7 @@ namespace InventoryAndSalesManagementSystem
             lblDiscountAmount.Name = "lblDiscountAmount";
             lblDiscountAmount.Size = new Size(250, 20);
             lblDiscountAmount.TabIndex = 1;
-            lblDiscountAmount.Text = "Discount (-): ₵0.00";
+            lblDiscountAmount.Text = "Discount (-): ₱0.00";
             //
             // lblTax
             //
@@ -791,17 +791,17 @@ namespace InventoryAndSalesManagementSystem
             lblTax.Name = "lblTax";
             lblTax.Size = new Size(250, 20);
             lblTax.TabIndex = 2;
-            lblTax.Text = "Tax: ₵0.00";
+            lblTax.Text = "Tax: ₱0.00";
             //
             // lblTotal
             //
             lblTotal.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblTotal.ForeColor = Color.FromArgb(0, 120, 212);
+            lblTotal.ForeColor = Color.FromArgb(15, 118, 110);
             lblTotal.Location = new Point(12, 78);
             lblTotal.Name = "lblTotal";
             lblTotal.Size = new Size(320, 30);
             lblTotal.TabIndex = 3;
-            lblTotal.Text = "TOTAL: ₵0.00";
+            lblTotal.Text = "TOTAL: ₱0.00";
             //
             // dgvCart
             //
@@ -916,7 +916,7 @@ namespace InventoryAndSalesManagementSystem
             Controls.Add(pnlPosHeader);
             Name = "frmPOS";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Point of Sale";
+            Text = "Closewise - Point of Sale";
             WindowState = FormWindowState.Maximized;
             pnlPosHeader.ResumeLayout(false);
             pnlPosHeader.PerformLayout();

@@ -43,8 +43,8 @@ namespace InventoryAndSalesManagementSystem.Presenters
                 var products = await _inventoryService.GetAllProductsAsync();
                 var categories = await _inventoryService.GetAllCategoriesAsync();
                 
-                _view.DisplayProducts(products);
                 _view.DisplayCategories(categories);
+                _view.DisplayProducts(products);
             }
             catch (Exception ex)
             {
@@ -115,18 +115,19 @@ namespace InventoryAndSalesManagementSystem.Presenters
 
         private async void OnDeleteProductClicked(object? sender, int productId)
         {
-            var result = MessageBox.Show("Delete this product?", "Confirm", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            var result = MessageBox.Show("Deactivate this product?\n\nIt will no longer be sold. Its sales history is kept, and you can reactivate it by editing it.",
+                "Deactivate product", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
                 try
                 {
                     await _inventoryService.DeleteProductAsync(productId, _session.UserId);
                     await LoadDataAsync();
-                    _view?.ShowMessage("Product deleted successfully", MessageType.Success);
+                    _view?.ShowMessage("Product deactivated", MessageType.Success);
                 }
                 catch (Exception ex)
                 {
-                    _view?.ShowMessage($"Error deleting product: {ex.Message}", MessageType.Error);
+                    _view?.ShowMessage($"Error deactivating product: {ex.Message}", MessageType.Error);
                 }
             }
         }

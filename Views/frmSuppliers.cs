@@ -10,6 +10,8 @@ namespace InventoryAndSalesManagementSystem
         public frmSuppliers(IInventoryService inventoryService)
         {
             InitializeComponent();
+            InventoryAndSalesManagementSystem.Common.ModernTheme.Apply(this);
+            ApplyReferenceLayout();
             _inventoryService = inventoryService;
             this.Load += FrmSuppliers_Load;
             this.btnAdd.Click += BtnAdd_Click;
@@ -93,6 +95,11 @@ namespace InventoryAndSalesManagementSystem
                 {
                     await _inventoryService.DeleteSupplierAsync(id);
                     await LoadSuppliersAsync();
+                }
+                catch (System.Data.SqlClient.SqlException ex) when (ex.Number == 547)
+                {
+                    MessageBox.Show("This supplier is linked to products, so it can't be deleted.\n\nChange those products' supplier first.",
+                        "Supplier In Use", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
                 catch (Exception ex)
                 {

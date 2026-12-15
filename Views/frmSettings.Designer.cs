@@ -42,7 +42,7 @@ namespace InventoryAndSalesManagementSystem
             this.txtStoreName.Location = new Point(24, 82);
             this.txtStoreName.Size = new Size(410, 27);
             this.txtStoreName.Font = new Font("Segoe UI", 10F);
-            this.txtStoreName.PlaceholderText = "e.g. Asante Pharmacy";
+            this.txtStoreName.PlaceholderText = "e.g. Asante Market";
 
             this.lblAddress.AutoSize = true;
             this.lblAddress.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -68,6 +68,7 @@ namespace InventoryAndSalesManagementSystem
             this.lblCurrencyHeading.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             this.lblCurrencyHeading.Location = new Point(22, 244);
             this.lblCurrencyHeading.Text = "Currency & Locale";
+            this.lblCurrencyHeading.UseMnemonic = false;
 
             this.lblCurrency.AutoSize = true;
             this.lblCurrency.Font = new Font("Segoe UI", 9.5F);
@@ -79,7 +80,7 @@ namespace InventoryAndSalesManagementSystem
             this.btnSave.Size = new Size(110, 32);
             this.btnSave.Text = "Save";
             this.btnSave.FlatStyle = FlatStyle.Flat;
-            this.btnSave.BackColor = Color.FromArgb(40, 167, 69);
+            this.btnSave.BackColor = Color.FromArgb(21, 128, 61);
             this.btnSave.ForeColor = Color.White;
             this.btnSave.UseVisualStyleBackColor = false;
 
@@ -87,21 +88,21 @@ namespace InventoryAndSalesManagementSystem
             this.btnClose.Size = new Size(110, 32);
             this.btnClose.Text = "Close";
             this.btnClose.FlatStyle = FlatStyle.Flat;
-            this.btnClose.BackColor = Color.FromArgb(108, 117, 125);
+            this.btnClose.BackColor = Color.FromArgb(75, 85, 99);
             this.btnClose.ForeColor = Color.White;
             this.btnClose.UseVisualStyleBackColor = false;
 
             this.lblStatus.AutoSize = true;
             this.lblStatus.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
-            this.lblStatus.ForeColor = Color.FromArgb(40, 167, 69);
+            this.lblStatus.ForeColor = Color.FromArgb(21, 128, 61);
             this.lblStatus.Location = new Point(268, 314);
             this.lblStatus.Text = "";
 
             //
             // frmSettings
             //
-            this.AutoScaleDimensions = new SizeF(8F, 20F);
-            this.AutoScaleMode = AutoScaleMode.Font;
+            this.AutoScaleDimensions = new SizeF(96F, 96F);
+            this.AutoScaleMode = AutoScaleMode.Dpi;
             this.ClientSize = new Size(460, 360);
             this.Controls.Add(this.lblStatus);
             this.Controls.Add(this.btnClose);

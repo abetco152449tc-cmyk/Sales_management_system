@@ -40,10 +40,10 @@ namespace InventoryAndSalesManagementSystem
             // product names) without horizontal scrolling for typical data, and made resizable so
             // it can be enlarged further. Columns Fill-size (below) so they share the width instead
             // of every column defaulting to a narrow fixed width.
-            this.AutoScaleDimensions = new SizeF(8F, 20F);
-            this.AutoScaleMode = AutoScaleMode.Font;
-            this.ClientSize = new Size(1200, 640);
-            this.MinimumSize = new Size(1000, 560);
+            this.AutoScaleDimensions = new SizeF(96F, 96F);
+            this.AutoScaleMode = AutoScaleMode.Dpi;
+            this.ClientSize = new Size(1060, 580);
+            this.MinimumSize = new Size(960, 520);
             this.Text = "Suspended Sales";
             this.StartPosition = FormStartPosition.CenterParent;
             this.FormBorderStyle = FormBorderStyle.Sizable;
@@ -51,25 +51,26 @@ namespace InventoryAndSalesManagementSystem
             this.MinimizeBox = false;
 
             // Title
-            this.lblTitle.Location = new Point(20, 20);
-            this.lblTitle.Size = new Size(1160, 30);
+            this.lblTitle.Location = new Point(20, 14);
+            this.lblTitle.Size = new Size(1020, 32);
             this.lblTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             this.lblTitle.Text = "Resume Parked Transactions";
-            this.lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-            this.lblTitle.TextAlign = ContentAlignment.MiddleCenter;
+            this.lblTitle.Font = new Font("Segoe UI Semibold", 15F);
+            this.lblTitle.TextAlign = ContentAlignment.MiddleLeft;
 
             // Show Only Mine Checkbox
-            this.chkShowOnlyMine.Location = new Point(20, 60);
-            this.chkShowOnlyMine.Size = new Size(220, 20);
+            this.chkShowOnlyMine.Location = new Point(23, 54);
+            this.chkShowOnlyMine.Size = new Size(300, 24);
             this.chkShowOnlyMine.Text = "Show only my suspended sales";
             this.chkShowOnlyMine.Checked = true;
 
             // Suspended Sales Grid
-            this.dgvSuspendedSales.Location = new Point(20, 90);
-            this.dgvSuspendedSales.Size = new Size(620, 480);
+            this.dgvSuspendedSales.Location = new Point(20, 86);
+            this.dgvSuspendedSales.Size = new Size(590, 426);
             this.dgvSuspendedSales.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left;
             this.dgvSuspendedSales.AllowUserToAddRows = false;
             this.dgvSuspendedSales.AllowUserToDeleteRows = false;
+            this.dgvSuspendedSales.RowHeadersVisible = false;
             this.dgvSuspendedSales.ReadOnly = true;
             this.dgvSuspendedSales.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.dgvSuspendedSales.MultiSelect = false;
@@ -80,41 +81,42 @@ namespace InventoryAndSalesManagementSystem
 
             this.colTransactionID.HeaderText = "Transaction ID";
             this.colTransactionID.Name = "colTransactionID";
-            this.colTransactionID.FillWeight = 150;
-            this.colTransactionID.MinimumWidth = 140;
+            this.colTransactionID.FillWeight = 190;
+            this.colTransactionID.MinimumWidth = 150;
 
             this.colStartedTime.HeaderText = "Started Time";
             this.colStartedTime.Name = "colStartedTime";
-            this.colStartedTime.FillWeight = 120;
-            this.colStartedTime.MinimumWidth = 120;
+            this.colStartedTime.FillWeight = 130;
+            this.colStartedTime.MinimumWidth = 110;
 
             this.colCartTotal.HeaderText = "Cart Total";
             this.colCartTotal.Name = "colCartTotal";
-            this.colCartTotal.FillWeight = 70;
-            this.colCartTotal.MinimumWidth = 70;
+            this.colCartTotal.FillWeight = 90;
+            this.colCartTotal.MinimumWidth = 80;
 
             this.colItemsCount.HeaderText = "Items";
             this.colItemsCount.Name = "colItemsCount";
-            this.colItemsCount.FillWeight = 50;
+            this.colItemsCount.FillWeight = 55;
             this.colItemsCount.MinimumWidth = 50;
 
             this.colCashier.HeaderText = "Cashier";
             this.colCashier.Name = "colCashier";
-            this.colCashier.FillWeight = 150;
-            this.colCashier.MinimumWidth = 130;
+            this.colCashier.FillWeight = 120;
+            this.colCashier.MinimumWidth = 90;
 
             // Preview Label
-            this.lblPreview.Location = new Point(660, 90);
-            this.lblPreview.Size = new Size(300, 20);
+            this.lblPreview.Location = new Point(627, 56);
+            this.lblPreview.Size = new Size(300, 22);
             this.lblPreview.Text = "Transaction Details";
             this.lblPreview.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 
             // Cart Preview Grid
-            this.dgvSuspendedCartPreview.Location = new Point(660, 120);
-            this.dgvSuspendedCartPreview.Size = new Size(500, 450);
+            this.dgvSuspendedCartPreview.Location = new Point(630, 86);
+            this.dgvSuspendedCartPreview.Size = new Size(410, 426);
             this.dgvSuspendedCartPreview.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             this.dgvSuspendedCartPreview.AllowUserToAddRows = false;
             this.dgvSuspendedCartPreview.AllowUserToDeleteRows = false;
+            this.dgvSuspendedCartPreview.RowHeadersVisible = false;
             this.dgvSuspendedCartPreview.ReadOnly = true;
             this.dgvSuspendedCartPreview.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             this.dgvSuspendedCartPreview.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
@@ -124,45 +126,39 @@ namespace InventoryAndSalesManagementSystem
 
             this.colPreviewProduct.HeaderText = "Product";
             this.colPreviewProduct.Name = "colPreviewProduct";
-            this.colPreviewProduct.FillWeight = 220;
-            this.colPreviewProduct.MinimumWidth = 200;
+            this.colPreviewProduct.FillWeight = 180;
+            this.colPreviewProduct.MinimumWidth = 130;
 
             this.colPreviewQty.HeaderText = "Qty";
             this.colPreviewQty.Name = "colPreviewQty";
             this.colPreviewQty.FillWeight = 50;
-            this.colPreviewQty.MinimumWidth = 50;
+            this.colPreviewQty.MinimumWidth = 45;
 
             this.colPreviewPrice.HeaderText = "Price";
             this.colPreviewPrice.Name = "colPreviewPrice";
-            this.colPreviewPrice.FillWeight = 70;
+            this.colPreviewPrice.FillWeight = 85;
             this.colPreviewPrice.MinimumWidth = 70;
 
             this.colPreviewSubtotal.HeaderText = "Subtotal";
             this.colPreviewSubtotal.Name = "colPreviewSubtotal";
-            this.colPreviewSubtotal.FillWeight = 80;
+            this.colPreviewSubtotal.FillWeight = 95;
             this.colPreviewSubtotal.MinimumWidth = 80;
 
             // Buttons
-            this.btnResume.Location = new Point(20, 585);
+            this.btnResume.Location = new Point(20, 528);
             this.btnResume.Size = new Size(100, 35);
             this.btnResume.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             this.btnResume.Text = "Resume";
-            this.btnResume.BackColor = Color.Green;
-            this.btnResume.ForeColor = Color.White;
-            this.btnResume.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 
-            this.btnDelete.Location = new Point(130, 585);
+            this.btnDelete.Location = new Point(130, 528);
             this.btnDelete.Size = new Size(100, 35);
             this.btnDelete.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             this.btnDelete.Text = "Delete";
-            this.btnDelete.BackColor = Color.Red;
-            this.btnDelete.ForeColor = Color.White;
-            this.btnDelete.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 
-            this.btnCancel.Location = new Point(1080, 585);
+            this.btnCancel.Location = new Point(940, 528);
             this.btnCancel.Size = new Size(100, 35);
             this.btnCancel.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            this.btnCancel.Text = "Cancel";
+            this.btnCancel.Text = "Close";
             this.btnCancel.DialogResult = DialogResult.Cancel;
 
             // Add controls to form
@@ -176,6 +172,7 @@ namespace InventoryAndSalesManagementSystem
             this.Controls.Add(this.btnCancel);
 
             this.ResumeLayout(false);
+            this.PerformLayout();
         }
 
         // Controls

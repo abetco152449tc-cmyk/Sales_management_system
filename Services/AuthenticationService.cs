@@ -1,3 +1,4 @@
+using InventoryAndSalesManagementSystem.Common;
 using InventoryAndSalesManagementSystem.Models;
 using InventoryAndSalesManagementSystem.Services.Interfaces;
 using Serilog;
@@ -50,14 +51,12 @@ namespace InventoryAndSalesManagementSystem.Services
                     return AuthenticationResult.Failed("Invalid username or password");
                 }
 
-                // 4. Verify role match
-                bool roleMatches = (isAdmin && user.Role == "Administrator") ||
-                                 (!isAdmin && user.Role == "Cashier");
-
-                if (!roleMatches)
+                // 4. Role. Users no longer pick a role at login — it comes from their account.
+                //    Legacy callers that pass isAdmin=true still demand an Administrator account.
+                if (!RolePolicy.IsValidRole(user.Role) || (isAdmin && !RolePolicy.IsAdministrator(user.Role)))
                 {
-                    Log.Warning("Login failed for {Username}: role mismatch (requested admin={IsAdmin}, actual role={Role})",
-                        username, isAdmin, user.Role);
+                    Log.Warning("Login failed for {Username}: role not permitted (role={Role}, adminRequired={IsAdmin})",
+                        username, user.Role, isAdmin);
                     return AuthenticationResult.Failed("Invalid username or password");
                 }
 

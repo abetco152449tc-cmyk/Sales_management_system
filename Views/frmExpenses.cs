@@ -21,6 +21,11 @@ namespace InventoryAndSalesManagementSystem
         public frmExpenses(IExpenseService expenseService, ICurrentUserSession session)
         {
             InitializeComponent();
+            InventoryAndSalesManagementSystem.Common.ModernTheme.Apply(this);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakePrimary(btnAdd);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakeSecondary(btnEdit);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakeDanger(btnDelete);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakeSecondary(btnClear);
             _expenseService = expenseService;
             _session = session;
 
@@ -215,8 +220,8 @@ namespace InventoryAndSalesManagementSystem
                 cmbPayment.SelectedIndex = -1;
                 return;
             }
-            int index = cmbPayment.Items.IndexOf(paymentMethod);
-            cmbPayment.SelectedIndex = index; // -1 if not in the list, which is fine
+            if (!cmbPayment.Items.Contains(paymentMethod)) cmbPayment.Items.Add(paymentMethod);
+            cmbPayment.SelectedItem = paymentMethod;
         }
 
         private void ClearInputs()

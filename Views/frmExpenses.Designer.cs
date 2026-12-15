@@ -56,7 +56,7 @@ namespace InventoryAndSalesManagementSystem
             this.dgvExpenses.Columns.Add("Amount", "Amount");
             this.dgvExpenses.Columns.Add("Payment", "Payment");
             this.dgvExpenses.Columns.Add("RecordedBy", "Recorded By");
-            this.dgvExpenses.Columns["Date"].FillWeight = 70;
+            this.dgvExpenses.Columns["Date"].FillWeight = 95;
             this.dgvExpenses.Columns["Category"].FillWeight = 110;
             this.dgvExpenses.Columns["Description"].FillWeight = 210;
             this.dgvExpenses.Columns["Amount"].FillWeight = 80;
@@ -68,8 +68,8 @@ namespace InventoryAndSalesManagementSystem
             // pnlTop (input toolbar)
             //
             this.pnlTop.Dock = DockStyle.Top;
-            this.pnlTop.Height = 108;
-            this.pnlTop.BackColor = Color.FromArgb(245, 245, 245);
+            this.pnlTop.Height = 116;
+            this.pnlTop.BackColor = Color.White;
             this.pnlTop.Padding = new Padding(12, 8, 12, 8);
             this.pnlTop.Controls.Add(this.btnClear);
             this.pnlTop.Controls.Add(this.btnDelete);
@@ -99,7 +99,7 @@ namespace InventoryAndSalesManagementSystem
             this.lblAmount.AutoSize = true;
             this.lblAmount.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             this.lblAmount.Location = new Point(316, 10);
-            this.lblAmount.Text = "Amount (₵):";
+            this.lblAmount.Text = "Amount (₱):";
 
             this.lblPayment.AutoSize = true;
             this.lblPayment.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -134,39 +134,39 @@ namespace InventoryAndSalesManagementSystem
             this.cmbPayment.Items.AddRange(new object[] { "Cash", "Mobile Money", "Bank Transfer", "Cheque", "Other" });
 
             this.txtDescription.Location = new Point(570, 32);
-            this.txtDescription.Size = new Size(290, 27);
+            this.txtDescription.Size = new Size(354, 27);
             this.txtDescription.Font = new Font("Segoe UI", 10F);
             this.txtDescription.PlaceholderText = "e.g. October shop rent";
 
-            this.btnAdd.Location = new Point(16, 68);
-            this.btnAdd.Size = new Size(80, 28);
+            this.btnAdd.Location = new Point(16, 72);
+            this.btnAdd.Size = new Size(82, 32);
             this.btnAdd.Text = "Add";
             this.btnAdd.FlatStyle = FlatStyle.Flat;
-            this.btnAdd.BackColor = Color.FromArgb(40, 167, 69);
+            this.btnAdd.BackColor = Color.FromArgb(21, 128, 61);
             this.btnAdd.ForeColor = Color.White;
             this.btnAdd.UseVisualStyleBackColor = false;
 
-            this.btnEdit.Location = new Point(102, 68);
-            this.btnEdit.Size = new Size(80, 28);
+            this.btnEdit.Location = new Point(106, 72);
+            this.btnEdit.Size = new Size(82, 32);
             this.btnEdit.Text = "Update";
             this.btnEdit.FlatStyle = FlatStyle.Flat;
-            this.btnEdit.BackColor = Color.FromArgb(0, 120, 212);
+            this.btnEdit.BackColor = Color.FromArgb(15, 118, 110);
             this.btnEdit.ForeColor = Color.White;
             this.btnEdit.UseVisualStyleBackColor = false;
 
-            this.btnDelete.Location = new Point(188, 68);
-            this.btnDelete.Size = new Size(80, 28);
+            this.btnDelete.Location = new Point(196, 72);
+            this.btnDelete.Size = new Size(82, 32);
             this.btnDelete.Text = "Delete";
             this.btnDelete.FlatStyle = FlatStyle.Flat;
-            this.btnDelete.BackColor = Color.FromArgb(220, 53, 69);
+            this.btnDelete.BackColor = Color.FromArgb(185, 28, 28);
             this.btnDelete.ForeColor = Color.White;
             this.btnDelete.UseVisualStyleBackColor = false;
 
-            this.btnClear.Location = new Point(274, 68);
-            this.btnClear.Size = new Size(80, 28);
+            this.btnClear.Location = new Point(286, 72);
+            this.btnClear.Size = new Size(82, 32);
             this.btnClear.Text = "Clear";
             this.btnClear.FlatStyle = FlatStyle.Flat;
-            this.btnClear.BackColor = Color.FromArgb(108, 117, 125);
+            this.btnClear.BackColor = Color.FromArgb(75, 85, 99);
             this.btnClear.ForeColor = Color.White;
             this.btnClear.UseVisualStyleBackColor = false;
 
@@ -175,7 +175,7 @@ namespace InventoryAndSalesManagementSystem
             //
             this.pnlBottom.Dock = DockStyle.Bottom;
             this.pnlBottom.Height = 34;
-            this.pnlBottom.BackColor = Color.FromArgb(245, 245, 245);
+            this.pnlBottom.BackColor = Color.White;
             this.pnlBottom.Controls.Add(this.lblTotal);
 
             this.lblTotal.AutoSize = true;
@@ -186,9 +186,9 @@ namespace InventoryAndSalesManagementSystem
             //
             // frmExpenses
             //
-            this.AutoScaleDimensions = new SizeF(8F, 20F);
-            this.AutoScaleMode = AutoScaleMode.Font;
-            this.ClientSize = new Size(880, 540);
+            this.AutoScaleDimensions = new SizeF(96F, 96F);
+            this.AutoScaleMode = AutoScaleMode.Dpi;
+            this.ClientSize = new Size(940, 580);
             this.Controls.Add(this.dgvExpenses);
             this.Controls.Add(this.pnlTop);
             this.Controls.Add(this.pnlBottom);

@@ -1,6 +1,6 @@
 # Setup & Technical Notes
 
-How to stand up the **Inventory and Sales Management System** on a fresh Windows machine, what the
+How to stand up the **Sales Management System** on a fresh Windows machine, what the
 seed data contains, and how a few of the moving parts (connection string, `AppSettings`, logs) fit
 together.
 
@@ -37,7 +37,7 @@ database so setup is **repeatable**.
 execute in this order:
 
 ```
-1. Database/01_CreateDatabase.sql   -- creates the PharmacyInventoryDB database
+1. Database/01_CreateDatabase.sql   -- creates the InventoryDB database
 2. Database/02_CreateTables.sql     -- 11 tables, indexes, and the two reporting views
 3. Database/03_SeedData.sql         -- demo users, catalog, ~3 weeks of sales & expenses
 ```
@@ -61,7 +61,7 @@ The app reads its connection string from [`appsettings.json`](../appsettings.jso
 
 ```json
 "ConnectionStrings": {
-  "DefaultConnection": "Server=localhost\\SQLEXPRESS;Database=PharmacyInventoryDB;Integrated Security=true;TrustServerCertificate=true;"
+  "DefaultConnection": "Server=localhost\\SQLEXPRESS;Database=InventoryDB;Integrated Security=true;TrustServerCertificate=true;"
 }
 ```
 
@@ -92,26 +92,28 @@ dotnet run --project InventoryAndSalesManagementSystem.csproj
 | Role | Username | Password |
 |---|---|---|
 | Administrator | `admin` | `admin123` |
+| Manager | `manager` | `manager123` |
+| Inventory Analyst | `analyst` | `analyst123` |
 | Cashier | `cashier` | `cashier123` |
 
 Passwords are **BCrypt-hashed** in the seed (work factor 12); the plaintext above is only valid
-against the seeded hashes. An **Administrator** lands on the full dashboard (including POS); a
-**Cashier** goes straight to POS.
+against the seeded hashes. Administrators and Managers land on the dashboard, an **Inventory Analyst** on the Inventory screen, and a
+**Cashier** goes straight to POS. Every screen has a **Logout** button.
 
 ## 5. What the seed contains
 
-`03_SeedData.sql` populates a realistic Ghanaian pharmacy so no screen looks empty:
+`03_SeedData.sql` populates a realistic Ghanaian market so no screen looks empty:
 
 - **2 users** — `admin` (System Administrator) and `cashier` (Ama Mensah).
-- **5 product categories** — Medicine, Supplements, Personal Care, Medical Equipment, Other.
+- **6 product categories** — Groceries, Beverages, Fresh Produce, Household, Personal Care, Snacks & Confectionery.
 - **7 expense categories** — Rent, Utilities, Salaries, Supplies, Marketing, Maintenance, Other.
-- **Five Ghanaian pharmaceutical distributors** as suppliers.
-- **~20 products** with realistic Cedi cost/selling prices, a few deliberately **below reorder
+- **Five Ghanaian market wholesalers and distributors** as suppliers.
+- **~29 products** with realistic Peso cost/selling prices, a few deliberately **below reorder
   level** so the low-stock alert has something to show.
 - **~3 weeks of generated Sales / SaleItems** (a mix of Cash and Mobile Money) and **Expenses**,
   all dated relative to today so the dashboard KPIs and trends are alive.
 
-All money values are **Ghana Cedis (₵ / GHS)**.
+All money values are **Philippine Pesos (₱ / PHP)**.
 
 ## 6. How the `AppSettings` table works
 
@@ -129,7 +131,7 @@ Two things make it robust:
    database created before this feature existed keeps working with **no manual migration**.
 
 Reads/writes are simple key lookups (e.g. `StoreName`, `StoreAddress`, `StorePhone`). The currency
-/ locale is shown **read-only** because this build is a fixed **Ghana-Cedi** deployment.
+/ locale is shown **read-only** because this build is a fixed **Philippine-Peso** deployment.
 
 ## 7. Logs
 
@@ -158,10 +160,10 @@ fix, and the checkout connection guard). The tests do **not** require a database
 | Symptom | Likely cause / fix |
 |---|---|
 | **"Failed to connect to the database"** at startup | SQL Express not running, or wrong instance name. Confirm the service is up and that `Server=...` in `appsettings.json` matches your instance (`localhost\SQLEXPRESS`, `.\SQLEXPRESS`, `(local)`, …). |
-| **Login fails with the demo credentials** | The seed script didn't run, or ran against a different database. Re-run `03_SeedData.sql` against `PharmacyInventoryDB`. |
+| **Login fails with the demo credentials** | The seed script didn't run, or ran against a different database. Re-run `03_SeedData.sql` against `InventoryDB`. |
 | **Setup script errors on re-run** | Run them in order; `01_CreateDatabase.sql` drops and recreates the DB, so start from script 1 for a clean slate. |
 | **Certificate / SSL trust error** | Keep `TrustServerCertificate=true` in the connection string for local development. |
-| **Dashboard shows all ₵0** | The seed wasn't applied, or there are genuinely no sales dated today — the seed dates data relative to *now*, so re-running the seed refreshes "today." |
+| **Dashboard shows all ₱0** | The seed wasn't applied, or there are genuinely no sales dated today — the seed dates data relative to *now*, so re-running the seed refreshes "today." |
 | **App builds but the test project seems to compile into it** | The main `.csproj` deliberately excludes `InventoryAndSalesManagementSystem.Tests\**`; don't remove those `Remove` items. |
 
 ---

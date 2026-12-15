@@ -7,6 +7,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
     public class LoginPresenter : ILoginPresenter
     {
         private ILoginView? _view;
+        private bool _busy;
         private readonly IAuthenticationService _authService;
         private readonly ICurrentUserSession _session;
 
@@ -24,7 +25,8 @@ namespace InventoryAndSalesManagementSystem.Presenters
 
         private async void OnLoginClicked(object? sender, EventArgs e)
         {
-            if (_view == null) return;
+            // Enter or a second click while signing in must not start another login.
+            if (_view == null || _busy) return;
 
             // Validation
             if (!ValidateInput(out string errorMessage))
@@ -33,6 +35,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
                 return;
             }
 
+            _busy = true;
             _view.ShowProgress(true);
 
             try
@@ -52,7 +55,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
                     _session.SignIn(result.User!);
 
                     _view.ShowMessage("Login successful! Redirecting...", MessageType.Success);
-                    await Task.Delay(1500);
+                    await Task.Delay(500);
                     _view.NavigateToDashboard(result.IsAdmin, result.Username);
 
                     // The dashboard/POS form is shown modally; when it closes control returns here
@@ -67,7 +70,12 @@ namespace InventoryAndSalesManagementSystem.Presenters
             catch (Exception ex)
             {
                 _view.ShowProgress(false);
+                Serilog.Log.Error(ex, "Sign-in failed.");
                 _view.ShowMessage($"An error occurred: {ex.Message}", MessageType.Error);
+            }
+            finally
+            {
+                _busy = false;
             }
         }
 

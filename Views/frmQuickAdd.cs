@@ -14,6 +14,8 @@ namespace InventoryAndSalesManagementSystem
         public frmQuickAdd(IInventoryService inventoryService, IPOSService posService, ICurrentUserSession session)
         {
             InitializeComponent();
+            InventoryAndSalesManagementSystem.Common.ModernTheme.Apply(this);
+            InventoryAndSalesManagementSystem.Common.ModernTheme.MakePrimary(btnAddAndSell);
             _inventoryService = inventoryService;
             _posService = posService;
             _session = session;
@@ -167,6 +169,22 @@ namespace InventoryAndSalesManagementSystem
                 MessageBox.Show("Product name is required", "Validation Error", 
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtProductName.Focus();
+                return false;
+            }
+
+            if (ProductValidator.IsPlaceholderName(txtProductName.Text))
+            {
+                MessageBox.Show("Please enter the real product name (e.g. \"Paracetamol 500mg\"), not a placeholder.", "Validation Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtProductName.Focus();
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(cmbUnit.Text))
+            {
+                MessageBox.Show("Please select a unit of measure.", "Validation Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cmbUnit.Focus();
                 return false;
             }
 

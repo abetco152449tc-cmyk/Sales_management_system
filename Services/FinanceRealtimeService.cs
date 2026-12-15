@@ -66,6 +66,13 @@ namespace InventoryAndSalesManagementSystem.Services
 
                 // Real figures for the day-over-day trend labels (these replace the former
                 // hardcoded "+15% vs Yesterday" / "+8.2% vs Last Month" fakes).
+                var refunds = await connection.QueryFirstAsync<(decimal Today, decimal Yesterday)>(@"
+                    SELECT
+                        ISNULL(SUM(CASE WHEN CAST(SaleDate AS DATE) = CAST(GETDATE() AS DATE) THEN TotalAmount ELSE 0 END), 0),
+                        ISNULL(SUM(CASE WHEN CAST(SaleDate AS DATE) = CAST(DATEADD(DAY, -1, GETDATE()) AS DATE) THEN TotalAmount ELSE 0 END), 0)
+                    FROM Sales
+                    WHERE Status = 'Refunded'");
+
                 var yesterdaySales = await connection.QueryFirstAsync<decimal>(@"
                     SELECT ISNULL(SUM(TotalAmount), 0)
                     FROM Sales
@@ -85,7 +92,8 @@ namespace InventoryAndSalesManagementSystem.Services
                     SELECT COUNT(*) FROM Sales WHERE Status = 'Suspended'");
 
                 decimal todaysSales = salesData?.TotalSales ?? 0m;
-                decimal todaysProfit = profitData?.NetProfit ?? 0m;
+                decimal todaysProfit = (profitData?.NetProfit ?? 0m) - refunds.Today;
+                yesterdayProfit -= refunds.Yesterday;
 
                 _cachedKpiData = new KpiData
                 {
@@ -103,8 +111,8 @@ namespace InventoryAndSalesManagementSystem.Services
                         : "All transactions completed",
                     BestSellerProduct = bestSeller?.ProductName ?? "No sales today",
                     BestSellerSubtitle = bestSeller != null ? $"{bestSeller.TotalSold} units sold today" : "",
-                    ActiveUsers = $"{activeUsers} / 10",
-                    ActiveUsersSubtitle = "Currently logged in",
+                    ActiveUsers = activeUsers.ToString(),
+                    ActiveUsersSubtitle = "Accounts that can sign in",
                     LowStockCount = lowStockCount,
                     LowStockSubtitle = "Require immediate attention",
                     LastUpdate = DateTime.Now
@@ -231,7 +239,7 @@ namespace InventoryAndSalesManagementSystem.Services
             decimal pct = (today - yesterday) / Math.Abs(yesterday) * 100m;
             string arrow = pct > 0 ? "↗" : pct < 0 ? "↘" : "▬";
             string sign = pct > 0 ? "+" : string.Empty;
-            return $"{arrow} {sign}{pct:0.0}% vs yesterday";
+            return $"{arrow} {sign}{pct:0}% vs yesterday";
         }
 
         private string GetTimeAgo(DateTime timestamp)

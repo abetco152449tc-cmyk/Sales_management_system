@@ -11,6 +11,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
         private readonly ICurrentUserSession _session;
         private readonly IDataAccessService _dataAccess;
         private System.Windows.Forms.Timer? _refreshTimer;
+        private bool _errorShown;
 
         public AdminDashboardPresenter(
             IFinanceRealtimeService financeService,
@@ -27,7 +28,7 @@ namespace InventoryAndSalesManagementSystem.Presenters
             _view = view;
             _view.DashboardLoaded += OnDashboardLoaded;
             _view.RefreshRequested += OnRefreshRequested;
-            _view.KpiCardClicked += OnKpiCardClicked;
+            _view.DashboardClosed += OnDashboardClosed;
         }
 
         private async void OnDashboardLoaded(object? sender, EventArgs e)
@@ -41,12 +42,13 @@ namespace InventoryAndSalesManagementSystem.Presenters
             await LoadDashboardDataAsync();
         }
 
-        private void OnKpiCardClicked(object? sender, string cardName)
+        // Without this the timer kept querying (and could raise errors) after logout.
+        private void OnDashboardClosed(object? sender, EventArgs e)
         {
-            // Phase 6: the KPI cards show live figures; a drill-down detail view is planned for a later phase.
-            // Be honest rather than implying navigation that doesn't happen.
-            MessageBox.Show($"A detailed view for \"{cardName}\" isn't available yet — it's planned for a later phase.",
-                "Not Yet Available", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _refreshTimer?.Stop();
+            _refreshTimer?.Dispose();
+            _refreshTimer = null;
+            _view = null;
         }
 
         public async Task LoadDashboardDataAsync()
@@ -58,25 +60,32 @@ namespace InventoryAndSalesManagementSystem.Presenters
                 // Show the real logged-in identity up front (no DB round-trip needed).
                 _view.UpdateUserIdentity(GetIdentityText());
 
+                // Check first, so an unreachable database is reported on screen rather than as zeros.
+                var dbConnected = await _dataAccess.TestConnectionAsync();
+
                 // Load KPI data
                 var kpiData = await _financeService.GetKpiDataAsync();
-                _view.UpdateKpiData(kpiData);
+                _view?.UpdateKpiData(kpiData);
 
                 // Load alerts
                 var alerts = await _financeService.GetAlertsAsync();
-                _view.UpdateAlerts(alerts);
+                _view?.UpdateAlerts(alerts);
 
                 // Load recent activity
                 var activities = await _financeService.GetRecentActivityAsync();
-                _view.UpdateRecentActivity(activities);
+                _view?.UpdateRecentActivity(activities);
 
-                // Update status bar with a real database connectivity check
-                var dbConnected = await _dataAccess.TestConnectionAsync();
-                _view.UpdateStatusBar(DateTime.Now, dbConnected);
+                // The dashboard may have been closed while the queries ran.
+                _view?.UpdateStatusBar(DateTime.Now, dbConnected);
             }
             catch (Exception ex)
             {
-                _view.ShowError($"Error loading dashboard data: {ex.Message}");
+                // Report once; a popup every 30 seconds would lock the user out of the app.
+                if (!_errorShown)
+                {
+                    _errorShown = true;
+                    _view?.ShowError($"Error loading dashboard data: {ex.Message}");
+                }
             }
         }
 

@@ -91,15 +91,19 @@ namespace InventoryAndSalesManagementSystem.Services
         public async Task<List<Product>> GetRecentlySoldProductsAsync(int limit = 10)
         {
             using var connection = new SqlConnection(_connectionString);
+            // One row per product, newest sale first (a plain join listed a product once per sale line).
             var query = @"
                 SELECT TOP (@Limit) p.*, c.CategoryName, sup.SupplierName
-                FROM Products p
+                FROM (SELECT si.ProductID, MAX(s.SaleDate) AS LastSold
+                      FROM SaleItems si
+                      INNER JOIN Sales s ON si.SaleID = s.SaleID
+                      WHERE s.Status = 'Completed'
+                      GROUP BY si.ProductID) recent
+                INNER JOIN Products p ON p.ProductID = recent.ProductID
                 LEFT JOIN Categories c ON p.CategoryID = c.CategoryID
                 LEFT JOIN Suppliers sup ON p.SupplierID = sup.SupplierID
-                INNER JOIN SaleItems si ON p.ProductID = si.ProductID
-                INNER JOIN Sales s ON si.SaleID = s.SaleID
-                WHERE p.IsActive = 1 AND s.Status = 'Completed'
-                ORDER BY s.SaleDate DESC";
+                WHERE p.IsActive = 1
+                ORDER BY recent.LastSold DESC";
 
             var products = await connection.QueryAsync<Product>(query, new { Limit = limit });
             return products.ToList();
@@ -120,6 +124,7 @@ namespace InventoryAndSalesManagementSystem.Services
             // "The connection is closed." Previously it was never opened, so every checkout failed.
             await connection.OpenAsync();
             using var transaction_sql = connection.BeginTransaction();
+            int saleId;
 
             try
             {
@@ -127,13 +132,14 @@ namespace InventoryAndSalesManagementSystem.Services
                 var saleQuery = @"
                     INSERT INTO Sales (TransactionCode, SaleDate, CashierID, 
                         SubTotal, DiscountAmount, TaxAmount, TotalAmount, PaymentMethod, MoMoReference, 
-                        AmountReceived, ChangeAmount, Status)
+                        AmountReceived, ChangeAmount, Status, DiscountType, DiscountIdNumber, DiscountHolderName)
                     VALUES (@TransactionNumber, @TransactionDate, @CashierID, 
                         @Subtotal, @DiscountAmount, @TaxAmount, @TotalAmount, @PaymentMethod, @PaymentReference, 
-                        @AmountReceived, @ChangeGiven, @Status);
+                        @AmountReceived, @ChangeGiven, @Status,
+                        NULLIF(@DiscountType, ''), NULLIF(@DiscountIdNumber, ''), NULLIF(@DiscountHolderName, ''));
                     SELECT CAST(SCOPE_IDENTITY() as int);";
 
-                var saleId = await connection.QuerySingleAsync<int>(saleQuery, transaction, transaction_sql);
+                saleId = await connection.QuerySingleAsync<int>(saleQuery, transaction, transaction_sql);
 
                 // Insert sale items
                 foreach (var item in transaction.Items)
@@ -151,28 +157,37 @@ namespace InventoryAndSalesManagementSystem.Services
                     }, transaction_sql);
 
                     // Update stock
-                    var stockQuery = "UPDATE Products SET CurrentStock = CurrentStock - @Quantity WHERE ProductID = @ProductID";
-                    await connection.ExecuteAsync(stockQuery, new { ProductID = item.ProductID, Quantity = item.Quantity }, transaction_sql);
+                    // Guarded in the UPDATE itself so two tills can never sell the same last unit.
+                    var stockQuery = "UPDATE Products SET CurrentStock = CurrentStock - @Quantity WHERE ProductID = @ProductID AND CurrentStock >= @Quantity";
+                    var updated = await connection.ExecuteAsync(stockQuery, new { ProductID = item.ProductID, Quantity = item.Quantity }, transaction_sql);
+                    if (updated == 0)
+                        throw new InvalidOperationException($"Not enough stock left for {item.ProductName}.");
+                    await LogStockMovementAsync(connection, transaction_sql, item.ProductID, "Sale", -item.Quantity,
+                        transaction.DiscountType is { Length: > 0 } ? $"Sold ({transaction.DiscountType} discount)" : "Sold at POS",
+                        transaction.TransactionNumber, transaction.CashierID);
                 }
 
                 transaction_sql.Commit();
-                Log.Information("Sale completed: {TransactionCode} - {ItemCount} item(s), total {Total} GHS, payment {PaymentMethod}",
-                    transaction.TransactionNumber, transaction.Items.Count, transaction.TotalAmount, transaction.PaymentMethod);
-
-                await _auditService.LogAsync(
-                    transaction.CashierID,
-                    "Sale Completed",
-                    "Sales",
-                    saleId,
-                    $"{transaction.TransactionNumber}: {transaction.Items.Count} item(s), total {transaction.TotalAmount:0.00} GHS, {transaction.PaymentMethod}");
-                return true;
             }
             catch (Exception ex)
             {
                 transaction_sql.Rollback();
                 Log.Error(ex, "Sale failed and was rolled back: {TransactionCode}", transaction.TransactionNumber);
+                if (ex is InvalidOperationException) throw; // carries a message the cashier can act on
                 return false;
             }
+
+            Log.Information("Sale completed: {TransactionCode} - {ItemCount} item(s), total {Total} PHP, payment {PaymentMethod}",
+                transaction.TransactionNumber, transaction.Items.Count, transaction.TotalAmount, transaction.PaymentMethod);
+
+            await _auditService.LogAsync(
+                transaction.CashierID,
+                "Sale Completed",
+                "Sales",
+                saleId,
+                $"{transaction.TransactionNumber}: {transaction.Items.Count} item(s), total {transaction.TotalAmount:0.00} PHP, {transaction.PaymentMethod}" +
+                (string.IsNullOrEmpty(transaction.DiscountType) ? "" : $", {transaction.DiscountType} discount (ID {transaction.DiscountIdNumber})"));
+            return true;
         }
 
         public async Task<bool> SuspendTransactionAsync(Transaction transaction)
@@ -233,7 +248,7 @@ namespace InventoryAndSalesManagementSystem.Services
                 SELECT s.SaleID as TransactionID, s.TransactionCode as TransactionNumber, s.SaleDate as TransactionDate,
                        s.CashierID, u.FullName as CashierName, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount,
                        s.PaymentMethod, s.MoMoReference as PaymentReference, s.AmountReceived, s.ChangeAmount as ChangeGiven,
-                       s.Status
+                       s.Status, s.DiscountType, s.DiscountIdNumber, s.DiscountHolderName, s.RefundReason, s.Notes
                 FROM Sales s
                 LEFT JOIN Users u ON s.CashierID = u.UserID
                 WHERE s.Status = 'Suspended'";
@@ -345,14 +360,35 @@ namespace InventoryAndSalesManagementSystem.Services
 
             try
             {
+                if (refundRequest.OriginalSaleID is int originalId)
+                {
+                    // UPDLOCK serialises concurrent refunds of the same sale.
+                    var status = await connection.QueryFirstOrDefaultAsync<string>(
+                        "SELECT Status FROM Sales WITH (UPDLOCK, HOLDLOCK) WHERE SaleID = @Id", new { Id = originalId }, transaction_sql);
+                    if (status != "Completed")
+                        throw new InvalidOperationException("Only a completed sale can be refunded.");
+
+                    var sold = (await connection.QueryAsync<(int ProductID, int Qty)>(
+                        "SELECT ProductID, SUM(Quantity) FROM SaleItems WHERE SaleID = @Id GROUP BY ProductID",
+                        new { Id = originalId }, transaction_sql)).ToDictionary(r => r.ProductID, r => r.Qty);
+                    var refunded = await QueryRefundedQuantitiesAsync(connection, originalId, transaction_sql);
+
+                    foreach (var line in refundRequest.Items.GroupBy(i => i.ProductID))
+                    {
+                        int left = sold.GetValueOrDefault(line.Key) - refunded.GetValueOrDefault(line.Key);
+                        if (line.Sum(i => i.Quantity) > left)
+                            throw new InvalidOperationException($"{line.First().ProductName} has already been refunded.");
+                    }
+                }
+
                 // Insert refund sale
                 var saleQuery = @"
                     INSERT INTO Sales (TransactionCode, SaleDate, CashierID, 
                         SubTotal, DiscountAmount, TaxAmount, TotalAmount, PaymentMethod, MoMoReference, 
-                        AmountReceived, ChangeAmount, Status)
+                        AmountReceived, ChangeAmount, Status, RefundReason, ApprovedByUserID, OriginalSaleID, Notes)
                     VALUES (@TransactionNumber, @TransactionDate, @CashierID, 
                         @Subtotal, @DiscountAmount, @TaxAmount, @TotalAmount, @PaymentMethod, @PaymentReference, 
-                        @AmountReceived, @ChangeGiven, 'Refunded');
+                        @AmountReceived, @ChangeGiven, 'Refunded', @RefundReason, @ApprovedByUserID, @OriginalSaleID, @Notes);
                     SELECT CAST(SCOPE_IDENTITY() as int);";
 
                 var saleId = await connection.QuerySingleAsync<int>(saleQuery, refundRequest, transaction_sql);
@@ -372,13 +408,27 @@ namespace InventoryAndSalesManagementSystem.Services
                         Subtotal = item.Subtotal
                     }, transaction_sql);
 
-                    // Update stock (add back the refunded quantity)
-                    var stockQuery = "UPDATE Products SET CurrentStock = CurrentStock + @Quantity WHERE ProductID = @ProductID";
-                    await connection.ExecuteAsync(stockQuery, new { ProductID = item.ProductID, Quantity = item.Quantity }, transaction_sql);
+                    // Damaged / expired goods are written off, NOT put back on the shelf.
+                    // Anything else (wrong item, change of mind...) returns to sellable stock.
+                    bool writeOff = string.Equals(refundRequest.RefundReason, "Damaged", StringComparison.OrdinalIgnoreCase)
+                                 || string.Equals(refundRequest.RefundReason, "Expired", StringComparison.OrdinalIgnoreCase);
+                    if (writeOff)
+                    {
+                        await LogStockMovementAsync(connection, transaction_sql, item.ProductID, refundRequest.RefundReason, 0,
+                            $"Returned {refundRequest.RefundReason.ToLowerInvariant()} - not restocked ({item.Quantity} unit(s))",
+                            refundRequest.TransactionNumber, refundRequest.CashierID);
+                    }
+                    else
+                    {
+                        var stockQuery = "UPDATE Products SET CurrentStock = CurrentStock + @Quantity WHERE ProductID = @ProductID";
+                        await connection.ExecuteAsync(stockQuery, new { ProductID = item.ProductID, Quantity = item.Quantity }, transaction_sql);
+                        await LogStockMovementAsync(connection, transaction_sql, item.ProductID, "Refund Restock", item.Quantity,
+                            $"Refund: {refundRequest.RefundReason}", refundRequest.TransactionNumber, refundRequest.CashierID);
+                    }
                 }
 
                 transaction_sql.Commit();
-                Log.Information("Refund recorded: {TransactionCode} - {ItemCount} item(s), amount {Total} GHS",
+                Log.Information("Refund recorded: {TransactionCode} - {ItemCount} item(s), amount {Total} PHP",
                     refundRequest.TransactionNumber, refundRequest.Items.Count, refundRequest.TotalAmount);
 
                 await _auditService.LogAsync(
@@ -386,15 +436,33 @@ namespace InventoryAndSalesManagementSystem.Services
                     "Sale Refunded",
                     "Sales",
                     saleId,
-                    $"{refundRequest.TransactionNumber}: {refundRequest.Items.Count} item(s) refunded, amount {refundRequest.TotalAmount:0.00} GHS");
+                    $"{refundRequest.TransactionNumber}: {refundRequest.Items.Count} item(s) refunded, amount {refundRequest.TotalAmount:0.00} PHP. Reason: {refundRequest.RefundReason}. Approved by: {refundRequest.ApprovedByName}");
                 return true;
             }
             catch (Exception ex)
             {
                 transaction_sql.Rollback();
                 Log.Error(ex, "Refund failed and was rolled back: {TransactionCode}", refundRequest.TransactionNumber);
+                if (ex is InvalidOperationException) throw;
                 return false;
             }
+        }
+
+        public async Task<Dictionary<int, int>> GetRefundedQuantitiesAsync(int originalSaleId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            return await QueryRefundedQuantitiesAsync(connection, originalSaleId, null);
+        }
+
+        private static async Task<Dictionary<int, int>> QueryRefundedQuantitiesAsync(SqlConnection connection, int originalSaleId, SqlTransaction? tx)
+        {
+            var rows = await connection.QueryAsync<(int ProductID, int Qty)>(@"
+                SELECT si.ProductID, SUM(si.Quantity)
+                FROM SaleItems si
+                INNER JOIN Sales s ON s.SaleID = si.SaleID
+                WHERE s.Status = 'Refunded' AND s.OriginalSaleID = @Id
+                GROUP BY si.ProductID", new { Id = originalSaleId }, tx);
+            return rows.ToDictionary(r => r.ProductID, r => r.Qty);
         }
 
         public async Task<Transaction?> GetSaleByIdAsync(int saleId)
@@ -404,7 +472,7 @@ namespace InventoryAndSalesManagementSystem.Services
                 SELECT s.SaleID as TransactionID, s.TransactionCode as TransactionNumber, s.SaleDate as TransactionDate,
                        s.CashierID, u.FullName as CashierName, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount,
                        s.PaymentMethod, s.MoMoReference as PaymentReference, s.AmountReceived, s.ChangeAmount as ChangeGiven,
-                       s.Status
+                       s.Status, s.DiscountType, s.DiscountIdNumber, s.DiscountHolderName, s.RefundReason, s.Notes
                 FROM Sales s
                 LEFT JOIN Users u ON s.CashierID = u.UserID
                 WHERE s.SaleID = @SaleID", new { SaleID = saleId });
@@ -412,7 +480,7 @@ namespace InventoryAndSalesManagementSystem.Services
             if (sale == null) return null;
 
             var items = await connection.QueryAsync<CartItem>(@"
-                SELECT si.ProductID, p.ProductName, si.UnitPrice as UnitPrice, si.Quantity as Quantity,
+                SELECT si.ProductID, p.ProductName, p.ProductCode, si.UnitPrice as UnitPrice, si.Quantity as Quantity,
                        (si.UnitPrice * si.Quantity) as Subtotal
                 FROM SaleItems si
                 LEFT JOIN Products p ON si.ProductID = p.ProductID
@@ -449,7 +517,7 @@ namespace InventoryAndSalesManagementSystem.Services
                 SELECT s.SaleID as TransactionID, s.TransactionCode as TransactionNumber, s.SaleDate as TransactionDate,
                        s.CashierID, u.FullName as CashierName, s.SubTotal as Subtotal, s.DiscountAmount, s.TaxAmount, s.TotalAmount,
                        s.PaymentMethod, s.MoMoReference as PaymentReference, s.AmountReceived, s.ChangeAmount as ChangeGiven,
-                       s.Status
+                       s.Status, s.DiscountType, s.DiscountIdNumber, s.DiscountHolderName, s.RefundReason, s.Notes
                 FROM Sales s
                 LEFT JOIN Users u ON s.CashierID = u.UserID
                 WHERE s.TransactionCode = @Code", new { Code = transactionCode });
@@ -457,7 +525,7 @@ namespace InventoryAndSalesManagementSystem.Services
             if (sale == null) return null;
 
             var items = await connection.QueryAsync<CartItem>(@"
-                SELECT si.ProductID, p.ProductName, si.UnitPrice as UnitPrice, si.Quantity as Quantity,
+                SELECT si.ProductID, p.ProductName, p.ProductCode, si.UnitPrice as UnitPrice, si.Quantity as Quantity,
                        (si.UnitPrice * si.Quantity) as Subtotal
                 FROM SaleItems si
                 LEFT JOIN Products p ON si.ProductID = p.ProductID
@@ -465,6 +533,45 @@ namespace InventoryAndSalesManagementSystem.Services
 
             sale.Items = items.ToList();
             return sale;
+        }
+
+        /// <summary>Appends a row to the stock history using the product's current (post-change) balance.</summary>
+        internal static Task LogStockMovementAsync(SqlConnection connection, SqlTransaction tx, int productId,
+            string type, int signedQty, string reason, string reference, int userId)
+        {
+            return connection.ExecuteAsync(@"
+                INSERT INTO StockMovements (ProductID, MovementType, Quantity, BalanceAfter, Reason, Reference, UserID)
+                SELECT ProductID, @Type, @Qty, CurrentStock, @Reason, @Reference, NULLIF(@UserID, 0)
+                FROM Products WHERE ProductID = @ProductID",
+                new { ProductID = productId, Type = type, Qty = signedQty, Reason = reason, Reference = reference, UserID = userId }, tx);
+        }
+
+        public async Task<List<TopProductRow>> GetTopProductsAsync(DateTime startInclusive, DateTime endExclusive, bool bySalesAmount, int limit = 10)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            // Only completed sales count; refunds/suspended/voided are excluded.
+            var orderBy = bySalesAmount ? "SalesAmount DESC, QuantitySold DESC" : "QuantitySold DESC, SalesAmount DESC";
+            var query = $@"
+                SELECT TOP (@Limit) p.ProductID, p.ProductName,
+                       SUM(si.Quantity) AS QuantitySold, SUM(si.LineTotal) AS SalesAmount
+                FROM SaleItems si
+                INNER JOIN Sales s ON s.SaleID = si.SaleID
+                INNER JOIN Products p ON p.ProductID = si.ProductID
+                WHERE s.Status = 'Completed' AND s.SaleDate >= @Start AND s.SaleDate < @End
+                GROUP BY p.ProductID, p.ProductName
+                ORDER BY {orderBy}";
+            var rows = await connection.QueryAsync<TopProductRow>(query, new { Start = startInclusive, End = endExclusive, Limit = limit });
+            return rows.ToList();
+        }
+
+        public async Task<(int Count, decimal Amount)> GetRefundTotalsAsync(DateTime startInclusive, DateTime endExclusive)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var row = await connection.QuerySingleAsync<(int, decimal)>(@"
+                SELECT COUNT(*), ISNULL(SUM(TotalAmount), 0) FROM Sales
+                WHERE Status = 'Refunded' AND SaleDate >= @Start AND SaleDate < @End",
+                new { Start = startInclusive, End = endExclusive });
+            return row;
         }
     }
 }
